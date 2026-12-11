@@ -1,0 +1,121 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--primary);
+  --color-cyan: var(--primary);
+  --color-violet: var(--accent);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --font-display: "Unbounded", ui-sans-serif, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --radius: 0.5rem;
+  --background: oklch(0.145 0.012 255);      /* #080B10 */
+  --card: oklch(0.2 0.02 260);               /* #111722 */
+  --secondary: oklch(0.2 0.02 260);
+  --foreground: oklch(0.975 0.006 250);      /* #F4F7FB */
+  --muted: oklch(0.23 0.02 260);
+  --muted-foreground: oklch(0.75 0.025 260); /* #A6B0C0 */
+  --primary: oklch(0.81 0.15 215);           /* #00D9FF */
+  --primary-foreground: oklch(0.145 0.012 255);
+  --accent: oklch(0.6 0.22 290);             /* #865BFF */
+  --destructive: oklch(0.65 0.2 25);
+  --ok: oklch(0.8 0.15 160);
+  --warn: oklch(0.82 0.14 80);
+  --border: oklch(0.975 0.006 250 / 9%);
+  --glow-cyan: 0 0 0 1px color-mix(in oklab, var(--primary) 45%, transparent), 0 0 32px -6px color-mix(in oklab, var(--primary) 55%, transparent);
+  --glow-violet: 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent), 0 0 32px -6px color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html { scroll-behavior: smooth; }
+  body { background-color: var(--color-background); color: var(--color-foreground); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: color-mix(in oklab, var(--primary) 35%, transparent); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+}
+
+@utility tech-grid {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 5%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+@utility glass {
+  background: color-mix(in oklab, var(--card) 70%, transparent);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+}
+@utility glow-cyan { box-shadow: var(--glow-cyan); }
+@utility glow-violet { box-shadow: var(--glow-violet); }
+@utility eyebrow { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--primary); }
+@utility text-gradient {
+  background: linear-gradient(100deg, var(--foreground) 30%, var(--primary) 60%, var(--accent));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@utility reveal {
+  opacity: 0; transform: translateY(28px); transition: opacity 0.9s cubic-bezier(.2,.7,.2,1), transform 0.9s cubic-bezier(.2,.7,.2,1);
+  &.in { opacity: 1; transform: none; }
+}
+@keyframes scrolldot { 0% { transform: translateY(0); opacity: 1 } 80% { transform: translateY(18px); opacity: 0 } 100% { opacity: 0 } }
+
+/* Workflow band menu: inline in the page, and the nine bands span the full column. */
+.workflow-menu .bm-lane { width: 100%; }
+.workflow-menu .bm-toggle { display: none; }
+/* Center the close button on the first band. */
+.workflow-menu .bm-close { top: calc(var(--bm-bh, 66px) / 2 - 22px * var(--bm-k, 1.25)); }
+/* The open band shows the stage content, so the band labels step aside. */
+.workflow-menu .band-menu[data-section] .bm-big .bm-label { display: none; }
+.workflow-menu .band-menu[data-section] .bm-band:not(.bm-big) .bm-label { display: none; }
+
+/* Stage text leaves with its band, the next text pops in, and the bar fills. */
+@keyframes stage-in {
+  0% { opacity: 0; transform: translateY(14px) scale(.965); }
+  55% { opacity: 1; transform: translateY(-3px) scale(1.008); }
+  80% { transform: translateY(1px) scale(.999); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes stage-out {
+  to { opacity: 0; transform: translateX(calc(var(--s, 1) * 40%)); }
+}
+@keyframes bar-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.stage-in { animation: stage-in .62s cubic-bezier(.2,.7,.2,1) both; }
+.stage-out { animation: stage-out .26s cubic-bezier(.4,0,.6,1) both; }
+.stage-bar { transform-origin: 0 50%; animation: bar-fill .9s cubic-bezier(.2,.7,.2,1) .18s both; }
+.stage-out .stage-bar { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .stage-in, .stage-out, .stage-bar { animation: none; }
+}
+@utility animate-scrolldot { animation: scrolldot 1.8s ease-in-out infinite; }
