@@ -78,10 +78,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Project Lithium" },
+      { title: "The Lithium Project" },
       { name: "description", content: "Maximum functionality. Minimum waste." },
-      { name: "author", content: "Project Lithium" },
-      { property: "og:title", content: "Project Lithium" },
+      { name: "author", content: "The Lithium Project" },
+      { property: "og:title", content: "The Lithium Project" },
       { property: "og:description", content: "Maximum functionality. Minimum waste." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
