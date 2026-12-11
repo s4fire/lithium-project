@@ -1,4 +1,4 @@
-# Project Lithium — Development Workflow
+# The Lithium Project — Development Workflow
 
 This is the current nine-step workflow for replacing a Windows application. It is intentionally editable: steps can be refined, inserted, replaced, or reorganised as the project develops.
 
