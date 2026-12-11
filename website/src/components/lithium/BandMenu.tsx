@@ -38,8 +38,14 @@ export function WorkflowMenu({ onSelect }: Props) {
       ...options,
       onOpenChange: ({ open: next }) => setOpen(next),
       onSelect: ({ index }) => {
-        mounted?.close();
-        choose.current(index);
+        // Let the chosen band grow first, then close the menu and open the stage.
+        const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const go = () => {
+          mounted?.close();
+          choose.current(index);
+        };
+        if (still) go();
+        else window.setTimeout(go, 480);
       },
     });
     menu.current = mounted;
@@ -61,7 +67,7 @@ export function WorkflowMenu({ onSelect }: Props) {
   };
 
   return (
-    <div ref={container} className={`workflow-menu relative isolate scroll-mt-20 overflow-hidden rounded-xl border bg-background/40 ${open ? "h-[520px] transition-[height] duration-500 ease-out md:h-[600px]" : "h-[240px] md:h-[280px]"}`}>
+    <div ref={container} className="workflow-menu relative isolate h-[520px] scroll-mt-20 overflow-hidden rounded-xl border bg-background/40 md:h-[600px]">
       <div ref={host} className="h-full w-full" />
       <div className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-300 ${open ? "invisible opacity-0" : "opacity-100"}`}>
         <button
