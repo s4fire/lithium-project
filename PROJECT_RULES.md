@@ -1,4 +1,4 @@
-# Project Lithium — Project-wide Rules
+# The Lithium Project — Project-wide Rules
 
 These five rules apply to every application replacement. They are the project's shared foundations.
 
@@ -43,7 +43,7 @@ Classify each feature as:
 - **Must preserve:** useful existing capability that must remain available.
 - **Can improve:** retain the capability while improving its speed, quality, or usability.
 - **Can replace internally:** replace the implementation or underlying system only with a functionally equivalent or better counterpart.
-- **New functionality:** additional capability introduced by Project Lithium.
+- **New functionality:** additional capability introduced by The Lithium Project.
 
 Do not remove useful functionality just to lower resource usage. If a feature is expensive, improve how it works. Test that replaced systems preserve expected behaviour.
 
