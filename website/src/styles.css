@@ -93,4 +93,6 @@
 .workflow-menu .bm-toggle { display: none; }
 /* Center the close button on the first band. */
 .workflow-menu .bm-close { top: calc(var(--bm-bh, 66px) / 2 - 22px * var(--bm-k, 1.25)); }
+/* The open band shows the stage content, so its own label steps aside. */
+.workflow-menu .band-menu[data-section] .bm-big .bm-label { display: none; }
 @utility animate-scrolldot { animation: scrolldot 1.8s ease-in-out infinite; }

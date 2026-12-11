@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BENCHMARKS, ENGINE_PARTS, MEDIA_GOALS, REPO, STAGES, STATUS_LABEL, type StageStatus } from "@/lib/lithium-data";
 import { CoreScene, CrystalFallback, EngineScene, LazyScene, MediaScene, PhilosophyScene } from "./LazyScene";
-import { WorkflowMenu } from "./BandMenu";
+import { WorkflowMenu, type WorkflowMenuHandle } from "./BandMenu";
 
 const NAV = [["#philosophy", "Philosophy"], ["#workflow", "Workflow"], ["#lab", "Lab"], ["#engine", "Engine"], ["#media", "Media Player"], ["#status", "Status"]] as const;
 
@@ -83,68 +83,28 @@ export function Philosophy() {
 
 /* 3 Workflow */
 export function Workflow() {
-  const [active, setActive] = useState(0);
-  const s = STAGES[active]!;
-  const panel = useRef<HTMLElement>(null);
-  const activeRef = useRef(0);
-  activeRef.current = active;
-  const pending = useRef<number | null>(null);
-  const scrollToPanel = useCallback(() => {
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    panel.current?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+  const menu = useRef<WorkflowMenuHandle>(null);
+  const mirror = useCallback((index: number | null) => {
+    const url = index === null ? window.location.pathname + window.location.search : `#stage-${index + 1}`;
+    window.history.replaceState(window.history.state, "", url);
   }, []);
-  // Deep links: #stage-1 … #stage-9 open that stage. scroll-mt-28 keeps the fixed
-  // header clear, and reduced motion stays instant through the global CSS rule.
-  const openStage = useCallback((n: number) => {
-    if (n === activeRef.current) { scrollToPanel(); return; }
-    pending.current = n;
-    setActive(n);
-  }, [scrollToPanel]);
-  // Scroll after the commit, when the menu has collapsed and the panel is in place.
+  // Deep links: #stage-1 … #stage-9 open that band inside the menu.
   useEffect(() => {
-    if (pending.current === null) return;
-    pending.current = null;
-    scrollToPanel();
-  }, [active, scrollToPanel]);
-  useEffect(() => {
-    const sync = () => {
+    const open = () => {
       const m = /^#stage-([1-9])$/.exec(window.location.hash);
-      if (m) openStage(Number(m[1]) - 1);
+      if (m) menu.current?.openStage(Number(m[1]) - 1);
     };
-    sync();
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
-  }, [openStage]);
-  const select = (n: number) => {
-    const id = `stage-${n + 1}`;
-    if (window.location.hash === `#${id}`) openStage(n);
-    else window.location.hash = id;
-  };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
   return (
     <section id="workflow" className="relative scroll-mt-24 overflow-hidden bg-card/40 py-24 md:py-32">
       <div className="tech-grid absolute inset-0 opacity-60" aria-hidden />
       <div className="relative">
         <SectionHead n="02" eyebrow="Development workflow" title="Nine stages. One engineered path.">Open the workflow menu and pick a band to read its stage.</SectionHead>
         <div className="mx-auto max-w-7xl px-5">
-          <WorkflowMenu onSelect={select} />
-          <article ref={panel} id={`stage-${s.id}`} key={s.id} aria-label={`Stage ${s.id}: ${s.title}`} className="glass mt-6 grid grid-cols-1 gap-8 rounded-xl p-6 scroll-mt-28 animate-in fade-in slide-in-from-bottom-4 duration-500 md:grid-cols-[1.2fr_1fr] md:p-10">
-            <div>
-              <p className="eyebrow">Stage {s.id} / 9</p>
-              <h3 className="mt-3 font-display text-2xl font-semibold md:text-3xl">{s.title}</h3>
-              <p className="mt-4 text-muted-foreground">{s.summary}</p>
-              <div className="mt-6 h-1 w-full overflow-hidden rounded-full bg-muted"><div className="h-full bg-gradient-to-r from-accent to-primary transition-all duration-700" style={{ width: `${((active + 1) / 9) * 100}%` }} /></div>
-              <p className="mt-2 font-mono text-[11px] text-muted-foreground">Position in workflow: {s.id} of 9</p>
-            </div>
-            <div className="space-y-6">
-              <div><p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">Objectives</p>
-                <ul className="mt-3 space-y-2">{s.objectives.map((o) => <li key={o} className="flex gap-3 text-sm"><span className="mt-2 h-px w-3 bg-primary" />{o}</li>)}</ul></div>
-              <div><p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">Expected output</p><p className="mt-2 text-sm">{s.output}</p></div>
-              <div className="flex gap-2">
-                <button onClick={() => openStage(Math.max(0, active - 1))} disabled={active === 0} className="rounded border px-4 py-2 font-mono text-xs disabled:opacity-30">← Prev</button>
-                <button onClick={() => openStage(Math.min(8, active + 1))} disabled={active === 8} className="rounded border border-primary/50 px-4 py-2 font-mono text-xs text-primary disabled:opacity-30">Next →</button>
-              </div>
-            </div>
-          </article>
+          <WorkflowMenu ref={menu} onStageChange={mirror} />
         </div>
       </div>
     </section>
