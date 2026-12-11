@@ -1,8 +1,8 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties } from "react";
 import { mountBandMenu } from "@/tweakit/band-menu/src/band-menu";
 import options from "@/tweakit/band-menu/band-menu.options.js";
 import "@/tweakit/band-menu/src/styles.css";
-import { STAGES } from "@/lib/lithium-data";
+import { STAGES, type Stage } from "@/lib/lithium-data";
 
 export type WorkflowMenuHandle = {
   /** Open the menu with one stage band expanded. */
@@ -26,6 +26,44 @@ function bandInk(hex: string | undefined) {
   return 1.05 / (luminance + 0.05) < 3 ? `color-mix(in srgb, ${hex} 10%, #000)` : "#ffffff";
 }
 
+function StageContent({ stage, onGo }: { stage: Stage; onGo: (index: number) => void }) {
+  return (
+    <div className="mx-auto grid min-h-full max-w-5xl content-center gap-6 md:grid-cols-[1.15fr_0.85fr] md:gap-10">
+      <div>
+        <p className="font-mono text-[11px] uppercase tracking-[0.2em] opacity-70">Stage {stage.id} / 9</p>
+        <h3 className="mt-3 font-display text-2xl font-semibold leading-tight md:text-4xl">{stage.title}</h3>
+        <p className="mt-4 max-w-lg text-sm leading-relaxed opacity-85 md:text-base">{stage.summary}</p>
+        <div className="mt-6 h-1 w-full max-w-sm overflow-hidden rounded-full" style={{ backgroundColor: "color-mix(in srgb, currentColor 25%, transparent)" }}>
+          <div className="stage-bar h-full rounded-full bg-current" style={{ width: `${(stage.id / 9) * 100}%` }} />
+        </div>
+        <p className="mt-2 font-mono text-[11px] opacity-70">Position in workflow: {stage.id} of 9</p>
+      </div>
+      <div className="space-y-5">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] opacity-70">Objectives</p>
+          <ul className="mt-3 space-y-2">
+            {stage.objectives.map((objective) => (
+              <li key={objective} className="flex gap-3 text-sm"><span className="mt-2 h-px w-3 shrink-0 bg-current" />{objective}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] opacity-70">Expected output</p>
+          <p className="mt-2 text-sm">{stage.output}</p>
+        </div>
+        <div className="flex gap-2 pt-1">
+          <button type="button" onClick={() => onGo(Math.max(0, stage.id - 2))} disabled={stage.id === 1}
+            className="rounded-full px-4 py-2 font-mono text-xs transition disabled:opacity-30"
+            style={{ border: "1px solid color-mix(in srgb, currentColor 45%, transparent)" }}>← Prev</button>
+          <button type="button" onClick={() => onGo(Math.min(8, stage.id))} disabled={stage.id === 9}
+            className="rounded-full px-4 py-2 font-mono text-xs transition disabled:opacity-30"
+            style={{ border: "1px solid color-mix(in srgb, currentColor 45%, transparent)" }}>Next →</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const COLOURS = options as unknown as Record<string, string>;
 
 /**
@@ -40,6 +78,9 @@ export const WorkflowMenu = forwardRef<WorkflowMenuHandle, Props>(function Workf
   const openButton = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<number | null>(null);
+  const [shown, setShown] = useState<number | null>(null);
+  const [leaving, setLeaving] = useState<number | null>(null);
+  const shownRef = useRef<number | null>(null);
   const [controls, setControls] = useState<string>();
   const notify = useRef(onStageChange);
   notify.current = onStageChange;
@@ -98,6 +139,24 @@ export const WorkflowMenu = forwardRef<WorkflowMenuHandle, Props>(function Workf
     }
   }, [active]);
 
+  // The old stage leaves with its band, the new band starts empty, then its text pops in.
+  useEffect(() => {
+    if (shownRef.current === active) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (shownRef.current !== null) setLeaving(shownRef.current);
+    shownRef.current = null;
+    setShown(null);
+    const exit = window.setTimeout(() => setLeaving(null), still ? 0 : 280);
+    const enter = active === null ? null : window.setTimeout(() => {
+      shownRef.current = active;
+      setShown(active);
+    }, still ? 0 : 500);
+    return () => {
+      window.clearTimeout(exit);
+      if (enter !== null) window.clearTimeout(enter);
+    };
+  }, [active]);
+
   useImperativeHandle(ref, () => ({
     openStage(index) {
       const current = menu.current;
@@ -120,54 +179,31 @@ export const WorkflowMenu = forwardRef<WorkflowMenuHandle, Props>(function Workf
     requestAnimationFrame(() => current.root.querySelector<HTMLButtonElement>(".bm-band:not([hidden])")?.focus({ preventScroll: true }));
   };
 
-  const stage = active === null ? null : STAGES[active];
-  const ink = stage ? bandInk(COLOURS["color" + stage.id]) : "#ffffff";
+  const stage = shown === null ? null : STAGES[shown];
+  const leavingStage = leaving === null ? null : STAGES[leaving];
 
   return (
     <div ref={container} className="workflow-menu relative isolate h-[520px] scroll-mt-20 overflow-hidden rounded-xl border bg-background/40 md:h-[600px]">
       <div ref={host} className="h-full w-full" />
-      {stage && (
+      {leavingStage && (
         <div
-          key={stage.id}
-          className="absolute inset-x-0 bottom-0 top-[80px] z-10 overflow-y-auto p-5 animate-in fade-in duration-500 sm:p-8 md:p-10"
-          style={{ color: ink }}
+          key={`out-${leavingStage.id}`}
+          className="stage-out pointer-events-none absolute inset-x-0 bottom-0 top-[80px] z-20 overflow-hidden p-5 sm:p-8 md:p-10"
+          style={{ color: bandInk(COLOURS["color" + leavingStage.id]), "--s": (leavingStage.id - 1) % 2 ? 1 : -1 } as CSSProperties}
         >
-          <div className="mx-auto grid min-h-full max-w-5xl content-center gap-6 md:grid-cols-[1.15fr_0.85fr] md:gap-10">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] opacity-70">Stage {stage.id} / 9</p>
-              <h3 className="mt-3 font-display text-2xl font-semibold leading-tight md:text-4xl">{stage.title}</h3>
-              <p className="mt-4 max-w-lg text-sm leading-relaxed opacity-85 md:text-base">{stage.summary}</p>
-              <div className="mt-6 h-1 w-full max-w-sm overflow-hidden rounded-full" style={{ backgroundColor: "color-mix(in srgb, currentColor 25%, transparent)" }}>
-                <div className="h-full rounded-full bg-current transition-all duration-700" style={{ width: `${(stage.id / 9) * 100}%` }} />
-              </div>
-              <p className="mt-2 font-mono text-[11px] opacity-70">Position in workflow: {stage.id} of 9</p>
-            </div>
-            <div className="space-y-5">
-              <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.2em] opacity-70">Objectives</p>
-                <ul className="mt-3 space-y-2">
-                  {stage.objectives.map((objective) => (
-                    <li key={objective} className="flex gap-3 text-sm"><span className="mt-2 h-px w-3 shrink-0 bg-current" />{objective}</li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.2em] opacity-70">Expected output</p>
-                <p className="mt-2 text-sm">{stage.output}</p>
-              </div>
-              <div className="flex gap-2 pt-1">
-                <button type="button" onClick={() => setActive(Math.max(0, stage.id - 2))} disabled={stage.id === 1}
-                  className="rounded-full px-4 py-2 font-mono text-xs transition disabled:opacity-30"
-                  style={{ border: "1px solid color-mix(in srgb, currentColor 45%, transparent)" }}>← Prev</button>
-                <button type="button" onClick={() => setActive(Math.min(8, stage.id))} disabled={stage.id === 9}
-                  className="rounded-full px-4 py-2 font-mono text-xs transition disabled:opacity-30"
-                  style={{ border: "1px solid color-mix(in srgb, currentColor 45%, transparent)" }}>Next →</button>
-              </div>
-            </div>
-          </div>
+          <StageContent stage={leavingStage} onGo={setActive} />
         </div>
       )}
-      <div className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-300 ${open || stage ? "invisible opacity-0" : "opacity-100"}`}>
+      {stage && (
+        <div
+          key={`in-${stage.id}`}
+          className="stage-in absolute inset-x-0 bottom-0 top-[80px] z-10 overflow-y-auto p-5 sm:p-8 md:p-10"
+          style={{ color: bandInk(COLOURS["color" + stage.id]) } as CSSProperties}
+        >
+          <StageContent stage={stage} onGo={setActive} />
+        </div>
+      )}
+      <div className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-300 ${open ? "invisible opacity-0" : "opacity-100"}`}>
         <button
           ref={openButton}
           type="button"
