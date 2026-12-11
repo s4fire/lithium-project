@@ -1,8 +1,8 @@
-# Project Lithium
+# The Lithium Project
 
 **Maximum functionality. Minimum waste.**
 
-Project Lithium is a long-term effort to build high-performance Windows replacements for existing applications. The goal is not to make stripped-down clones. The goal is to preserve useful functionality, improve existing features, add genuinely valuable capabilities, and make the software faster and more efficient.
+The Lithium Project is a long-term effort to build high-performance Windows replacements for existing applications. The goal is not to make stripped-down clones. The goal is to preserve useful functionality, improve existing features, add genuinely valuable capabilities, and make the software faster and more efficient.
 
 ## Core philosophy
 
