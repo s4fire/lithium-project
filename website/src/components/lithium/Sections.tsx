@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BENCHMARKS, ENGINE_PARTS, MEDIA_GOALS, REPO, STAGES, STATUS_LABEL, type StageStatus } from "@/lib/lithium-data";
-import { CoreScene, CrystalFallback, EngineScene, LazyScene, MediaScene, PhilosophyScene, WorkflowScene } from "./LazyScene";
+import { CoreScene, CrystalFallback, EngineScene, LazyScene, MediaScene, PhilosophyScene } from "./LazyScene";
+import { WorkflowMenu, type WorkflowMenuHandle } from "./BandMenu";
 
 const NAV = [["#philosophy", "Philosophy"], ["#workflow", "Workflow"], ["#lab", "Lab"], ["#engine", "Engine"], ["#media", "Media Player"], ["#status", "Status"]] as const;
 
@@ -35,7 +36,7 @@ function SectionHead({ n, eyebrow, title, children }: { n: string; eyebrow: stri
 /* 1 Hero */
 export function Hero() {
   return (
-    <section id="top" className="relative h-[100svh] min-h-[640px] overflow-hidden">
+    <section id="top" className="relative h-[100svh] min-h-[640px] overflow-hidden scroll-mt-24">
       <div className="tech-grid absolute inset-0" aria-hidden />
       <LazyScene eager className="absolute inset-0" fallback={<CrystalFallback />}><CoreScene variant="hero" /></LazyScene>
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" aria-hidden />
@@ -62,7 +63,7 @@ export function Philosophy() {
   const ref = useRef<HTMLElement>(null);
   const steps = [["Unnecessary processing", "disappears", "bg-destructive"], ["Inefficient implementations", "become optimised", "bg-warn"], ["Functionality", "remains intact", "bg-primary"], ["Performance", "improves", "bg-accent"]];
   return (
-    <section id="philosophy" ref={ref} className="relative py-28 md:py-40">
+    <section id="philosophy" ref={ref} className="relative scroll-mt-24 py-28 md:py-40">
       <SectionHead n="01" eyebrow="The philosophy" title={<>Performance should never come at the cost of <span className="text-primary">capability.</span></>} />
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 md:grid-cols-[1.4fr_1fr]">
         <LazyScene className="h-[380px] md:h-[520px]" fallback={<CrystalFallback />}><PhilosophyScene sectionRef={ref} /></LazyScene>
@@ -82,42 +83,28 @@ export function Philosophy() {
 
 /* 3 Workflow */
 export function Workflow() {
-  const [active, setActive] = useState(0);
-  const s = STAGES[active]!;
+  const menu = useRef<WorkflowMenuHandle>(null);
+  const mirror = useCallback((index: number | null) => {
+    const url = index === null ? window.location.pathname + window.location.search : `#stage-${index + 1}`;
+    window.history.replaceState(window.history.state, "", url);
+  }, []);
+  // Deep links: #stage-1 … #stage-9 open that band inside the menu.
+  useEffect(() => {
+    const open = () => {
+      const m = /^#stage-([1-9])$/.exec(window.location.hash);
+      if (m) menu.current?.openStage(Number(m[1]) - 1);
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
   return (
-    <section id="workflow" className="relative overflow-hidden bg-card/40 py-28 md:py-40">
+    <section id="workflow" className="relative scroll-mt-24 overflow-hidden bg-card/40 py-24 md:py-32">
       <div className="tech-grid absolute inset-0 opacity-60" aria-hidden />
       <div className="relative">
-        <SectionHead n="02" eyebrow="Development workflow" title="Nine stages. One engineered path.">Select any stage in the 3D path or the rail below.</SectionHead>
-        <LazyScene className="h-[300px] md:h-[440px]" fallback={<CrystalFallback />}><WorkflowScene active={active} onSelect={setActive} /></LazyScene>
+        <SectionHead n="02" eyebrow="Development workflow" title="Nine stages. One engineered path.">Open the workflow menu and pick a band to read its stage.</SectionHead>
         <div className="mx-auto max-w-7xl px-5">
-          <div role="tablist" aria-label="Workflow stages" className="mt-4 grid grid-cols-9 gap-1">
-            {STAGES.map((st, i) => (
-              <button key={st.id} role="tab" aria-selected={i === active} onClick={() => setActive(i)}
-                className={`group relative h-12 rounded-sm border text-left transition-all ${i === active ? "border-primary bg-primary/10 glow-cyan" : i < active ? "border-accent/50 bg-accent/10" : "border-border hover:border-primary/50"}`}>
-                <span className="absolute left-1.5 top-1 font-mono text-[10px] text-muted-foreground">{String(st.id).padStart(2, "0")}</span>
-                <span className="sr-only">{st.title}</span>
-              </button>
-            ))}
-          </div>
-          <article key={s.id} className="glass mt-6 grid gap-8 rounded-xl p-6 animate-in fade-in slide-in-from-bottom-4 duration-500 md:grid-cols-[1.2fr_1fr] md:p-10">
-            <div>
-              <p className="eyebrow">Stage {s.id} / 9</p>
-              <h3 className="mt-3 font-display text-2xl font-semibold md:text-3xl">{s.title}</h3>
-              <p className="mt-4 text-muted-foreground">{s.summary}</p>
-              <div className="mt-6 h-1 w-full overflow-hidden rounded-full bg-muted"><div className="h-full bg-gradient-to-r from-accent to-primary transition-all duration-700" style={{ width: `${((active + 1) / 9) * 100}%` }} /></div>
-              <p className="mt-2 font-mono text-[11px] text-muted-foreground">Position in workflow: {s.id} of 9</p>
-            </div>
-            <div className="space-y-6">
-              <div><p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">Objectives</p>
-                <ul className="mt-3 space-y-2">{s.objectives.map((o) => <li key={o} className="flex gap-3 text-sm"><span className="mt-2 h-px w-3 bg-primary" />{o}</li>)}</ul></div>
-              <div><p className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent">Expected output</p><p className="mt-2 text-sm">{s.output}</p></div>
-              <div className="flex gap-2">
-                <button onClick={() => setActive(Math.max(0, active - 1))} disabled={active === 0} className="rounded border px-4 py-2 font-mono text-xs disabled:opacity-30">← Prev</button>
-                <button onClick={() => setActive(Math.min(8, active + 1))} disabled={active === 8} className="rounded border border-primary/50 px-4 py-2 font-mono text-xs text-primary disabled:opacity-30">Next →</button>
-              </div>
-            </div>
-          </article>
+          <WorkflowMenu ref={menu} onStageChange={mirror} />
         </div>
       </div>
     </section>
@@ -136,7 +123,7 @@ export function Lab() {
   const [sel, setSel] = useState(0);
   const m = BENCHMARKS.metrics[sel]!;
   return (
-    <section id="lab" className="relative py-28 md:py-40">
+    <section id="lab" className="relative scroll-mt-24 py-28 md:py-40">
       <SectionHead n="03" eyebrow="Performance laboratory" title={<>Measured, not <span className="text-accent">claimed.</span></>}>
         Every number here is an illustrative placeholder, indexed to 100 for the original. Real measurements replace them as Stage 1 produces them.
       </SectionHead>
@@ -205,7 +192,7 @@ export function Engine() {
   const [sel, setSel] = useState<string | null>("core");
   const part = ENGINE_PARTS.find((p) => p.id === sel);
   return (
-    <section id="engine" className="relative overflow-hidden py-28 md:py-40">
+    <section id="engine" className="relative scroll-mt-24 overflow-hidden py-28 md:py-40">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_oklab,var(--accent)_14%,transparent),transparent_65%)]" aria-hidden />
       <div className="relative">
         <SectionHead n="04" eyebrow="Engineering environment" title={<>Improve the implementation. <span className="text-primary">Keep the features.</span></>}>Select a component to inspect its role. Pulses show information flowing through the application.</SectionHead>
@@ -232,7 +219,7 @@ export function Engine() {
 /* 6 Media */
 export function Media() {
   return (
-    <section id="media" className="relative bg-card/40 py-28 md:py-40">
+    <section id="media" className="relative scroll-mt-24 bg-card/40 py-28 md:py-40">
       <SectionHead n="05" eyebrow="First project" title={<>Windows 11 <span className="text-gradient">Media Player</span></>}>The first application under investigation.</SectionHead>
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 lg:grid-cols-[1.4fr_1fr]">
         <LazyScene className="h-[340px] md:h-[480px]" fallback={<CrystalFallback />}><MediaScene /></LazyScene>
@@ -258,7 +245,7 @@ const STATUS_STYLE: Record<StageStatus, string> = { "not-started": "border-borde
 export function Status() {
   const counts = STAGES.reduce<Record<string, number>>((a, s) => ({ ...a, [s.status]: (a[s.status] ?? 0) + 1 }), {});
   return (
-    <section id="status" className="relative py-28 md:py-40">
+    <section id="status" className="relative scroll-mt-24 py-28 md:py-40">
       <SectionHead n="06" eyebrow="Project status" title="Where things actually stand." />
       <div className="mx-auto max-w-5xl px-5">
         <div className="mb-6 flex flex-wrap justify-center gap-3">

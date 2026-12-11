@@ -87,4 +87,35 @@
   &.in { opacity: 1; transform: none; }
 }
 @keyframes scrolldot { 0% { transform: translateY(0); opacity: 1 } 80% { transform: translateY(18px); opacity: 0 } 100% { opacity: 0 } }
+
+/* Workflow band menu: inline in the page, and the nine bands span the full column. */
+.workflow-menu .bm-lane { width: 100%; }
+.workflow-menu .bm-toggle { display: none; }
+/* Center the close button on the first band. */
+.workflow-menu .bm-close { top: calc(var(--bm-bh, 66px) / 2 - 22px * var(--bm-k, 1.25)); }
+/* The open band shows the stage content, so the band labels step aside. */
+.workflow-menu .band-menu[data-section] .bm-big .bm-label { display: none; }
+.workflow-menu .band-menu[data-section] .bm-band:not(.bm-big) .bm-label { display: none; }
+
+/* Stage text leaves with its band, the next text pops in, and the bar fills. */
+@keyframes stage-in {
+  0% { opacity: 0; transform: translateY(14px) scale(.965); }
+  55% { opacity: 1; transform: translateY(-3px) scale(1.008); }
+  80% { transform: translateY(1px) scale(.999); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes stage-out {
+  to { opacity: 0; transform: translateX(calc(var(--s, 1) * 40%)); }
+}
+@keyframes bar-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.stage-in { animation: stage-in .62s cubic-bezier(.2,.7,.2,1) both; }
+.stage-out { animation: stage-out .26s cubic-bezier(.4,0,.6,1) both; }
+.stage-bar { transform-origin: 0 50%; animation: bar-fill .9s cubic-bezier(.2,.7,.2,1) .18s both; }
+.stage-out .stage-bar { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .stage-in, .stage-out, .stage-bar { animation: none; }
+}
 @utility animate-scrolldot { animation: scrolldot 1.8s ease-in-out infinite; }
