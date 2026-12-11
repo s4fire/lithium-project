@@ -1,4 +1,4 @@
-# Project Lithium — Performance Standards
+# The Lithium Project — Performance Standards
 
 This document defines the current performance goals and the rules for measuring them. The aim is to improve performance without sacrificing useful functionality.
 
