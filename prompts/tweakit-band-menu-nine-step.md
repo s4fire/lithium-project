@@ -59,6 +59,14 @@ The nine menu entries represent the project's nine-stage workflow in order:
 8. Testing — verify functionality, compatibility, stability and performance against the project's standards.
 9. Final Rebrand — apply the final cosmetic identity without compromising functionality or performance.
 
+
+BUTTON ACTIONS — REQUIRED WEBSITE BEHAVIOUR:
+Each of the nine Band Menu buttons must navigate to its matching workflow stage on the current page by smooth-scrolling to that stage's section. Map button 1 to the App & Benchmarks section, button 2 to Codebase Research, button 3 to Performance Profiling, button 4 to Original Optimisation, button 5 to Language Port, button 6 to Architecture Redesign, button 7 to Feature Expansion, button 8 to Testing, and button 9 to Final Rebrand.
+
+Give every target section a stable, unique anchor ID and connect the corresponding button to that exact target. Use native anchor links where practical, or an equivalent accessible implementation. Account for any fixed or sticky header/menu so the section heading is not hidden after scrolling. Keep the Band Menu available and usable after navigation, and ensure keyboard activation works. Respect prefers-reduced-motion: use immediate/non-animated scrolling when reduced motion is requested, and smooth scrolling otherwise.
+
+Do not make a button open a modal, replace the page, or navigate to an unrelated route. Do not create duplicate workflow sections. If a matching section already exists, link to it. If a stage has no section yet, add a clearly titled section in the existing workflow content using the stage title and description above, keeping the site's current layout and visual style. Preserve all existing section content and functionality.
+
 All nine entries must remain separate menu items. Do not combine stages or reduce the menu to five items. The button text must be white. Use the supplied nine distinct colours, which are derived from The Lithium Project's dark graphite, electric cyan, blue, violet and teal palette. Keep the existing asset layout, animation, interaction model and behaviour unchanged apart from supporting and displaying the nine configured entries.
 
 Prerequisites: Download tweakit-cli.tgz from the storefront's Download CLI package link. With Node.js 18.17 or newer installed, open a terminal in the folder containing that file and run npm install --global ./tweakit-cli.tgz. This installs the supplied package directly; no npm account or registry package is required.
