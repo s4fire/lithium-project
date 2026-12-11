@@ -40,7 +40,7 @@ export function Hero() {
       <LazyScene eager className="absolute inset-0" fallback={<CrystalFallback />}><CoreScene variant="hero" /></LazyScene>
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" aria-hidden />
       <div className="pointer-events-none relative z-10 flex h-full flex-col items-center justify-end px-5 pb-24 text-center md:justify-center md:pb-0">
-        <p className="eyebrow">Project Lithium</p>
+        <p className="eyebrow">The Lithium Project</p>
         <h1 className="mt-5 font-display text-4xl font-bold leading-[1.02] tracking-tight md:text-7xl">
           <span className="block">MAXIMUM FUNCTIONALITY.</span>
           <span className="text-gradient block">MINIMUM WASTE.</span>
