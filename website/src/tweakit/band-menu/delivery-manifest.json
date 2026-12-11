@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "kind": "delivery-package",
+  "id": "band-menu",
+  "templateId": "TPL-0495",
+  "title": "Band Menu",
+  "version": "0.1.0-prototype.1",
+  "status": "pre-commerce prototype",
+  "deliveryTarget": "vanilla",
+  "entry": "src/band-menu.js",
+  "canonicalEntry": "src/band-menu.js",
+  "configuration": "src/configuration.js",
+  "stylesheet": "src/styles.css",
+  "adapter": null,
+  "dependencies": [],
+  "hostDependencies": [],
+  "lifecycle": [
+    "mountBandMenu",
+    "ready",
+    "update",
+    "open",
+    "close",
+    "select",
+    "back",
+    "reset",
+    "getState",
+    "destroy"
+  ],
+  "package": {
+    "archive": "band-menu-vanilla-0.1.0-prototype.1.zip",
+    "root": "band-menu-vanilla-0.1.0-prototype.1",
+    "install": "INSTALL.md",
+    "include": [
+      "CUSTOMIZATION.md",
+      "INSTALL.md",
+      "MEDIA_PROVENANCE.md",
+      "README.md",
+      "THIRD_PARTY_NOTICES.md",
+      "WEBSITE-USE.md",
+      "delivery-manifest.json",
+      "src/band-menu.js",
+      "src/configuration.js",
+      "src/styles.css"
+    ]
+  }
+}

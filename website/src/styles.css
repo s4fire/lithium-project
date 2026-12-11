@@ -87,4 +87,10 @@
   &.in { opacity: 1; transform: none; }
 }
 @keyframes scrolldot { 0% { transform: translateY(0); opacity: 1 } 80% { transform: translateY(18px); opacity: 0 } 100% { opacity: 0 } }
+
+/* Workflow band menu: inline in the page, and the nine bands span the full column. */
+.workflow-menu .bm-lane { width: 100%; }
+.workflow-menu .bm-toggle { display: none; }
+/* Center the close button on the first band. */
+.workflow-menu .bm-close { top: calc(var(--bm-bh, 66px) / 2 - 22px * var(--bm-k, 1.25)); }
 @utility animate-scrolldot { animation: scrolldot 1.8s ease-in-out infinite; }
