@@ -28,7 +28,7 @@ export interface GlassTabsState {
   stretch: number;
   peakStretch: number;
   lensX: number;
-  refraction: "bend" | "blur";
+  refraction: "off";
   configuration: Record<string, unknown>;
 }
 

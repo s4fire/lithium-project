@@ -130,3 +130,24 @@
   .stage-in, .stage-out, .stage-bar { animation: none; }
 }
 @utility animate-scrolldot { animation: scrolldot 1.8s ease-in-out infinite; }
+/* Glass Press GitHub button: visible glass matches the previous header control footprint. */
+.github-glass-button {
+  position: relative;
+  flex: 0 0 87px;
+  width: 87px;
+  height: 31px;
+  overflow: visible;
+}
+.github-glass-button__mount {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 103px;
+  height: 43px;
+  transform: translate(-50%, -50%);
+}
+.github-glass-button .gpr-glass {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
