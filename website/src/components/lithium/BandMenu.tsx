@@ -3,6 +3,7 @@ import { mountBandMenu } from "@/tweakit/band-menu/src/band-menu";
 import options from "@/tweakit/band-menu/band-menu.options.js";
 import "@/tweakit/band-menu/src/styles.css";
 import { STAGES, type Stage } from "@/lib/lithium-data";
+import { WorkflowGlassButton } from "./WorkflowGlassButton";
 
 export type WorkflowMenuHandle = {
   /** Open the menu with one stage band expanded. */
@@ -204,16 +205,7 @@ export const WorkflowMenu = forwardRef<WorkflowMenuHandle, Props>(function Workf
         </div>
       )}
       <div className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-300 ${open ? "invisible opacity-0" : "opacity-100"}`}>
-        <button
-          ref={openButton}
-          type="button"
-          onClick={showMenu}
-          aria-expanded={open}
-          aria-controls={controls}
-          className="pointer-events-auto rounded-full border border-primary/50 bg-primary/10 px-7 py-3 font-mono text-sm tracking-[0.14em] text-primary transition hover:bg-primary/20 hover:glow-cyan focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-        >
-          View workflow
-        </button>
+        <WorkflowGlassButton onPress={showMenu} expanded={open} controls={controls} />
       </div>
     </div>
   );
