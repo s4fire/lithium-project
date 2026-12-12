@@ -12,7 +12,7 @@ const range = (key, label, min, max, step, unit) => ({
 const groups = [
   { id: 'content', title: 'Content', level: 'simple', fields: [
     { key: 'label', label: 'Menu label', type: 'text', maxLength: 16 },
-    range('optionCount', 'Number of options', 2, 6, 1, ''),
+    range('optionCount', 'Number of options', 1, 6, 1, ''),
     { key: 'option1', label: 'Option 1', type: 'text', maxLength: 24 },
     { key: 'option2', label: 'Option 2', type: 'text', maxLength: 24 },
     { key: 'option3', label: 'Option 3', type: 'text', maxLength: 24 },
