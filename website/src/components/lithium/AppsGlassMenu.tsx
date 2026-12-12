@@ -9,7 +9,18 @@ export function AppsGlassMenu() {
   useEffect(() => {
     const node = host.current;
     if (!node) return;
-    const controller = mountGlassMenu(node, options);
+    const controller = mountGlassMenu(node, {
+      ...options,
+      onSelect: (value: string) => {
+        if (value !== "Media player") return;
+        const target = document.getElementById("media");
+        if (!target) return;
+        const headerHeight = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
+        const top = target.getBoundingClientRect().top + window.scrollY - headerHeight - 8;
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion ? "instant" : "smooth" });
+      },
+    });
     return () => controller.destroy();
   }, []);
 
