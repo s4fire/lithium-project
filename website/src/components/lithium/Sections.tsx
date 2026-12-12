@@ -3,6 +3,7 @@ import { BENCHMARKS, ENGINE_PARTS, MEDIA_GOALS, REPO, STAGES, STATUS_LABEL, type
 import { CoreScene, CrystalFallback, EngineScene, LazyScene, MediaScene, PhilosophyScene } from "./LazyScene";
 import { WorkflowMenu, type WorkflowMenuHandle } from "./BandMenu";
 import { GlassTabs } from "./GlassTabs";
+import { GitHubGlassButton } from "./GitHubGlassButton";
 import { mountGlassTabs } from "@/tweakit/glass-tabs/src/glass-tabs";
 import "@/tweakit/glass-tabs/src/styles.css";
 import options from "@/tweakit/glass-tabs/glass-tabs.options.js";
@@ -87,7 +88,7 @@ export function Nav() {
                 {/* Projects dropdown: Prompt No. 3 adds it beside these tabs. */}
         <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
           <GlassTabs />
-          <a href={REPO} target="_blank" rel="noreferrer" className="shrink-0 rounded-full border border-primary/40 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-primary transition hover:glow-cyan">GitHub</a>
+          <GitHubGlassButton />
         </div>
       </nav>
     </header>
