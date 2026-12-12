@@ -9,7 +9,7 @@ const saved = {
   "values": {
     "schemaVersion": 1,
     "label": "Apps:",
-    "optionCount": 3,
+    "optionCount": 1,
     "option1": "Media player",
     "option2": "Task Manager",
     "option3": "Windows search",
