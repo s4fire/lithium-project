@@ -100,7 +100,7 @@ export function mountGlassMenu(host, options = {}) {
   let configuration = normalize(options);
   let onSelect = options?.onSelect;
   let items = [];
-  let index = 0;
+  let index = -1;
   let isOpen = false;
   let destroyed = false;
   let frame = 0;
@@ -114,7 +114,7 @@ export function mountGlassMenu(host, options = {}) {
   const height = { x: 92, v: 0 };
   let shown = 0;
 
-  const value = () => configuration['option' + (index + 1)];
+  const value = () => index >= 0 ? configuration['option' + (index + 1)] : '';
   const quantise = h => Math.max(geo.low, Math.min(geo.high, geo.low + Math.round((h - geo.low) / geo.step) * geo.step));
   const settled = () => Math.abs(height.x - (isOpen ? geo.open : geo.header)) < 1 && Math.abs(height.v) < 4;
   const getState = () => ({
@@ -176,7 +176,7 @@ export function mountGlassMenu(host, options = {}) {
   function reset() {
     if (destroyed) return;
     close(false);
-    index = 0;
+    index = -1;
     height.x = geo.header; height.v = 0;
     live.textContent = '';
     render();
