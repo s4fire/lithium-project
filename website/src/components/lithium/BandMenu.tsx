@@ -205,7 +205,7 @@ export const WorkflowMenu = forwardRef<WorkflowMenuHandle, Props>(function Workf
         </div>
       )}
       <div className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-300 ${open ? "invisible opacity-0" : "opacity-100"}`}>
-        <WorkflowGlassButton onPress={showMenu} expanded={open} controls={controls} />
+        <WorkflowGlassButton onPress={showMenu} expanded={open} controls={controls} buttonRef={openButton} />
       </div>
     </div>
   );
