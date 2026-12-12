@@ -187,12 +187,13 @@
 /* Tweakit Glass Menu: preserve its full 375px pill while fitting the host scene
    into the header. The host's transparent area lets page clicks pass through. */
 .apps-glass-menu-anchor {
-  --apps-scale: 1;
+  /* The source menu is 93px tall; scale the complete control to the GitHub button's 31px height. */
+  --apps-scale: .3333;
   position: relative;
   z-index: 60;
   flex: 0 0 calc(375px * var(--apps-scale));
   width: calc(375px * var(--apps-scale));
-  height: calc(93px * var(--apps-scale));
+  height: 31px;
 }
 .apps-glass-menu-host {
   position: absolute;
@@ -206,14 +207,14 @@
 .apps-glass-menu-host .glass-menu { pointer-events: none; }
 .apps-glass-menu-host .gm-glass { pointer-events: auto; }
 @media (max-width: 1279px) {
-  .apps-glass-menu-anchor { --apps-scale: .85; }
+  .apps-glass-menu-anchor { --apps-scale: .30; }
 }
 @media (max-width: 1023px) {
-  .apps-glass-menu-anchor { --apps-scale: .7; }
+  .apps-glass-menu-anchor { --apps-scale: .27; }
 }
 @media (max-width: 767px) {
-  .apps-glass-menu-anchor { --apps-scale: .55; }
+  .apps-glass-menu-anchor { --apps-scale: .24; }
 }
 @media (max-width: 560px) {
-  .apps-glass-menu-anchor { --apps-scale: .42; }
+  .apps-glass-menu-anchor { --apps-scale: .21; }
 }
