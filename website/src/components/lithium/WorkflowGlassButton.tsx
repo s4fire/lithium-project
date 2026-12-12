@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MutableRefObject } from "react";
 import { mountGlassPress } from "@/tweakit/glass-press/src/glass-press";
 import options from "@/tweakit/glass-press/glass-press.options";
 import "@/tweakit/glass-press/src/styles.css";
@@ -7,9 +7,10 @@ type Props = {
   onPress: () => void;
   expanded: boolean;
   controls?: string;
+  buttonRef?: MutableRefObject<HTMLButtonElement | null>;
 };
 
-export function WorkflowGlassButton({ onPress, expanded, controls }: Props) {
+export function WorkflowGlassButton({ onPress, expanded, controls, buttonRef }: Props) {
   const wrapper = useRef<HTMLSpanElement>(null);
   const measure = useRef<HTMLButtonElement>(null);
   const host = useRef<HTMLSpanElement>(null);
@@ -39,6 +40,7 @@ export function WorkflowGlassButton({ onPress, expanded, controls }: Props) {
           ...settings,
           onPress: () => onPressRef.current(),
         });
+        if (buttonRef) buttonRef.current = controller.current.button;
       } else {
         controller.current.update(settings);
       }
@@ -61,8 +63,9 @@ export function WorkflowGlassButton({ onPress, expanded, controls }: Props) {
       cleanupObserver();
       controller.current?.destroy();
       controller.current = null;
+      if (buttonRef) buttonRef.current = null;
     };
-  }, []);
+  }, [buttonRef]);
 
   useEffect(() => {
     const button = controller.current?.button;
