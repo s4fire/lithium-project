@@ -218,3 +218,292 @@
 @media (max-width: 560px) {
   .apps-glass-menu-anchor { --apps-scale: .25; }
 }
+
+
+/* --------------------------------------------------------------------------
+   Lithium visual refresh — layered glass system
+   Keeps the existing palette, content, components and interaction logic.
+   -------------------------------------------------------------------------- */
+:root {
+  --radius: 1.1rem;
+  --glass-fill: color-mix(in oklab, #172333 64%, transparent);
+  --glass-fill-strong: color-mix(in oklab, #1b2b3e 82%, transparent);
+  --glass-line: color-mix(in oklab, white 13%, transparent);
+  --glass-highlight: color-mix(in oklab, white 20%, transparent);
+  --glass-shadow: 0 24px 70px -34px rgb(0 0 0 / 78%), inset 0 1px 0 rgb(255 255 255 / 9%);
+}
+
+html {
+  background: #080d15;
+  scrollbar-color: color-mix(in oklab, var(--primary) 45%, #172333) #080d15;
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 70% 42% at 12% 4%, rgb(0 184 255 / 10%), transparent 72%),
+    radial-gradient(ellipse 54% 40% at 92% 28%, rgb(123 82 255 / 10%), transparent 70%),
+    linear-gradient(180deg, #080d15 0%, #0a101a 52%, #080d15 100%);
+}
+
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  opacity: .42;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgb(255 255 255 / 12%) 1px, transparent 0);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(to bottom, black, transparent 78%);
+}
+
+header.fixed {
+  border-bottom: 1px solid rgb(255 255 255 / 7%);
+  background: linear-gradient(180deg, rgb(9 15 25 / 68%), rgb(9 15 25 / 34%));
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  box-shadow: 0 12px 40px -30px rgb(0 0 0 / 90%);
+}
+
+header.fixed nav {
+  min-height: 76px;
+}
+
+header.fixed nav > a {
+  text-shadow: 0 1px 14px rgb(0 217 255 / 18%);
+}
+
+.glass {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 7%), transparent 48%),
+    var(--glass-fill);
+  border: 1px solid var(--glass-line);
+  border-radius: 1.15rem;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  transition:
+    border-color .28s ease,
+    background-color .28s ease,
+    box-shadow .28s ease,
+    transform .28s cubic-bezier(.2,.7,.2,1);
+}
+
+.glass::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 28%), transparent);
+  opacity: .72;
+}
+
+.glass:hover {
+  border-color: color-mix(in oklab, var(--primary) 34%, var(--glass-line));
+  box-shadow:
+    0 28px 76px -36px rgb(0 0 0 / 88%),
+    0 0 34px -24px color-mix(in oklab, var(--primary) 65%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 12%);
+}
+
+section:not(#top) {
+  position: relative;
+}
+
+section:not(#top)::after {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(82%, 1080px);
+  height: 1px;
+  content: "";
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 10%), transparent);
+}
+
+section#workflow,
+section#media {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(0 190 255 / 7%), transparent 58%),
+    linear-gradient(180deg, rgb(255 255 255 / 2%), rgb(255 255 255 / 0%));
+}
+
+section#engine {
+  background:
+    radial-gradient(ellipse at 78% 45%, rgb(129 88 255 / 9%), transparent 48%),
+    transparent;
+}
+
+.eyebrow {
+  letter-spacing: .22em;
+  text-shadow: 0 0 22px color-mix(in oklab, var(--primary) 24%, transparent);
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+h1 {
+  text-shadow: 0 12px 48px rgb(0 0 0 / 42%);
+}
+
+#top .tech-grid {
+  opacity: .58;
+  background-size: 76px 76px;
+  mask-image: radial-gradient(ellipse at 50% 42%, black 8%, transparent 78%);
+}
+
+#top::before {
+  position: absolute;
+  inset: 12% 16% auto;
+  height: 54%;
+  pointer-events: none;
+  content: "";
+  background: radial-gradient(ellipse, rgb(0 183 255 / 12%), transparent 68%);
+  filter: blur(36px);
+}
+
+#philosophy ol > li,
+#lab .glass,
+#engine .glass,
+#media li,
+#status ol {
+  border-color: rgb(255 255 255 / 10%);
+}
+
+#philosophy ol > li {
+  min-height: 76px;
+  background-color: rgb(18 29 43 / 48%);
+}
+
+#philosophy ol > li:hover {
+  transform: translateX(4px);
+}
+
+#lab .glass,
+#engine .glass {
+  background-color: rgb(16 27 41 / 66%);
+}
+
+#lab [role="radiogroup"] {
+  border-color: rgb(255 255 255 / 12%);
+  background: rgb(4 10 18 / 36%);
+  backdrop-filter: blur(14px);
+}
+
+#lab [role="radio"] {
+  transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+
+#lab [role="radio"][aria-checked="true"] {
+  box-shadow: 0 4px 18px -8px color-mix(in oklab, var(--primary) 75%, transparent);
+}
+
+#lab button[role="button"],
+#lab button:not([role]) {
+  border-radius: .8rem;
+}
+
+#engine button,
+#lab button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+#engine button[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--primary) 9%, transparent);
+}
+
+#media li {
+  min-height: 62px;
+  background: rgb(14 25 38 / 48%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+#media li:hover {
+  transform: translateY(-2px);
+  background: rgb(21 36 52 / 72%);
+}
+
+#status ol {
+  overflow: hidden;
+  border-radius: 1.2rem;
+  background: rgb(14 24 37 / 54%);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+#status ol li {
+  min-height: 68px;
+  background: transparent;
+  transition: background .22s ease, padding .22s ease;
+}
+
+#status ol li:hover {
+  padding-left: 1.55rem;
+  background: rgb(255 255 255 / 4%);
+}
+
+.workflow-menu {
+  filter: drop-shadow(0 24px 34px rgb(0 0 0 / 26%));
+}
+
+footer {
+  background:
+    radial-gradient(ellipse at 50% 100%, rgb(0 175 255 / 9%), transparent 58%),
+    #080d15;
+}
+
+footer a {
+  transition: color .2s ease, text-shadow .2s ease;
+}
+
+footer a:hover {
+  text-shadow: 0 0 18px color-mix(in oklab, var(--primary) 50%, transparent);
+}
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible, a:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--primary) 82%, white);
+  outline-offset: 4px;
+}
+
+@media (max-width: 767px) {
+  header.fixed nav {
+    min-height: 68px;
+    gap: .55rem;
+    padding-inline: .9rem;
+  }
+
+  header.fixed nav > a {
+    gap: .45rem;
+    font-size: .68rem;
+    letter-spacing: .18em;
+  }
+
+  #philosophy, #workflow, #lab, #engine, #media, #status {
+    scroll-margin-top: 82px;
+  }
+
+  .glass {
+    border-radius: 1rem;
+    backdrop-filter: blur(17px) saturate(135%);
+    -webkit-backdrop-filter: blur(17px) saturate(135%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass, #philosophy ol > li, #media li, #status ol li {
+    transition: none;
+  }
+}
