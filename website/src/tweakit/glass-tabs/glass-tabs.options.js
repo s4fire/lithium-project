@@ -14,6 +14,7 @@ const saved = {
     "tab3": "Lab",
     "tab4": "Engine",
     "tab5": "Status",
+    "tab6": "All time",
     "tabWidth": 66,
     "height": 28,
     "fontSize": 10,
