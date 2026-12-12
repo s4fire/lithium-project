@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "kind": "delivery-package",
+  "id": "glass-tabs",
+  "templateId": "TPL-0468",
+  "title": "Glass Tabs",
+  "version": "0.1.0-prototype.1",
+  "status": "pre-commerce prototype",
+  "deliveryTarget": "vanilla",
+  "entry": "src/glass-tabs.js",
+  "canonicalEntry": "src/glass-tabs.js",
+  "configuration": "src/configuration.js",
+  "stylesheet": "src/styles.css",
+  "adapter": null,
+  "dependencies": [],
+  "hostDependencies": [],
+  "lifecycle": [
+    "mountGlassTabs",
+    "ready",
+    "update",
+    "select",
+    "reset",
+    "getState",
+    "destroy"
+  ],
+  "package": {
+    "archive": "glass-tabs-vanilla-0.1.0-prototype.1.zip",
+    "root": "glass-tabs-vanilla-0.1.0-prototype.1",
+    "install": "INSTALL.md",
+    "include": [
+      "CUSTOMIZATION.md",
+      "INSTALL.md",
+      "MEDIA_PROVENANCE.md",
+      "README.md",
+      "THIRD_PARTY_NOTICES.md",
+      "WEBSITE-USE.md",
+      "delivery-manifest.json",
+      "src/configuration.js",
+      "src/glass-tabs.js",
+      "src/styles.css"
+    ]
+  }
+}

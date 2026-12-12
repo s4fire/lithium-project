@@ -1,11 +1,10 @@
-import processModule from "node:process";
-import { Buffer as Buffer$1 } from "node:buffer";
+import { createRequire } from "node:module";
 import { PassThrough, Readable } from "node:stream";
-import { AsyncLocalStorage as AsyncLocalStorage$1 } from "node:async_hooks";
-import { setImmediate } from "node:timers";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { createRequire as createRequire$1 } from "module";
 //#region \0rolldown/runtime.js
 var __defProp$1 = Object.defineProperty;
-var __esmMin$1 = (fn, res, err) => () => {
+var __esmMin = (fn, res, err) => () => {
 	if (err) throw err[0];
 	try {
 		return fn && (res = fn(fn = 0)), res;
@@ -23,7 +22,34 @@ var __exportAll$1 = (all, no_symbols) => {
 	return target;
 };
 //#endregion
-//#region .output/server/_libs/h3+rou3+srvx.mjs
+//#region .vercel/output/functions/__server.func/_libs/h3+rou3+srvx.mjs
+function lazyInherit$1(target, source, sourceKey) {
+	for (const key of [...Object.getOwnPropertyNames(source), ...Object.getOwnPropertySymbols(source)]) {
+		if (key === "constructor") continue;
+		const targetDesc = Object.getOwnPropertyDescriptor(target, key);
+		const desc = Object.getOwnPropertyDescriptor(source, key);
+		let modified = false;
+		if (desc.get) {
+			modified = true;
+			desc.get = targetDesc?.get || function() {
+				return this[sourceKey][key];
+			};
+		}
+		if (desc.set) {
+			modified = true;
+			desc.set = targetDesc?.set || function(value) {
+				this[sourceKey][key] = value;
+			};
+		}
+		if (!targetDesc?.value && typeof desc.value === "function") {
+			modified = true;
+			desc.value = function(...args) {
+				return this[sourceKey][key](...args);
+			};
+		}
+		if (modified) Object.defineProperty(target, key, desc);
+	}
+}
 function decodePathname$1(pathname) {
 	return decodeURI(pathname.includes("%25") ? pathname.replace(/%25/g, "%2525") : pathname);
 }
@@ -72,7 +98,7 @@ function toError(value) {
 	return error;
 }
 function prepareResponse$1(val, event, config, nested) {
-	if (val === kHandled$1) return new FastResponse$1(null);
+	if (val === kHandled$1) return new NodeResponse$1(null);
 	if (val === kNotFound$1) val = new HTTPError$1({
 		status: 404,
 		message: `Cannot find any route matching [${event.req.method}] ${event.url}`
@@ -95,7 +121,7 @@ function prepareResponse$1(val, event, config, nested) {
 	if (!(val instanceof Response)) {
 		const res = prepareResponseBody$1(val, event, config);
 		const status = res.status || preparedRes?.status;
-		return new FastResponse$1(nullBody$1(event.req.method, status) ? null : res.body, {
+		return new NodeResponse$1(nullBody$1(event.req.method, status) ? null : res.body, {
 			status,
 			statusText: res.statusText || preparedRes?.statusText,
 			headers: res.headers && preparedHeaders ? mergeHeaders$1$1(res.headers, preparedHeaders) : res.headers || preparedHeaders
@@ -105,13 +131,13 @@ function prepareResponse$1(val, event, config, nested) {
 	if (preparedHeaders && !nested) try {
 		mergeHeaders$1$1(val.headers, preparedHeaders, val.headers);
 	} catch {
-		return new FastResponse$1(nullBody$1(event.req.method, val.status) ? null : val.body, {
+		return new NodeResponse$1(nullBody$1(event.req.method, val.status) ? null : val.body, {
 			status: val.status,
 			statusText: val.statusText,
 			headers: mergeHeaders$1$1(val.headers, preparedHeaders)
 		});
 	}
-	return event.req.method === "HEAD" && val.body !== null ? new FastResponse$1(null, {
+	return event.req.method === "HEAD" && val.body !== null ? new NodeResponse$1(null, {
 		status: val.status,
 		statusText: val.statusText,
 		headers: val.headers
@@ -167,7 +193,7 @@ function nullBody$1(method, status) {
 function errorResponse$1(error, debug, errHeaders) {
 	let headers = error.headers ? mergeHeaders$1$1(jsonHeaders$1, error.headers) : new Headers(jsonHeaders$1);
 	if (errHeaders) headers = mergeHeaders$1$1(headers, errHeaders);
-	return new FastResponse$1(JSON.stringify({
+	return new NodeResponse$1(JSON.stringify({
 		...error.toJSON(),
 		stack: debug && error.stack ? error.stack.split("\n").map((l) => l.trim()) : void 0
 	}, void 0, debug ? 2 : void 0), {
@@ -271,14 +297,280 @@ function routeHandler(route) {
 	if (!data) return NoHandler;
 	return data.middleware?.length ? data["~composed"] ??= composeHandler(data.middleware, data.handler) : data.handler;
 }
-var NullProtoObj$1, FastURL$1, FastResponse$1, kEventNS$1, kEventRes$1, kEventResHeaders$1, kEventResErrHeaders$1, kMalformedURL, H3Event$1, H3EventResponse$1, DISALLOWED_STATUS_CHARS$1, HTTPError$1, kEventDispose, kNotFound$1, kHandled$1, HTTPResponse$1, frozen$1, FrozenHeaders$1, emptyHeaders$1, jsonHeaders$1, NoHandler, H3Core;
-var init_h3_rou3_srvx = __esmMin$1((() => {
+var NullProtoObj$1, _needsNormRE$1, _searchNeedsNormRE$1, FastURL$1, NodeResponse$1, kEventNS$1, kEventRes$1, kEventResHeaders$1, kEventResErrHeaders$1, kMalformedURL, H3Event$1, H3EventResponse$1, DISALLOWED_STATUS_CHARS$1, HTTPError$1, kEventDispose, kNotFound$1, kHandled$1, HTTPResponse$1, frozen$1, FrozenHeaders$1, emptyHeaders$1, jsonHeaders$1, NoHandler, H3Core;
+var init_h3_rou3_srvx = __esmMin((() => {
 	NullProtoObj$1 = /* @__PURE__ */ (() => {
 		const e = function() {};
 		return e.prototype = Object.create(null), Object.freeze(e.prototype), e;
 	})();
-	FastURL$1 = URL;
-	FastResponse$1 = Response;
+	_needsNormRE$1 = /(?:(?:^|\/)(?:\.|\.\.|%2e|%2e\.|\.%2e|%2e%2e)(?:\/|$))|[\\^#"<>{}`\x00-\x20\x7f-\uffff]/i;
+	_searchNeedsNormRE$1 = /[#"'<>\x00-\x20\x7f-\uffff]/;
+	FastURL$1 = /* @__PURE__ */ (() => {
+		const NativeURL = globalThis.URL;
+		const NativeSearchParams = globalThis.URLSearchParams;
+		const FastURLSearchParams = class URLSearchParams {
+			#owner;
+			#params;
+			constructor(owner) {
+				this.#owner = owner;
+			}
+			static [Symbol.hasInstance](val) {
+				return val instanceof NativeSearchParams;
+			}
+			_adopt(params) {
+				this.#params = params;
+			}
+			get _params() {
+				if (!this.#params) {
+					const search = this.#owner.search;
+					this.#params ??= new NativeSearchParams(search);
+				}
+				return this.#params;
+			}
+			#mutable() {
+				this.#owner._url;
+				return this.#params;
+			}
+			append(name, value) {
+				this.#mutable().append(name, value);
+			}
+			set(name, value) {
+				this.#mutable().set(name, value);
+			}
+			delete(name, value) {
+				this.#mutable().delete(name, value);
+			}
+			sort() {
+				this.#mutable().sort();
+			}
+		};
+		lazyInherit$1(FastURLSearchParams.prototype, NativeSearchParams.prototype, "_params");
+		Object.setPrototypeOf(FastURLSearchParams.prototype, NativeSearchParams.prototype);
+		Object.setPrototypeOf(FastURLSearchParams, NativeSearchParams);
+		const FastURL = class URL {
+			#url;
+			#href;
+			#protocol;
+			#host;
+			#pathname;
+			#search;
+			#searchParams;
+			#pos;
+			constructor(url) {
+				if (typeof url === "string") {
+					const isOriginForm = url[0] === "/";
+					if (isOriginForm && !_searchNeedsNormRE$1.test(url)) this.#href = `http://localhost${url}`;
+					else this.#url = new NativeURL(isOriginForm ? `http://localhost${url}` : url);
+				} else if (_needsNormRE$1.test(url.pathname) || url.search && _searchNeedsNormRE$1.test(url.search)) this.#url = new NativeURL(`${url.protocol || "http:"}//${url.host || "localhost"}${url.pathname}${url.search || ""}`);
+				else {
+					this.#protocol = url.protocol;
+					this.#host = url.host;
+					this.#pathname = url.pathname;
+					this.#search = url.search;
+				}
+			}
+			static [Symbol.hasInstance](val) {
+				return val instanceof NativeURL;
+			}
+			get _url() {
+				if (this.#url) return this.#url;
+				this.#url = new NativeURL(this.href);
+				this.#href = void 0;
+				this.#protocol = void 0;
+				this.#host = void 0;
+				this.#pathname = void 0;
+				this.#search = void 0;
+				this.#pos = void 0;
+				this.#searchParams?._adopt(this.#url.searchParams);
+				return this.#url;
+			}
+			get href() {
+				if (this.#url) return this.#url.href;
+				if (!this.#href) this.#href = `${this.#protocol || "http:"}//${this.#host || "localhost"}${this.#pathname || "/"}${this.#search || ""}`;
+				return this.#href;
+			}
+			#getPos() {
+				if (!this.#pos) {
+					const url = this.href;
+					const protoIndex = url.indexOf("://");
+					const pathnameIndex = protoIndex === -1 ? -1 : url.indexOf("/", protoIndex + 4);
+					const qIndex = pathnameIndex === -1 ? -1 : url.indexOf("?", pathnameIndex);
+					this.#pos = [
+						protoIndex,
+						pathnameIndex,
+						qIndex
+					];
+				}
+				return this.#pos;
+			}
+			get pathname() {
+				if (this.#url) return this.#url.pathname;
+				if (this.#pathname === void 0) {
+					const [, pathnameIndex, queryIndex] = this.#getPos();
+					if (pathnameIndex === -1) return this._url.pathname;
+					this.#pathname = this.href.slice(pathnameIndex, queryIndex === -1 ? void 0 : queryIndex);
+				}
+				return this.#pathname;
+			}
+			get search() {
+				if (this.#url) return this.#url.search;
+				if (this.#search === void 0) {
+					const [, pathnameIndex, queryIndex] = this.#getPos();
+					if (pathnameIndex === -1) return this._url.search;
+					const url = this.href;
+					this.#search = queryIndex === -1 || queryIndex === url.length - 1 ? "" : url.slice(queryIndex);
+				}
+				return this.#search;
+			}
+			get searchParams() {
+				if (this.#searchParams) return this.#searchParams;
+				if (this.#url) return this.#url.searchParams;
+				return this.#searchParams = new FastURLSearchParams(this);
+			}
+			get protocol() {
+				if (this.#url) return this.#url.protocol;
+				if (this.#protocol === void 0) {
+					const [protocolIndex] = this.#getPos();
+					if (protocolIndex === -1) return this._url.protocol;
+					const url = this.href;
+					this.#protocol = url.slice(0, protocolIndex + 1);
+				}
+				return this.#protocol;
+			}
+			toString() {
+				return this.href;
+			}
+			toJSON() {
+				return this.href;
+			}
+		};
+		lazyInherit$1(FastURL.prototype, NativeURL.prototype, "_url");
+		Object.setPrototypeOf(FastURL.prototype, NativeURL.prototype);
+		Object.setPrototypeOf(FastURL, NativeURL);
+		return FastURL;
+	})();
+	NodeResponse$1 = /* @__PURE__ */ (() => {
+		const NativeResponse = globalThis.Response;
+		class NodeResponse {
+			#body;
+			#init;
+			#headers;
+			#response;
+			constructor(body, init) {
+				this.#body = body;
+				this.#init = init;
+			}
+			static [Symbol.hasInstance](val) {
+				return val instanceof NativeResponse;
+			}
+			static json(data, init) {
+				const body = JSON.stringify(data);
+				if (body === void 0) throw new TypeError("Value is not JSON serializable");
+				let headers = init?.headers;
+				if (!headers) headers = { "content-type": "application/json" };
+				else {
+					const merged = new Headers(headers);
+					if (!merged.has("content-type")) merged.set("content-type", "application/json");
+					headers = merged;
+				}
+				return new NodeResponse(body, init ? {
+					...init,
+					headers
+				} : { headers });
+			}
+			get status() {
+				return this.#response?.status || this.#init?.status || 200;
+			}
+			get statusText() {
+				return this.#response?.statusText || this.#init?.statusText || "";
+			}
+			get headers() {
+				if (this.#response) return this.#response.headers;
+				if (this.#headers) return this.#headers;
+				return this.#headers = new Headers(this.#init?.headers);
+			}
+			get ok() {
+				if (this.#response) return this.#response.ok;
+				const status = this.status;
+				return status >= 200 && status < 300;
+			}
+			get _response() {
+				if (this.#response) return this.#response;
+				let body = this.#body;
+				if (body && typeof body.pipe === "function" && !(body instanceof Readable)) {
+					const stream = new PassThrough();
+					body.pipe(stream);
+					const abort = body.abort;
+					if (abort) stream.once("close", () => abort());
+					body = stream;
+				}
+				this.#response = new NativeResponse(body, this.#headers ? {
+					...this.#init,
+					headers: this.#headers
+				} : this.#init);
+				this.#init = void 0;
+				this.#headers = void 0;
+				this.#body = void 0;
+				return this.#response;
+			}
+			_toNodeResponse() {
+				const status = this.status;
+				const statusText = this.statusText;
+				let body;
+				let contentType;
+				let contentLength;
+				if (this.#response) body = this.#response.body;
+				else if (this.#body != null) if (this.#body instanceof ReadableStream) body = this.#body;
+				else if (typeof this.#body === "string") {
+					body = this.#body;
+					contentType = "text/plain; charset=UTF-8";
+					contentLength = Buffer.byteLength(this.#body);
+				} else if (this.#body instanceof ArrayBuffer) {
+					body = Buffer.from(this.#body);
+					contentLength = this.#body.byteLength;
+				} else if (this.#body instanceof Uint8Array) {
+					body = this.#body;
+					contentLength = this.#body.byteLength;
+				} else if (this.#body instanceof DataView) {
+					body = Buffer.from(this.#body.buffer, this.#body.byteOffset, this.#body.byteLength);
+					contentLength = this.#body.byteLength;
+				} else if (this.#body instanceof Blob) {
+					body = this.#body.stream();
+					contentType = this.#body.type;
+					contentLength = this.#body.size;
+				} else if (typeof this.#body.pipe === "function") body = this.#body;
+				else body = this._response.body;
+				const headers = [];
+				const initHeaders = this.#init?.headers;
+				const headerEntries = this.#response?.headers || this.#headers || (initHeaders ? Array.isArray(initHeaders) ? initHeaders : initHeaders?.entries ? initHeaders.entries() : Object.entries(initHeaders) : void 0);
+				let hasContentTypeHeader;
+				let hasContentLength;
+				if (headerEntries) for (const [key, value] of headerEntries) {
+					const lowerKey = typeof key === "string" ? key.toLowerCase() : String(key);
+					if (Array.isArray(value)) for (const v of value) headers.push(lowerKey, v);
+					else headers.push(lowerKey, value);
+					if (lowerKey === "content-type") hasContentTypeHeader = true;
+					else if (lowerKey === "content-length") hasContentLength = true;
+				}
+				if (contentType && !hasContentTypeHeader) headers.push("content-type", contentType);
+				if (contentLength != null && !hasContentLength) headers.push("content-length", String(contentLength));
+				this.#init = void 0;
+				this.#headers = void 0;
+				this.#response = void 0;
+				this.#body = void 0;
+				return {
+					status,
+					statusText,
+					headers,
+					body
+				};
+			}
+		}
+		lazyInherit$1(NodeResponse.prototype, NativeResponse.prototype, "_response");
+		Object.setPrototypeOf(NodeResponse, NativeResponse);
+		Object.setPrototypeOf(NodeResponse.prototype, NativeResponse.prototype);
+		return NodeResponse;
+	})();
 	kEventNS$1 = "h3.internal.event.";
 	kEventRes$1 = /* @__PURE__ */ Symbol.for(`${kEventNS$1}res`);
 	kEventResHeaders$1 = /* @__PURE__ */ Symbol.for(`${kEventNS$1}res.headers`);
@@ -493,71 +785,262 @@ var init_h3_rou3_srvx = __esmMin$1((() => {
 	String.raw`%(?:25)*(?:2f|5c)`;
 }));
 //#endregion
-//#region .output/server/_libs/hookable.mjs
-init_h3_rou3_srvx();
-function callHooks(hooks, args, startIndex, task) {
-	for (let i = startIndex; i < hooks.length; i += 1) try {
-		const result = task ? task.run(() => hooks[i](...args)) : hooks[i](...args);
-		if (result && typeof result.then === "function") return Promise.resolve(result).then(() => callHooks(hooks, args, i + 1, task));
-	} catch (error) {
-		return Promise.reject(error);
+//#region .vercel/output/functions/__server.func/_libs/srvx.mjs
+function lazyInherit(target, source, sourceKey) {
+	for (const key of [...Object.getOwnPropertyNames(source), ...Object.getOwnPropertySymbols(source)]) {
+		if (key === "constructor") continue;
+		const targetDesc = Object.getOwnPropertyDescriptor(target, key);
+		const desc = Object.getOwnPropertyDescriptor(source, key);
+		let modified = false;
+		if (desc.get) {
+			modified = true;
+			desc.get = targetDesc?.get || function() {
+				return this[sourceKey][key];
+			};
+		}
+		if (desc.set) {
+			modified = true;
+			desc.set = targetDesc?.set || function(value) {
+				this[sourceKey][key] = value;
+			};
+		}
+		if (!targetDesc?.value && typeof desc.value === "function") {
+			modified = true;
+			desc.value = function(...args) {
+				return this[sourceKey][key](...args);
+			};
+		}
+		if (modified) Object.defineProperty(target, key, desc);
 	}
 }
-var HookableCore = class {
-	_hooks;
-	constructor() {
-		this._hooks = {};
-	}
-	hook(name, fn) {
-		if (!name || typeof fn !== "function") return () => {};
-		this._hooks[name] = this._hooks[name] || [];
-		this._hooks[name].push(fn);
-		return () => {
-			if (fn) {
-				this.removeHook(name, fn);
-				fn = void 0;
+var _needsNormRE, _searchNeedsNormRE, FastURL, NodeResponse;
+var init_srvx = __esmMin((() => {
+	_needsNormRE = /(?:(?:^|\/)(?:\.|\.\.|%2e|%2e\.|\.%2e|%2e%2e)(?:\/|$))|[\\^#"<>{}`\x80-\uffff]/i;
+	_searchNeedsNormRE = /[#"'<>]/;
+	FastURL = /* @__PURE__ */ (() => {
+		const NativeURL = globalThis.URL;
+		const FastURL = class URL {
+			#url;
+			#href;
+			#protocol;
+			#host;
+			#pathname;
+			#search;
+			#searchParams;
+			#pos;
+			constructor(url) {
+				if (typeof url === "string") {
+					const isOriginForm = url[0] === "/";
+					if (isOriginForm && !_searchNeedsNormRE.test(url)) this.#href = url;
+					else this.#url = new NativeURL(isOriginForm ? `http://localhost${url}` : url);
+				} else if (_needsNormRE.test(url.pathname) || url.search && _searchNeedsNormRE.test(url.search)) this.#url = new NativeURL(`${url.protocol || "http:"}//${url.host || "localhost"}${url.pathname}${url.search || ""}`);
+				else {
+					this.#protocol = url.protocol;
+					this.#host = url.host;
+					this.#pathname = url.pathname;
+					this.#search = url.search;
+				}
+			}
+			static [Symbol.hasInstance](val) {
+				return val instanceof NativeURL;
+			}
+			get _url() {
+				if (this.#url) return this.#url;
+				this.#url = new NativeURL(this.href);
+				this.#href = void 0;
+				this.#protocol = void 0;
+				this.#host = void 0;
+				this.#pathname = void 0;
+				this.#search = void 0;
+				this.#searchParams = void 0;
+				this.#pos = void 0;
+				return this.#url;
+			}
+			get href() {
+				if (this.#url) return this.#url.href;
+				if (!this.#href) this.#href = `${this.#protocol || "http:"}//${this.#host || "localhost"}${this.#pathname || "/"}${this.#search || ""}`;
+				return this.#href;
+			}
+			#getPos() {
+				if (!this.#pos) {
+					const url = this.href;
+					const protoIndex = url.indexOf("://");
+					const pathnameIndex = protoIndex === -1 ? -1 : url.indexOf("/", protoIndex + 4);
+					const qIndex = pathnameIndex === -1 ? -1 : url.indexOf("?", pathnameIndex);
+					this.#pos = [
+						protoIndex,
+						pathnameIndex,
+						qIndex
+					];
+				}
+				return this.#pos;
+			}
+			get pathname() {
+				if (this.#url) return this.#url.pathname;
+				if (this.#pathname === void 0) {
+					const [, pathnameIndex, queryIndex] = this.#getPos();
+					if (pathnameIndex === -1) return this._url.pathname;
+					this.#pathname = this.href.slice(pathnameIndex, queryIndex === -1 ? void 0 : queryIndex);
+				}
+				return this.#pathname;
+			}
+			get search() {
+				if (this.#url) return this.#url.search;
+				if (this.#search === void 0) {
+					const [, pathnameIndex, queryIndex] = this.#getPos();
+					if (pathnameIndex === -1) return this._url.search;
+					const url = this.href;
+					this.#search = queryIndex === -1 || queryIndex === url.length - 1 ? "" : url.slice(queryIndex);
+				}
+				return this.#search;
+			}
+			get searchParams() {
+				if (this.#url) return this.#url.searchParams;
+				if (!this.#searchParams) this.#searchParams = new URLSearchParams(this.search);
+				return this.#searchParams;
+			}
+			get protocol() {
+				if (this.#url) return this.#url.protocol;
+				if (this.#protocol === void 0) {
+					const [protocolIndex] = this.#getPos();
+					if (protocolIndex === -1) return this._url.protocol;
+					const url = this.href;
+					this.#protocol = url.slice(0, protocolIndex + 1);
+				}
+				return this.#protocol;
+			}
+			toString() {
+				return this.href;
+			}
+			toJSON() {
+				return this.href;
 			}
 		};
-	}
-	removeHook(name, function_) {
-		const hooks = this._hooks[name];
-		if (hooks) {
-			const index = hooks.indexOf(function_);
-			if (index !== -1) hooks.splice(index, 1);
-			if (hooks.length === 0) this._hooks[name] = void 0;
+		lazyInherit(FastURL.prototype, NativeURL.prototype, "_url");
+		Object.setPrototypeOf(FastURL.prototype, NativeURL.prototype);
+		Object.setPrototypeOf(FastURL, NativeURL);
+		return FastURL;
+	})();
+	NodeResponse = /* @__PURE__ */ (() => {
+		const NativeResponse = globalThis.Response;
+		const STATUS_CODES = globalThis.process?.getBuiltinModule?.("node:http")?.STATUS_CODES || {};
+		class NodeResponse {
+			#body;
+			#init;
+			#headers;
+			#response;
+			constructor(body, init) {
+				this.#body = body;
+				this.#init = init;
+			}
+			static [Symbol.hasInstance](val) {
+				return val instanceof NativeResponse;
+			}
+			get status() {
+				return this.#response?.status || this.#init?.status || 200;
+			}
+			get statusText() {
+				return this.#response?.statusText || this.#init?.statusText || STATUS_CODES[this.status] || "";
+			}
+			get headers() {
+				if (this.#response) return this.#response.headers;
+				if (this.#headers) return this.#headers;
+				const initHeaders = this.#init?.headers;
+				return this.#headers = initHeaders instanceof Headers ? initHeaders : new Headers(initHeaders);
+			}
+			get ok() {
+				if (this.#response) return this.#response.ok;
+				const status = this.status;
+				return status >= 200 && status < 300;
+			}
+			get _response() {
+				if (this.#response) return this.#response;
+				let body = this.#body;
+				if (body && typeof body.pipe === "function" && !(body instanceof Readable)) {
+					const stream = new PassThrough();
+					body.pipe(stream);
+					const abort = body.abort;
+					if (abort) stream.once("close", () => abort());
+					body = stream;
+				}
+				this.#response = new NativeResponse(body, this.#headers ? {
+					...this.#init,
+					headers: this.#headers
+				} : this.#init);
+				this.#init = void 0;
+				this.#headers = void 0;
+				this.#body = void 0;
+				return this.#response;
+			}
+			_toNodeResponse() {
+				const status = this.status;
+				const statusText = this.statusText;
+				let body;
+				let contentType;
+				let contentLength;
+				if (this.#response) body = this.#response.body;
+				else if (this.#body) if (this.#body instanceof ReadableStream) body = this.#body;
+				else if (typeof this.#body === "string") {
+					body = this.#body;
+					contentType = "text/plain; charset=UTF-8";
+					contentLength = Buffer.byteLength(this.#body);
+				} else if (this.#body instanceof ArrayBuffer) {
+					body = Buffer.from(this.#body);
+					contentLength = this.#body.byteLength;
+				} else if (this.#body instanceof Uint8Array) {
+					body = this.#body;
+					contentLength = this.#body.byteLength;
+				} else if (this.#body instanceof DataView) {
+					body = Buffer.from(this.#body.buffer);
+					contentLength = this.#body.byteLength;
+				} else if (this.#body instanceof Blob) {
+					body = this.#body.stream();
+					contentType = this.#body.type;
+					contentLength = this.#body.size;
+				} else if (typeof this.#body.pipe === "function") body = this.#body;
+				else body = this._response.body;
+				const headers = [];
+				const initHeaders = this.#init?.headers;
+				const headerEntries = this.#response?.headers || this.#headers || (initHeaders ? Array.isArray(initHeaders) ? initHeaders : initHeaders?.entries ? initHeaders.entries() : Object.entries(initHeaders) : void 0);
+				let hasContentTypeHeader;
+				let hasContentLength;
+				if (headerEntries) for (const [key, value] of headerEntries) {
+					const lowerKey = typeof key === "string" ? key.toLowerCase() : String(key);
+					if (Array.isArray(value)) for (const v of value) headers.push(lowerKey, v);
+					else headers.push(lowerKey, value);
+					if (lowerKey === "content-type") hasContentTypeHeader = true;
+					else if (lowerKey === "content-length") hasContentLength = true;
+				}
+				if (contentType && !hasContentTypeHeader) headers.push("content-type", contentType);
+				if (contentLength && !hasContentLength) headers.push("content-length", String(contentLength));
+				this.#init = void 0;
+				this.#headers = void 0;
+				this.#response = void 0;
+				this.#body = void 0;
+				return {
+					status,
+					statusText,
+					headers,
+					body
+				};
+			}
 		}
-	}
-	callHook(name, ...args) {
-		const hooks = this._hooks[name];
-		if (!hooks || hooks.length === 0) return;
-		return callHooks(hooks, args, 0);
-	}
-};
-//#endregion
-//#region .output/server/_libs/srvx.mjs
-var FastURL, FastResponse;
-var init_srvx = __esmMin$1((() => {
-	FastURL = URL;
-	FastResponse = Response;
+		lazyInherit(NodeResponse.prototype, NativeResponse.prototype, "_response");
+		Object.setPrototypeOf(NodeResponse, NativeResponse);
+		Object.setPrototypeOf(NodeResponse.prototype, NativeResponse.prototype);
+		return NodeResponse;
+	})();
 }));
 //#endregion
-//#region .output/server/_runtime.mjs
-var __create, __defProp, __getOwnPropDesc, __getOwnPropNames, __getProtoOf, __hasOwnProp, __esmMin, __commonJSMin, __exportAll, __copyProps, __toESM;
-var init__runtime = __esmMin$1((() => {
+//#region .vercel/output/functions/__server.func/_runtime.mjs
+var __create, __defProp, __getOwnPropDesc, __getOwnPropNames, __getProtoOf, __hasOwnProp, __commonJSMin, __exportAll, __copyProps, __toESM, __require;
+var init__runtime = __esmMin((() => {
 	__create = Object.create;
 	__defProp = Object.defineProperty;
 	__getOwnPropDesc = Object.getOwnPropertyDescriptor;
 	__getOwnPropNames = Object.getOwnPropertyNames;
 	__getProtoOf = Object.getPrototypeOf;
 	__hasOwnProp = Object.prototype.hasOwnProperty;
-	__esmMin = (fn, res, err) => () => {
-		if (err) throw err[0];
-		try {
-			return fn && (res = fn(fn = 0)), res;
-		} catch (e) {
-			throw err = [e], e;
-		}
-	};
 	__commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod), cb = null), mod.exports);
 	__exportAll = (all, no_symbols) => {
 		let target = {};
@@ -582,11 +1065,12 @@ var init__runtime = __esmMin$1((() => {
 		value: mod,
 		enumerable: true
 	}) : target, mod));
+	__require = /* #__PURE__ */ (() => createRequire(import.meta.url))();
 }));
 //#endregion
-//#region .output/server/_libs/react.mjs
+//#region .vercel/output/functions/__server.func/_libs/react.mjs
 var require_react_production, require_react, require_react_jsx_runtime_production, require_jsx_runtime;
-var init_react = __esmMin$1((() => {
+var init_react = __esmMin((() => {
 	init__runtime();
 	require_react_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 		/**
@@ -769,8 +1253,8 @@ var init_react = __esmMin$1((() => {
 					error
 				});
 				if (!window.dispatchEvent(event)) return;
-			} else if ("object" === typeof processModule && "function" === typeof processModule.emit) {
-				processModule.emit("uncaughtException", error);
+			} else if ("object" === typeof process && "function" === typeof process.emit) {
+				process.emit("uncaughtException", error);
 				return;
 			}
 			console.error(error);
@@ -1003,7 +1487,7 @@ var init_react = __esmMin$1((() => {
 	}));
 }));
 //#endregion
-//#region .output/server/_libs/tanstack__history.mjs
+//#region .vercel/output/functions/__server.func/_libs/tanstack__history.mjs
 function normalizeProtocolRelative(url) {
 	const match = protocolRelativePrefix.exec(url);
 	return match ? "/" + url.slice(match[0].length) : url;
@@ -1040,7 +1524,7 @@ function createRandomKey() {
 	return (Math.random() + 1).toString(36).slice(7);
 }
 var stateIndexKey, protocolRelativePrefix, noop$2, ServerHistory;
-var init_tanstack__history = __esmMin$1((() => {
+var init_tanstack__history = __esmMin((() => {
 	stateIndexKey = "__TSR_index";
 	protocolRelativePrefix = /^[\x00-\x20]*(?:[\\/][\t\n\r]*){2,}/;
 	noop$2 = () => {};
@@ -1080,9 +1564,9 @@ var init_tanstack__history = __esmMin$1((() => {
 	};
 }));
 //#endregion
-//#region .output/server/_libs/use-sync-external-store.mjs
+//#region .vercel/output/functions/__server.func/_libs/use-sync-external-store.mjs
 var require_use_sync_external_store_shim_production, require_shim, require_with_selector_production, require_with_selector;
-var init_use_sync_external_store = __esmMin$1((() => {
+var init_use_sync_external_store = __esmMin((() => {
 	init__runtime();
 	init_react();
 	require_use_sync_external_store_shim_production = /* @__PURE__ */ __commonJSMin(((exports) => {
@@ -1221,7 +1705,7 @@ var init_use_sync_external_store = __esmMin$1((() => {
 	}));
 }));
 //#endregion
-//#region .output/server/_libs/@tanstack/react-router~server-DiQN3kqV~router-BTcMIV2W+[...].mjs
+//#region .vercel/output/functions/__server.func/_libs/@tanstack/react-router~server-DF5onztk~router-B02yUp9D+[...].mjs
 /** Determine if a value is a TanStack Router not-found error. */
 function isNotFound(obj) {
 	return obj?.isNotFound === true;
@@ -2628,7 +3112,7 @@ function waitFor$1(value, signal) {
 function getRoute$1(router, match) {
 	return router.routesById[match.routeId];
 }
-function normalize$1$1(value, rejected, routeId) {
+function normalize$1$3(value, rejected, routeId) {
 	if (isRedirect(value)) return [REDIRECTED$1, value];
 	if (isNotFound(value)) {
 		value.routeId ||= routeId;
@@ -2639,12 +3123,12 @@ function normalize$1$1(value, rejected, routeId) {
 	return [ERROR$1, value];
 }
 function normalizeError$1(route, cause) {
-	let outcome = normalize$1$1(cause, true, route.id);
+	let outcome = normalize$1$3(cause, true, route.id);
 	if (outcome[0] !== ERROR$1) return outcome;
 	try {
 		route.options.onError?.(outcome[1]);
 	} catch (onErrorCause) {
-		outcome = normalize$1$1(onErrorCause, true, route.id);
+		outcome = normalize$1$3(onErrorCause, true, route.id);
 	}
 	return outcome;
 }
@@ -2712,7 +3196,7 @@ async function contextualize$1(router, lane, options, end, planSuccessfulLane, r
 			});
 			const result = await (typeof value?.then === "function" ? waitFor$1(value, signal) : value);
 			if (signal.aborted) return [index, CANCELED_OUTCOME];
-			const outcome = materializeRedirect$1(router, lane, route, normalize$1$1(result, false, route.id), options);
+			const outcome = materializeRedirect$1(router, lane, route, normalize$1$3(result, false, route.id), options);
 			if (outcome[0] !== SUCCESS$1) {
 				releaseFlight(router, match);
 				return [index, outcome];
@@ -2808,7 +3292,7 @@ async function loadResource(router, lane, match, route, loader, parentMatchPromi
 		if (!flight) {
 			const controller = new AbortController();
 			flight = [
-				Promise.resolve().then(() => loader(getLoaderContext$1(router, lane, match, route, controller, parentMatchPromise, !!options[3]))).then((value) => normalize$1$1(value, false, route.id), (cause) => normalize$1$1(cause, true, route.id)).then((result) => {
+				Promise.resolve().then(() => loader(getLoaderContext$1(router, lane, match, route, controller, parentMatchPromise, !!options[3]))).then((value) => normalize$1$3(value, false, route.id), (cause) => normalize$1$3(cause, true, route.id)).then((result) => {
 					if (result[0] !== SUCCESS$1 && router._flights?.get(match.id) === flight) {
 						router._flights.delete(match.id);
 						if (!flight[2]) controller.abort();
@@ -3288,7 +3772,7 @@ function waitForReason(value, signal, onLate, onLateError) {
 function getRoute(router, match) {
 	return router.routesById[match.routeId];
 }
-function normalize$2(value, rejected) {
+function normalize$4(value, rejected) {
 	if (isRedirect(value)) return [REDIRECTED, value];
 	if (isNotFound(value)) return [NOT_FOUND, value];
 	if (rejected && typeof value?.then === "function") value = new Error("A Promise was thrown", { cause: value });
@@ -3296,12 +3780,12 @@ function normalize$2(value, rejected) {
 }
 function normalizeError(router, lane, route, cause, signal, notify = true) {
 	signal?.throwIfAborted();
-	let outcome = normalize$2(cause, true);
+	let outcome = normalize$4(cause, true);
 	if (outcome[0] !== ERROR) return materializeRedirect(router, lane, route, outcome, signal, notify);
 	try {
 		route.options.onError?.(outcome[1]);
 	} catch (onErrorCause) {
-		outcome = normalize$2(onErrorCause, true);
+		outcome = normalize$4(onErrorCause, true);
 	}
 	signal?.throwIfAborted();
 	return materializeRedirect(router, lane, route, outcome, signal, notify);
@@ -3459,7 +3943,7 @@ async function contextualize(router, lane, signal) {
 		try {
 			const beforeLoadContext = await route.options.beforeLoad(options);
 			signal?.throwIfAborted();
-			const outcome = stampNotFound(match, materializeRedirect(router, lane, route, normalize$2(beforeLoadContext, false), signal));
+			const outcome = stampNotFound(match, materializeRedirect(router, lane, route, normalize$4(beforeLoadContext, false), signal));
 			if (outcome[0] !== SUCCESS) {
 				failure = [index, outcome];
 				end = index;
@@ -3509,7 +3993,7 @@ function createLoaderTask(router, lane, index, tasks, signal) {
 		const routeLoader = route.options.loader;
 		const loader = typeof routeLoader === "function" ? routeLoader : routeLoader?.handler;
 		if (!loader) outcome = Promise.resolve([SUCCESS, void 0]);
-		else outcome = Promise.resolve().then(() => loader(getLoaderContext(router, lane, match, route, index, tasks))).then((result) => normalize$2(result, false), (cause) => normalize$2(cause, true)).then((result) => {
+		else outcome = Promise.resolve().then(() => loader(getLoaderContext(router, lane, match, route, index, tasks))).then((result) => normalize$4(result, false), (cause) => normalize$4(cause, true)).then((result) => {
 			if (signal?.aborted || match.abortController.signal.reason === REDIRECT_ABORT_REASON) return [SKIPPED];
 			if (result[0] === ERROR) result = normalizeError(router, lane, route, result[1], signal);
 			else result = materializeRedirect(router, lane, route, result, signal);
@@ -4120,7 +4604,7 @@ function matchView(router, match) {
 	});
 }
 var rootRouteId, hasOwn$1, createNull, nullReplaceEqualDeep, PATH_UNSAFE_RE, DEFAULT_PROTOCOL_ALLOWLIST, protocolRelativePrefixRegex, HTML_ESCAPE_LOOKUP, HTML_ESCAPE_REGEX, SEGMENT_TYPE_INDEX, SEGMENT_TYPE_PATHLESS, storageKey, defaultGetScrollRestorationKey, jsonStart, defaultParseSearch, defaultStringifySearch, RouterCore, SearchParamError, PathParamError, EMPTY_RECORD, SUCCESS$1, ERROR$1, NOT_FOUND$1, REDIRECTED$1, CANCELED_OUTCOME, SUCCESS, ERROR, NOT_FOUND, REDIRECTED, SKIPPED, MATCH_SETTLED_ABORT_REASON, REDIRECT_ABORT_REASON, import_react$6, reactUse, useLayoutEffect, import_jsx_runtime$8, CatchBoundary, getSnapshot, getServerSnapshot, routerContext, matchContext, dummyMatchContext, scroll_restoration_inline_default, defaultInlineScrollRestorationScript, canWrapInSuspense, Match, MatchInner, Outlet;
-var init_react_router_server_DiQN3kqV_router_BTcMIV2W______ = __esmMin$1((() => {
+var init_react_router_server_DF5onztk_router_B02yUp9D______ = __esmMin((() => {
 	init__runtime();
 	init_react();
 	init_tanstack__history();
@@ -4866,7 +5350,7 @@ var init_react_router_server_DiQN3kqV_router_BTcMIV2W______ = __esmMin$1((() => 
 	});
 }));
 //#endregion
-//#region .output/server/_libs/@tanstack/react-router~server-DiQN3kqV+[...].mjs
+//#region .vercel/output/functions/__server.func/_libs/@tanstack/react-router~server-DF5onztk+[...].mjs
 function dehydrateSsrMatchId(id) {
 	return id.replaceAll("/", "#");
 }
@@ -5280,7 +5764,7 @@ function getArrayBufferView(ctx, current) {
 	return new (current instanceof DataView ? DataView : getTypedArrayConstructor(getTypedArrayName(current)))(buffer);
 }
 function encodeArrayBuffer(current) {
-	if (typeof Buffer$1 !== "undefined") return Buffer$1.from(current).toString("base64");
+	if (typeof Buffer !== "undefined") return Buffer.from(current).toString("base64");
 	const bytes = new Uint8Array(current);
 	if (typeof bytes.toBase64 === "function") return bytes.toBase64();
 	let result = "";
@@ -5745,11 +6229,11 @@ function deserializeArrayBuffer(ctx, node) {
 	if (node.s.length > ctx.base.maxBase64Length) throw new RangeError("ArrayBuffer exceeds maxBase64Length (" + ctx.base.maxBase64Length + ")");
 	const source = deserializeString(node.s);
 	let buffer;
-	if (source.length < MIN_NATIVE_BASE64_LENGTH || typeof Buffer$1 === "undefined") buffer = ARRAY_BUFFER_CONSTRUCTOR(source);
+	if (source.length < MIN_NATIVE_BASE64_LENGTH || typeof Buffer === "undefined") buffer = ARRAY_BUFFER_CONSTRUCTOR(source);
 	else {
 		const decoded = atob(source);
 		buffer = new ArrayBuffer(decoded.length);
-		Buffer$1.from(buffer).write(decoded, "latin1");
+		Buffer.from(buffer).write(decoded, "latin1");
 	}
 	return assignIndexedValue$1(ctx, node.i, buffer);
 }
@@ -7757,7 +8241,7 @@ function makeMergeStream(serverSsr, reader, hydrationOutput, opts) {
 }
 /**
 * @license React
-* react-dom-server.edge.production.js
+* react-dom-server-legacy.node.production.js
 *
 * Copyright (c) Meta Platforms, Inc. and affiliates.
 *
@@ -7766,7 +8250,7 @@ function makeMergeStream(serverSsr, reader, hydrationOutput, opts) {
 */
 /**
 * @license React
-* react-dom-server-legacy.browser.production.js
+* react-dom-server.node.production.js
 *
 * Copyright (c) Meta Platforms, Inc. and affiliates.
 *
@@ -7785,13 +8269,12 @@ function getPattern() {
 function isBot(userAgent) {
 	return isNonEmptyString(userAgent) && getPattern().test(userAgent);
 }
-var globalthis_default, SYM_ASYNC_ITERATOR, SYM_HAS_INSTANCE, SYM_IS_CONCAT_SPREADABLE, SYM_ITERATOR, SYM_MATCH, SYM_MATCH_ALL, SYM_REPLACE, SYM_SEARCH, SYM_SPECIES, SYM_SPLIT, SYM_TO_PRIMITIVE, SYM_TO_STRING_TAG, SYM_UNSCOPABLES, SYMBOL_STRING, INV_SYMBOL_REF, SYMBOL_REF, CONSTANT_STRING, CONSTANT_VAL, ERROR_CONSTRUCTOR_STRING, ERROR_CONSTRUCTOR, TRUE_NODE, FALSE_NODE, UNDEFINED_NODE, NULL_NODE, NEG_ZERO_NODE, INFINITY_NODE, NEG_INFINITY_NODE, NAN_NODE, MIN_JSON_STRINGIFY_LENGTH, JSON_ESCAPE_DIFFERENCES, objectToString, STEP_ERROR_CODES, getErrorMessage, SerovalError, SerovalParserError, SerovalDeserializationError, SerovalUnsupportedTypeError, SerovalUnsupportedNodeError, SerovalMissingPluginError, SerovalMissingInstanceError, SerovalMissingReferenceError, SerovalMissingReferenceForIdError, SerovalUnknownTypedArrayError, SerovalMalformedNodeError, SerovalDepthLimitError, REFERENCES_KEY, GLOBAL_CONTEXT_R, REFERENCE, INV_REFERENCE, typedArrayNameGetter, MAX_TYPED_ARRAY_LENGTH, OpaqueReference, PROMISE_CONSTRUCTOR, PROMISE_SUCCESS, PROMISE_FAILURE, SERIALIZED_PROMISE_CONSTRUCTOR, SERIALIZED_PROMISE_SUCCESS, SERIALIZED_PROMISE_FAILURE, STREAM_CONSTRUCTOR, SERIALIZED_STREAM_CONSTRUCTOR, ITERATOR_CONSTRUCTOR, SERIALIZED_ITERATOR_CONSTRUCTOR, ASYNC_ITERATOR_CONSTRUCTOR, SERIALIZED_ASYNC_ITERATOR_CONSTRUCTOR, ARRAY_BUFFER_CONSTRUCTOR, SERIALIZED_ARRAY_BUFFER_CONSTRUCTOR, Sequence, createIterator, ITERATOR, ASYNC_ITERATOR, SPECIAL_REFS, SPECIAL_REF_STRING, Stream, createAsyncIterable, AsyncParsePluginContext, DEFAULT_MAX_BASE64_LENGTH, MIN_NATIVE_BASE64_LENGTH, MAX_BIGINT_LENGTH, MAX_REGEXP_SOURCE_LENGTH, DEFAULT_DEPTH_LIMIT, DeserializePluginContext, RETURN, SERIALIZED_RETURN, IS_MODERN, REF_START_CHARS, REF_START_CHARS_LEN, REF_CHARS, REF_CHARS_LEN, IDENTIFIER_CHECK, NULL_CONSTRUCTOR, SET_CONSTRUCTOR, MAP_CONSTRUCTOR, PROMISE_RESOLVE, PROMISE_REJECT, OBJECT_FLAG_CONSTRUCTOR, SerializePluginContext, TEMPORAL_CONSTRUCTOR, SyncParsePluginContext, StreamParsePluginContext, import_jsx_runtime$7, require_react_dom_production, require_react_dom, GLOBAL_TSR, tsrScript_default, textEncoder$3, DOCUMENT_CLOSE, SCRIPT_CLOSE, DOCUMENT_CLOSE_ANCHOR_INDEX, SCRIPT_CLOSE_ANCHOR_INDEX, DOCUMENT_CLOSE_BYTES, SCRIPT_CLOSE_BYTES, encoder, SOURCE_SEPARATOR, MAX_INITIAL_SOURCE_CODE_UNITS, MAX_BACKLOG_CODE_UNITS, MAX_BACKLOG_SOURCES, MIN_OUTPUT_BYTES, MAX_DIRECT_CODE_UNITS, MAX_HYDRATION_OUTPUT_CHUNK_BYTES, MAX_DYNAMIC_RECORD_CODE_UNITS, STREAM_PART_ATTRIBUTE, INITIAL_CLEANUP_SOURCE, INITIAL_CLEANUP_SUFFIX, DYNAMIC_CLOSE_SOURCE, HYDRATION_SCRIPT_BOUNDARY_SOURCE, HYDRATION_SCRIPT_BOUNDARY_SUFFIX, HYDRATION_SCRIPT_BOUNDARY_ANCHOR_INDEX, HYDRATION_SCRIPT_BOUNDARY_BYTES, ROUTER_PREFIX, PROMISE_PREFIX, DEFAULT_INITIAL_SOURCES, HydrationScriptOutputState, HydrationScriptsOwner, DEFAULT_SERIALIZATION_TIMEOUT_MS, MIN_APPLICATION_STRING_CHUNK_BYTES, MAX_APPLICATION_STRING_CHUNK_BYTES, ApplicationPhase, require_react_dom_server_edge_production, require_react_dom_server_legacy_browser_production, import_server_edge, fullPattern, naivePattern, pattern, isNonEmptyString, isbot, renderRouterToStream;
-var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
+var SYM_ASYNC_ITERATOR, SYM_HAS_INSTANCE, SYM_IS_CONCAT_SPREADABLE, SYM_ITERATOR, SYM_MATCH, SYM_MATCH_ALL, SYM_REPLACE, SYM_SEARCH, SYM_SPECIES, SYM_SPLIT, SYM_TO_PRIMITIVE, SYM_TO_STRING_TAG, SYM_UNSCOPABLES, SYMBOL_STRING, INV_SYMBOL_REF, SYMBOL_REF, CONSTANT_STRING, CONSTANT_VAL, ERROR_CONSTRUCTOR_STRING, ERROR_CONSTRUCTOR, TRUE_NODE, FALSE_NODE, UNDEFINED_NODE, NULL_NODE, NEG_ZERO_NODE, INFINITY_NODE, NEG_INFINITY_NODE, NAN_NODE, MIN_JSON_STRINGIFY_LENGTH, JSON_ESCAPE_DIFFERENCES, objectToString, STEP_ERROR_CODES, getErrorMessage, SerovalError, SerovalParserError, SerovalDeserializationError, SerovalUnsupportedTypeError, SerovalUnsupportedNodeError, SerovalMissingPluginError, SerovalMissingInstanceError, SerovalMissingReferenceError, SerovalMissingReferenceForIdError, SerovalUnknownTypedArrayError, SerovalMalformedNodeError, SerovalDepthLimitError, REFERENCES_KEY, GLOBAL_CONTEXT_R, REFERENCE, INV_REFERENCE, typedArrayNameGetter, MAX_TYPED_ARRAY_LENGTH, OpaqueReference, PROMISE_CONSTRUCTOR, PROMISE_SUCCESS, PROMISE_FAILURE, SERIALIZED_PROMISE_CONSTRUCTOR, SERIALIZED_PROMISE_SUCCESS, SERIALIZED_PROMISE_FAILURE, STREAM_CONSTRUCTOR, SERIALIZED_STREAM_CONSTRUCTOR, ITERATOR_CONSTRUCTOR, SERIALIZED_ITERATOR_CONSTRUCTOR, ASYNC_ITERATOR_CONSTRUCTOR, SERIALIZED_ASYNC_ITERATOR_CONSTRUCTOR, ARRAY_BUFFER_CONSTRUCTOR, SERIALIZED_ARRAY_BUFFER_CONSTRUCTOR, Sequence, createIterator, ITERATOR, ASYNC_ITERATOR, SPECIAL_REFS, SPECIAL_REF_STRING, Stream, createAsyncIterable, AsyncParsePluginContext, DEFAULT_MAX_BASE64_LENGTH, MIN_NATIVE_BASE64_LENGTH, MAX_BIGINT_LENGTH, MAX_REGEXP_SOURCE_LENGTH, DEFAULT_DEPTH_LIMIT, DeserializePluginContext, RETURN, SERIALIZED_RETURN, IS_MODERN, REF_START_CHARS, REF_START_CHARS_LEN, REF_CHARS, REF_CHARS_LEN, IDENTIFIER_CHECK, NULL_CONSTRUCTOR, SET_CONSTRUCTOR, MAP_CONSTRUCTOR, PROMISE_RESOLVE, PROMISE_REJECT, OBJECT_FLAG_CONSTRUCTOR, SerializePluginContext, TEMPORAL_CONSTRUCTOR, SyncParsePluginContext, StreamParsePluginContext, import_jsx_runtime$7, require_react_dom_production, require_react_dom, GLOBAL_TSR, tsrScript_default, textEncoder$3, DOCUMENT_CLOSE, SCRIPT_CLOSE, DOCUMENT_CLOSE_ANCHOR_INDEX, SCRIPT_CLOSE_ANCHOR_INDEX, DOCUMENT_CLOSE_BYTES, SCRIPT_CLOSE_BYTES, encoder, SOURCE_SEPARATOR, MAX_INITIAL_SOURCE_CODE_UNITS, MAX_BACKLOG_CODE_UNITS, MAX_BACKLOG_SOURCES, MIN_OUTPUT_BYTES, MAX_DIRECT_CODE_UNITS, MAX_HYDRATION_OUTPUT_CHUNK_BYTES, MAX_DYNAMIC_RECORD_CODE_UNITS, STREAM_PART_ATTRIBUTE, INITIAL_CLEANUP_SOURCE, INITIAL_CLEANUP_SUFFIX, DYNAMIC_CLOSE_SOURCE, HYDRATION_SCRIPT_BOUNDARY_SOURCE, HYDRATION_SCRIPT_BOUNDARY_SUFFIX, HYDRATION_SCRIPT_BOUNDARY_ANCHOR_INDEX, HYDRATION_SCRIPT_BOUNDARY_BYTES, ROUTER_PREFIX, PROMISE_PREFIX, DEFAULT_INITIAL_SOURCES, HydrationScriptOutputState, HydrationScriptsOwner, DEFAULT_SERIALIZATION_TIMEOUT_MS, MIN_APPLICATION_STRING_CHUNK_BYTES, MAX_APPLICATION_STRING_CHUNK_BYTES, ApplicationPhase, require_react_dom_server_legacy_node_production, require_react_dom_server_node_production, import_server_node, fullPattern, naivePattern, pattern, isNonEmptyString, isbot, renderRouterToStream;
+var init_react_router_server_DF5onztk______ = __esmMin((() => {
 	init__runtime();
 	init_react();
-	init_react_router_server_DiQN3kqV_router_BTcMIV2W______();
+	init_react_router_server_DF5onztk_router_B02yUp9D______();
 	require_react();
-	globalthis_default = globalThis;
 	SYM_ASYNC_ITERATOR = Symbol.asyncIterator;
 	SYM_HAS_INSTANCE = Symbol.hasInstance;
 	SYM_IS_CONCAT_SPREADABLE = Symbol.isConcatSpreadable;
@@ -7990,7 +8473,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 		writable: false,
 		enumerable: false
 	});
-	else if (typeof globalthis_default !== "undefined") Object.defineProperty(globalthis_default, REFERENCES_KEY, {
+	else if (typeof global !== "undefined") Object.defineProperty(global, REFERENCES_KEY, {
 		value: INV_REFERENCE,
 		configurable: true,
 		writable: false,
@@ -8888,7 +9371,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 		HeldClose: 2,
 		PassThrough: 3
 	};
-	require_react_dom_server_edge_production = /* @__PURE__ */ __commonJSMin(((exports) => {
+	require_react_dom_server_legacy_node_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 		var React = require_react();
 		var ReactDOM = require_react_dom();
 		var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
@@ -8943,45 +9426,3904 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 			h1 = 3266489909 * (h1 & 65535) + ((3266489909 * (h1 >>> 16) & 65535) << 16) & 4294967295;
 			return (h1 ^ h1 >>> 16) >>> 0;
 		}
-		function handleErrorInNextTick(error) {
-			setTimeout(function() {
-				throw error;
+		var assign = Object.assign;
+		var hasOwnProperty = Object.prototype.hasOwnProperty;
+		var VALID_ATTRIBUTE_NAME_REGEX = RegExp("^[:A-Z_a-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD][:A-Z_a-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD\\-.0-9\\u00B7\\u0300-\\u036F\\u203F-\\u2040]*$");
+		var illegalAttributeNameCache = {};
+		var validatedAttributeNameCache = {};
+		function isAttributeNameSafe(attributeName) {
+			if (hasOwnProperty.call(validatedAttributeNameCache, attributeName)) return !0;
+			if (hasOwnProperty.call(illegalAttributeNameCache, attributeName)) return !1;
+			if (VALID_ATTRIBUTE_NAME_REGEX.test(attributeName)) return validatedAttributeNameCache[attributeName] = !0;
+			illegalAttributeNameCache[attributeName] = !0;
+			return !1;
+		}
+		var unitlessNumbers = new Set("animationIterationCount aspectRatio borderImageOutset borderImageSlice borderImageWidth boxFlex boxFlexGroup boxOrdinalGroup columnCount columns flex flexGrow flexPositive flexShrink flexNegative flexOrder gridArea gridRow gridRowEnd gridRowSpan gridRowStart gridColumn gridColumnEnd gridColumnSpan gridColumnStart fontWeight lineClamp lineHeight opacity order orphans scale tabSize widows zIndex zoom fillOpacity floodOpacity stopOpacity strokeDasharray strokeDashoffset strokeMiterlimit strokeOpacity strokeWidth MozAnimationIterationCount MozBoxFlex MozBoxFlexGroup MozLineClamp msAnimationIterationCount msFlex msZoom msFlexGrow msFlexNegative msFlexOrder msFlexPositive msFlexShrink msGridColumn msGridColumnSpan msGridRow msGridRowSpan WebkitAnimationIterationCount WebkitBoxFlex WebKitBoxFlexGroup WebkitBoxOrdinalGroup WebkitColumnCount WebkitColumns WebkitFlex WebkitFlexGrow WebkitFlexPositive WebkitFlexShrink WebkitLineClamp".split(" "));
+		var aliases = /* @__PURE__ */ new Map([
+			["acceptCharset", "accept-charset"],
+			["htmlFor", "for"],
+			["httpEquiv", "http-equiv"],
+			["crossOrigin", "crossorigin"],
+			["accentHeight", "accent-height"],
+			["alignmentBaseline", "alignment-baseline"],
+			["arabicForm", "arabic-form"],
+			["baselineShift", "baseline-shift"],
+			["capHeight", "cap-height"],
+			["clipPath", "clip-path"],
+			["clipRule", "clip-rule"],
+			["colorInterpolation", "color-interpolation"],
+			["colorInterpolationFilters", "color-interpolation-filters"],
+			["colorProfile", "color-profile"],
+			["colorRendering", "color-rendering"],
+			["dominantBaseline", "dominant-baseline"],
+			["enableBackground", "enable-background"],
+			["fillOpacity", "fill-opacity"],
+			["fillRule", "fill-rule"],
+			["floodColor", "flood-color"],
+			["floodOpacity", "flood-opacity"],
+			["fontFamily", "font-family"],
+			["fontSize", "font-size"],
+			["fontSizeAdjust", "font-size-adjust"],
+			["fontStretch", "font-stretch"],
+			["fontStyle", "font-style"],
+			["fontVariant", "font-variant"],
+			["fontWeight", "font-weight"],
+			["glyphName", "glyph-name"],
+			["glyphOrientationHorizontal", "glyph-orientation-horizontal"],
+			["glyphOrientationVertical", "glyph-orientation-vertical"],
+			["horizAdvX", "horiz-adv-x"],
+			["horizOriginX", "horiz-origin-x"],
+			["imageRendering", "image-rendering"],
+			["letterSpacing", "letter-spacing"],
+			["lightingColor", "lighting-color"],
+			["markerEnd", "marker-end"],
+			["markerMid", "marker-mid"],
+			["markerStart", "marker-start"],
+			["overlinePosition", "overline-position"],
+			["overlineThickness", "overline-thickness"],
+			["paintOrder", "paint-order"],
+			["panose-1", "panose-1"],
+			["pointerEvents", "pointer-events"],
+			["renderingIntent", "rendering-intent"],
+			["shapeRendering", "shape-rendering"],
+			["stopColor", "stop-color"],
+			["stopOpacity", "stop-opacity"],
+			["strikethroughPosition", "strikethrough-position"],
+			["strikethroughThickness", "strikethrough-thickness"],
+			["strokeDasharray", "stroke-dasharray"],
+			["strokeDashoffset", "stroke-dashoffset"],
+			["strokeLinecap", "stroke-linecap"],
+			["strokeLinejoin", "stroke-linejoin"],
+			["strokeMiterlimit", "stroke-miterlimit"],
+			["strokeOpacity", "stroke-opacity"],
+			["strokeWidth", "stroke-width"],
+			["textAnchor", "text-anchor"],
+			["textDecoration", "text-decoration"],
+			["textRendering", "text-rendering"],
+			["transformOrigin", "transform-origin"],
+			["underlinePosition", "underline-position"],
+			["underlineThickness", "underline-thickness"],
+			["unicodeBidi", "unicode-bidi"],
+			["unicodeRange", "unicode-range"],
+			["unitsPerEm", "units-per-em"],
+			["vAlphabetic", "v-alphabetic"],
+			["vHanging", "v-hanging"],
+			["vIdeographic", "v-ideographic"],
+			["vMathematical", "v-mathematical"],
+			["vectorEffect", "vector-effect"],
+			["vertAdvY", "vert-adv-y"],
+			["vertOriginX", "vert-origin-x"],
+			["vertOriginY", "vert-origin-y"],
+			["wordSpacing", "word-spacing"],
+			["writingMode", "writing-mode"],
+			["xmlnsXlink", "xmlns:xlink"],
+			["xHeight", "x-height"]
+		]);
+		var matchHtmlRegExp = /["'&<>]/;
+		function escapeTextForBrowser(text) {
+			if ("boolean" === typeof text || "number" === typeof text || "bigint" === typeof text) return "" + text;
+			text = "" + text;
+			var match = matchHtmlRegExp.exec(text);
+			if (match) {
+				var html = "", index, lastIndex = 0;
+				for (index = match.index; index < text.length; index++) {
+					switch (text.charCodeAt(index)) {
+						case 34:
+							match = "&quot;";
+							break;
+						case 38:
+							match = "&amp;";
+							break;
+						case 39:
+							match = "&#x27;";
+							break;
+						case 60:
+							match = "&lt;";
+							break;
+						case 62:
+							match = "&gt;";
+							break;
+						default: continue;
+					}
+					lastIndex !== index && (html += text.slice(lastIndex, index));
+					lastIndex = index + 1;
+					html += match;
+				}
+				text = lastIndex !== index ? html + text.slice(lastIndex, index) : html;
+			}
+			return text;
+		}
+		var uppercasePattern = /([A-Z])/g;
+		var msPattern = /^ms-/;
+		var isJavaScriptProtocol = /^[\u0000-\u001F ]*j[\r\n\t]*a[\r\n\t]*v[\r\n\t]*a[\r\n\t]*s[\r\n\t]*c[\r\n\t]*r[\r\n\t]*i[\r\n\t]*p[\r\n\t]*t[\r\n\t]*:/i;
+		function sanitizeURL(url) {
+			return isJavaScriptProtocol.test("" + url) ? "javascript:throw new Error('React has blocked a javascript: URL as a security precaution.')" : url;
+		}
+		var ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+		var ReactDOMSharedInternals = ReactDOM.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+		var sharedNotPendingObject = {
+			pending: !1,
+			data: null,
+			method: null,
+			action: null
+		};
+		var previousDispatcher = ReactDOMSharedInternals.d;
+		ReactDOMSharedInternals.d = {
+			f: previousDispatcher.f,
+			r: previousDispatcher.r,
+			D: prefetchDNS,
+			C: preconnect,
+			L: preload,
+			m: preloadModule,
+			X: preinitScript,
+			S: preinitStyle,
+			M: preinitModuleScript
+		};
+		var PRELOAD_NO_CREDS = [];
+		var currentlyFlushingRenderState = null;
+		var scriptRegex = /(<\/|<)(s)(cript)/gi;
+		function scriptReplacer(match, prefix, s, suffix) {
+			return "" + prefix + ("s" === s ? "\\u0073" : "\\u0053") + suffix;
+		}
+		function createResumableState(identifierPrefix, externalRuntimeConfig, bootstrapScriptContent, bootstrapScripts, bootstrapModules) {
+			return {
+				idPrefix: void 0 === identifierPrefix ? "" : identifierPrefix,
+				nextFormID: 0,
+				streamingFormat: 0,
+				bootstrapScriptContent,
+				bootstrapScripts,
+				bootstrapModules,
+				instructions: 0,
+				hasBody: !1,
+				hasHtml: !1,
+				unknownResources: {},
+				dnsResources: {},
+				connectResources: {
+					default: {},
+					anonymous: {},
+					credentials: {}
+				},
+				imageResources: {},
+				styleResources: {},
+				scriptResources: {},
+				moduleUnknownResources: {},
+				moduleScriptResources: {}
+			};
+		}
+		function createFormatContext(insertionMode, selectedValue, tagScope, viewTransition) {
+			return {
+				insertionMode,
+				selectedValue,
+				tagScope,
+				viewTransition
+			};
+		}
+		function getChildFormatContext(parentContext, type, props) {
+			var subtreeScope = parentContext.tagScope & -25;
+			switch (type) {
+				case "noscript": return createFormatContext(2, null, subtreeScope | 1, null);
+				case "select": return createFormatContext(2, null != props.value ? props.value : props.defaultValue, subtreeScope, null);
+				case "svg": return createFormatContext(4, null, subtreeScope, null);
+				case "picture": return createFormatContext(2, null, subtreeScope | 2, null);
+				case "math": return createFormatContext(5, null, subtreeScope, null);
+				case "foreignObject": return createFormatContext(2, null, subtreeScope, null);
+				case "table": return createFormatContext(6, null, subtreeScope, null);
+				case "thead":
+				case "tbody":
+				case "tfoot": return createFormatContext(7, null, subtreeScope, null);
+				case "colgroup": return createFormatContext(9, null, subtreeScope, null);
+				case "tr": return createFormatContext(8, null, subtreeScope, null);
+				case "head":
+					if (2 > parentContext.insertionMode) return createFormatContext(3, null, subtreeScope, null);
+					break;
+				case "html": if (0 === parentContext.insertionMode) return createFormatContext(1, null, subtreeScope, null);
+			}
+			return 6 <= parentContext.insertionMode || 2 > parentContext.insertionMode ? createFormatContext(2, null, subtreeScope, null) : parentContext.tagScope !== subtreeScope ? createFormatContext(parentContext.insertionMode, parentContext.selectedValue, subtreeScope, null) : parentContext;
+		}
+		function getSuspenseViewTransition(parentViewTransition) {
+			return null === parentViewTransition ? null : {
+				update: parentViewTransition.update,
+				enter: "none",
+				exit: "none",
+				share: parentViewTransition.update,
+				name: parentViewTransition.autoName,
+				autoName: parentViewTransition.autoName,
+				nameIdx: 0
+			};
+		}
+		function getSuspenseFallbackFormatContext(resumableState, parentContext) {
+			parentContext.tagScope & 32 && (resumableState.instructions |= 128);
+			return createFormatContext(parentContext.insertionMode, parentContext.selectedValue, parentContext.tagScope | 12, getSuspenseViewTransition(parentContext.viewTransition));
+		}
+		function getSuspenseContentFormatContext(resumableState, parentContext) {
+			resumableState = getSuspenseViewTransition(parentContext.viewTransition);
+			var subtreeScope = parentContext.tagScope | 16;
+			null !== resumableState && "none" !== resumableState.share && (subtreeScope |= 64);
+			return createFormatContext(parentContext.insertionMode, parentContext.selectedValue, subtreeScope, resumableState);
+		}
+		var styleNameCache = /* @__PURE__ */ new Map();
+		function pushStyleAttribute(target, style) {
+			if ("object" !== typeof style) throw Error("The `style` prop expects a mapping from style properties to values, not a string. For example, style={{marginRight: spacing + 'em'}} when using JSX.");
+			var isFirst = !0, styleName;
+			for (styleName in style) if (hasOwnProperty.call(style, styleName)) {
+				var styleValue = style[styleName];
+				if (null != styleValue && "boolean" !== typeof styleValue && "" !== styleValue) {
+					if (0 === styleName.indexOf("--")) {
+						var nameChunk = escapeTextForBrowser(styleName);
+						styleValue = escapeTextForBrowser(("" + styleValue).trim());
+					} else nameChunk = styleNameCache.get(styleName), void 0 === nameChunk && (nameChunk = escapeTextForBrowser(styleName.replace(uppercasePattern, "-$1").toLowerCase().replace(msPattern, "-ms-")), styleNameCache.set(styleName, nameChunk)), styleValue = "number" === typeof styleValue ? 0 === styleValue || unitlessNumbers.has(styleName) ? "" + styleValue : styleValue + "px" : escapeTextForBrowser(("" + styleValue).trim());
+					isFirst ? (isFirst = !1, target.push(" style=\"", nameChunk, ":", styleValue)) : target.push(";", nameChunk, ":", styleValue);
+				}
+			}
+			isFirst || target.push("\"");
+		}
+		function pushBooleanAttribute(target, name, value) {
+			value && "function" !== typeof value && "symbol" !== typeof value && target.push(" ", name, "=\"\"");
+		}
+		function pushStringAttribute(target, name, value) {
+			"function" !== typeof value && "symbol" !== typeof value && "boolean" !== typeof value && target.push(" ", name, "=\"", escapeTextForBrowser(value), "\"");
+		}
+		var actionJavaScriptURL = escapeTextForBrowser("javascript:throw new Error('React form unexpectedly submitted.')");
+		function pushAdditionalFormField(value, key) {
+			this.push("<input type=\"hidden\"");
+			validateAdditionalFormField(value);
+			pushStringAttribute(this, "name", key);
+			pushStringAttribute(this, "value", value);
+			this.push("/>");
+		}
+		function validateAdditionalFormField(value) {
+			if ("string" !== typeof value) throw Error("File/Blob fields are not yet supported in progressive forms. Will fallback to client hydration.");
+		}
+		function getCustomFormFields(resumableState, formAction) {
+			if ("function" === typeof formAction.$$FORM_ACTION) {
+				var id = resumableState.nextFormID++;
+				resumableState = resumableState.idPrefix + id;
+				try {
+					var customFields = formAction.$$FORM_ACTION(resumableState);
+					if (customFields) customFields.data?.forEach(validateAdditionalFormField);
+					return customFields;
+				} catch (x) {
+					if ("object" === typeof x && null !== x && "function" === typeof x.then) throw x;
+				}
+			}
+			return null;
+		}
+		function pushFormActionAttribute(target, resumableState, renderState, formAction, formEncType, formMethod, formTarget, name) {
+			var formData = null;
+			if ("function" === typeof formAction) {
+				var customFields = getCustomFormFields(resumableState, formAction);
+				null !== customFields ? (name = customFields.name, formAction = customFields.action || "", formEncType = customFields.encType, formMethod = customFields.method, formTarget = customFields.target, formData = customFields.data) : (target.push(" ", "formAction", "=\"", actionJavaScriptURL, "\""), formTarget = formMethod = formEncType = formAction = name = null, injectFormReplayingRuntime(resumableState, renderState));
+			}
+			null != name && pushAttribute(target, "name", name);
+			null != formAction && pushAttribute(target, "formAction", formAction);
+			null != formEncType && pushAttribute(target, "formEncType", formEncType);
+			null != formMethod && pushAttribute(target, "formMethod", formMethod);
+			null != formTarget && pushAttribute(target, "formTarget", formTarget);
+			return formData;
+		}
+		function pushAttribute(target, name, value) {
+			switch (name) {
+				case "className":
+					pushStringAttribute(target, "class", value);
+					break;
+				case "tabIndex":
+					pushStringAttribute(target, "tabindex", value);
+					break;
+				case "dir":
+				case "role":
+				case "viewBox":
+				case "width":
+				case "height":
+					pushStringAttribute(target, name, value);
+					break;
+				case "style":
+					pushStyleAttribute(target, value);
+					break;
+				case "src":
+				case "href": if ("" === value) break;
+				case "action":
+				case "formAction":
+					if (null == value || "function" === typeof value || "symbol" === typeof value || "boolean" === typeof value) break;
+					value = sanitizeURL("" + value);
+					target.push(" ", name, "=\"", escapeTextForBrowser(value), "\"");
+					break;
+				case "defaultValue":
+				case "defaultChecked":
+				case "innerHTML":
+				case "suppressContentEditableWarning":
+				case "suppressHydrationWarning":
+				case "ref": break;
+				case "autoFocus":
+				case "multiple":
+				case "muted":
+					pushBooleanAttribute(target, name.toLowerCase(), value);
+					break;
+				case "xlinkHref":
+					if ("function" === typeof value || "symbol" === typeof value || "boolean" === typeof value) break;
+					value = sanitizeURL("" + value);
+					target.push(" ", "xlink:href", "=\"", escapeTextForBrowser(value), "\"");
+					break;
+				case "contentEditable":
+				case "spellCheck":
+				case "draggable":
+				case "value":
+				case "autoReverse":
+				case "externalResourcesRequired":
+				case "focusable":
+				case "preserveAlpha":
+					"function" !== typeof value && "symbol" !== typeof value && target.push(" ", name, "=\"", escapeTextForBrowser(value), "\"");
+					break;
+				case "inert":
+				case "allowFullScreen":
+				case "async":
+				case "autoPlay":
+				case "controls":
+				case "default":
+				case "defer":
+				case "disabled":
+				case "disablePictureInPicture":
+				case "disableRemotePlayback":
+				case "formNoValidate":
+				case "hidden":
+				case "loop":
+				case "noModule":
+				case "noValidate":
+				case "open":
+				case "playsInline":
+				case "readOnly":
+				case "required":
+				case "reversed":
+				case "scoped":
+				case "seamless":
+				case "itemScope":
+					value && "function" !== typeof value && "symbol" !== typeof value && target.push(" ", name, "=\"\"");
+					break;
+				case "capture":
+				case "download":
+					!0 === value ? target.push(" ", name, "=\"\"") : !1 !== value && "function" !== typeof value && "symbol" !== typeof value && target.push(" ", name, "=\"", escapeTextForBrowser(value), "\"");
+					break;
+				case "cols":
+				case "rows":
+				case "size":
+				case "span":
+					"function" !== typeof value && "symbol" !== typeof value && !isNaN(value) && 1 <= value && target.push(" ", name, "=\"", escapeTextForBrowser(value), "\"");
+					break;
+				case "rowSpan":
+				case "start":
+					"function" === typeof value || "symbol" === typeof value || isNaN(value) || target.push(" ", name, "=\"", escapeTextForBrowser(value), "\"");
+					break;
+				case "xlinkActuate":
+					pushStringAttribute(target, "xlink:actuate", value);
+					break;
+				case "xlinkArcrole":
+					pushStringAttribute(target, "xlink:arcrole", value);
+					break;
+				case "xlinkRole":
+					pushStringAttribute(target, "xlink:role", value);
+					break;
+				case "xlinkShow":
+					pushStringAttribute(target, "xlink:show", value);
+					break;
+				case "xlinkTitle":
+					pushStringAttribute(target, "xlink:title", value);
+					break;
+				case "xlinkType":
+					pushStringAttribute(target, "xlink:type", value);
+					break;
+				case "xmlBase":
+					pushStringAttribute(target, "xml:base", value);
+					break;
+				case "xmlLang":
+					pushStringAttribute(target, "xml:lang", value);
+					break;
+				case "xmlSpace":
+					pushStringAttribute(target, "xml:space", value);
+					break;
+				default: if (!(2 < name.length) || "o" !== name[0] && "O" !== name[0] || "n" !== name[1] && "N" !== name[1]) {
+					if (name = aliases.get(name) || name, isAttributeNameSafe(name)) {
+						switch (typeof value) {
+							case "function":
+							case "symbol": return;
+							case "boolean":
+								var prefix$8 = name.toLowerCase().slice(0, 5);
+								if ("data-" !== prefix$8 && "aria-" !== prefix$8) return;
+						}
+						target.push(" ", name, "=\"", escapeTextForBrowser(value), "\"");
+					}
+				}
+			}
+		}
+		function pushInnerHTML(target, innerHTML, children) {
+			if (null != innerHTML) {
+				if (null != children) throw Error("Can only set one of `children` or `props.dangerouslySetInnerHTML`.");
+				if ("object" !== typeof innerHTML || !("__html" in innerHTML)) throw Error("`props.dangerouslySetInnerHTML` must be in the form `{__html: ...}`. Please visit https://react.dev/link/dangerously-set-inner-html for more information.");
+				innerHTML = innerHTML.__html;
+				null !== innerHTML && void 0 !== innerHTML && target.push("" + innerHTML);
+			}
+		}
+		function flattenOptionChildren(children) {
+			var content = "";
+			React.Children.forEach(children, function(child) {
+				null != child && (content += child);
+			});
+			return content;
+		}
+		function injectFormReplayingRuntime(resumableState, renderState) {
+			if (0 === (resumableState.instructions & 16)) {
+				resumableState.instructions |= 16;
+				var preamble = renderState.preamble, bootstrapChunks = renderState.bootstrapChunks;
+				(preamble.htmlChunks || preamble.headChunks) && 0 === bootstrapChunks.length ? (bootstrapChunks.push(renderState.startInlineScript), pushCompletedShellIdAttribute(bootstrapChunks, resumableState), bootstrapChunks.push(">", "addEventListener(\"submit\",function(a){if(!a.defaultPrevented){var c=a.target,d=a.submitter,e=c.action,b=d;if(d){var f=d.getAttribute(\"formAction\");null!=f&&(e=f,b=null)}\"javascript:throw new Error('React form unexpectedly submitted.')\"===e&&(a.preventDefault(),b?(a=document.createElement(\"input\"),a.name=b.name,a.value=b.value,b.parentNode.insertBefore(a,b),b=new FormData(c),a.parentNode.removeChild(a)):b=new FormData(c),a=c.ownerDocument||c,(a.$$reactFormReplay=a.$$reactFormReplay||[]).push(c,d,b))}});", "<\/script>")) : bootstrapChunks.unshift(renderState.startInlineScript, ">", "addEventListener(\"submit\",function(a){if(!a.defaultPrevented){var c=a.target,d=a.submitter,e=c.action,b=d;if(d){var f=d.getAttribute(\"formAction\");null!=f&&(e=f,b=null)}\"javascript:throw new Error('React form unexpectedly submitted.')\"===e&&(a.preventDefault(),b?(a=document.createElement(\"input\"),a.name=b.name,a.value=b.value,b.parentNode.insertBefore(a,b),b=new FormData(c),a.parentNode.removeChild(a)):b=new FormData(c),a=c.ownerDocument||c,(a.$$reactFormReplay=a.$$reactFormReplay||[]).push(c,d,b))}});", "<\/script>");
+			}
+		}
+		function pushLinkImpl(target, props) {
+			target.push(startChunkForTag("link"));
+			for (var propKey in props) if (hasOwnProperty.call(props, propKey)) {
+				var propValue = props[propKey];
+				if (null != propValue) switch (propKey) {
+					case "children":
+					case "dangerouslySetInnerHTML": throw Error("link is a self-closing tag and must neither have `children` nor use `dangerouslySetInnerHTML`.");
+					default: pushAttribute(target, propKey, propValue);
+				}
+			}
+			target.push("/>");
+			return null;
+		}
+		var styleRegex = /(<\/|<)(s)(tyle)/gi;
+		function styleReplacer(match, prefix, s, suffix) {
+			return "" + prefix + ("s" === s ? "\\73 " : "\\53 ") + suffix;
+		}
+		function pushSelfClosing(target, props, tag) {
+			target.push(startChunkForTag(tag));
+			for (var propKey in props) if (hasOwnProperty.call(props, propKey)) {
+				var propValue = props[propKey];
+				if (null != propValue) switch (propKey) {
+					case "children":
+					case "dangerouslySetInnerHTML": throw Error(tag + " is a self-closing tag and must neither have `children` nor use `dangerouslySetInnerHTML`.");
+					default: pushAttribute(target, propKey, propValue);
+				}
+			}
+			target.push("/>");
+			return null;
+		}
+		function pushTitleImpl(target, props) {
+			target.push(startChunkForTag("title"));
+			var children = null, innerHTML = null, propKey;
+			for (propKey in props) if (hasOwnProperty.call(props, propKey)) {
+				var propValue = props[propKey];
+				if (null != propValue) switch (propKey) {
+					case "children":
+						children = propValue;
+						break;
+					case "dangerouslySetInnerHTML":
+						innerHTML = propValue;
+						break;
+					default: pushAttribute(target, propKey, propValue);
+				}
+			}
+			target.push(">");
+			props = Array.isArray(children) ? 2 > children.length ? children[0] : null : children;
+			"function" !== typeof props && "symbol" !== typeof props && null !== props && void 0 !== props && target.push(escapeTextForBrowser("" + props));
+			pushInnerHTML(target, innerHTML, children);
+			target.push(endChunkForTag("title"));
+			return null;
+		}
+		function pushScriptImpl(target, props) {
+			target.push(startChunkForTag("script"));
+			var children = null, innerHTML = null, propKey;
+			for (propKey in props) if (hasOwnProperty.call(props, propKey)) {
+				var propValue = props[propKey];
+				if (null != propValue) switch (propKey) {
+					case "children":
+						children = propValue;
+						break;
+					case "dangerouslySetInnerHTML":
+						innerHTML = propValue;
+						break;
+					default: pushAttribute(target, propKey, propValue);
+				}
+			}
+			target.push(">");
+			pushInnerHTML(target, innerHTML, children);
+			"string" === typeof children && target.push(("" + children).replace(scriptRegex, scriptReplacer));
+			target.push(endChunkForTag("script"));
+			return null;
+		}
+		function pushStartSingletonElement(target, props, tag) {
+			target.push(startChunkForTag(tag));
+			var innerHTML = tag = null, propKey;
+			for (propKey in props) if (hasOwnProperty.call(props, propKey)) {
+				var propValue = props[propKey];
+				if (null != propValue) switch (propKey) {
+					case "children":
+						tag = propValue;
+						break;
+					case "dangerouslySetInnerHTML":
+						innerHTML = propValue;
+						break;
+					default: pushAttribute(target, propKey, propValue);
+				}
+			}
+			target.push(">");
+			pushInnerHTML(target, innerHTML, tag);
+			return tag;
+		}
+		function pushStartGenericElement(target, props, tag) {
+			target.push(startChunkForTag(tag));
+			var innerHTML = tag = null, propKey;
+			for (propKey in props) if (hasOwnProperty.call(props, propKey)) {
+				var propValue = props[propKey];
+				if (null != propValue) switch (propKey) {
+					case "children":
+						tag = propValue;
+						break;
+					case "dangerouslySetInnerHTML":
+						innerHTML = propValue;
+						break;
+					default: pushAttribute(target, propKey, propValue);
+				}
+			}
+			target.push(">");
+			pushInnerHTML(target, innerHTML, tag);
+			return "string" === typeof tag ? (target.push(escapeTextForBrowser(tag)), null) : tag;
+		}
+		var VALID_TAG_REGEX = /^[a-zA-Z][a-zA-Z:_\.\-\d]*$/;
+		var validatedTagCache = /* @__PURE__ */ new Map();
+		function startChunkForTag(tag) {
+			var tagStartChunk = validatedTagCache.get(tag);
+			if (void 0 === tagStartChunk) {
+				if (!VALID_TAG_REGEX.test(tag)) throw Error("Invalid tag: " + tag);
+				tagStartChunk = "<" + tag;
+				validatedTagCache.set(tag, tagStartChunk);
+			}
+			return tagStartChunk;
+		}
+		function pushStartInstance(target$jscomp$0, type, props, resumableState, renderState, preambleState, hoistableState, formatContext, textEmbedded) {
+			switch (type) {
+				case "div":
+				case "span":
+				case "svg":
+				case "path": break;
+				case "a":
+					target$jscomp$0.push(startChunkForTag("a"));
+					var children = null, innerHTML = null, propKey;
+					for (propKey in props) if (hasOwnProperty.call(props, propKey)) {
+						var propValue = props[propKey];
+						if (null != propValue) switch (propKey) {
+							case "children":
+								children = propValue;
+								break;
+							case "dangerouslySetInnerHTML":
+								innerHTML = propValue;
+								break;
+							case "href":
+								"" === propValue ? pushStringAttribute(target$jscomp$0, "href", "") : pushAttribute(target$jscomp$0, propKey, propValue);
+								break;
+							default: pushAttribute(target$jscomp$0, propKey, propValue);
+						}
+					}
+					target$jscomp$0.push(">");
+					pushInnerHTML(target$jscomp$0, innerHTML, children);
+					if ("string" === typeof children) {
+						target$jscomp$0.push(escapeTextForBrowser(children));
+						var JSCompiler_inline_result = null;
+					} else JSCompiler_inline_result = children;
+					return JSCompiler_inline_result;
+				case "g":
+				case "p":
+				case "li": break;
+				case "select":
+					target$jscomp$0.push(startChunkForTag("select"));
+					var children$jscomp$0 = null, innerHTML$jscomp$0 = null, propKey$jscomp$0;
+					for (propKey$jscomp$0 in props) if (hasOwnProperty.call(props, propKey$jscomp$0)) {
+						var propValue$jscomp$0 = props[propKey$jscomp$0];
+						if (null != propValue$jscomp$0) switch (propKey$jscomp$0) {
+							case "children":
+								children$jscomp$0 = propValue$jscomp$0;
+								break;
+							case "dangerouslySetInnerHTML":
+								innerHTML$jscomp$0 = propValue$jscomp$0;
+								break;
+							case "defaultValue":
+							case "value": break;
+							default: pushAttribute(target$jscomp$0, propKey$jscomp$0, propValue$jscomp$0);
+						}
+					}
+					target$jscomp$0.push(">");
+					pushInnerHTML(target$jscomp$0, innerHTML$jscomp$0, children$jscomp$0);
+					return children$jscomp$0;
+				case "option":
+					var selectedValue = formatContext.selectedValue;
+					target$jscomp$0.push(startChunkForTag("option"));
+					var children$jscomp$1 = null, value = null, selected = null, innerHTML$jscomp$1 = null, propKey$jscomp$1;
+					for (propKey$jscomp$1 in props) if (hasOwnProperty.call(props, propKey$jscomp$1)) {
+						var propValue$jscomp$1 = props[propKey$jscomp$1];
+						if (null != propValue$jscomp$1) switch (propKey$jscomp$1) {
+							case "children":
+								children$jscomp$1 = propValue$jscomp$1;
+								break;
+							case "selected":
+								selected = propValue$jscomp$1;
+								break;
+							case "dangerouslySetInnerHTML":
+								innerHTML$jscomp$1 = propValue$jscomp$1;
+								break;
+							case "value": value = propValue$jscomp$1;
+							default: pushAttribute(target$jscomp$0, propKey$jscomp$1, propValue$jscomp$1);
+						}
+					}
+					if (null != selectedValue) {
+						var stringValue = null !== value ? "" + value : flattenOptionChildren(children$jscomp$1);
+						if (isArrayImpl(selectedValue)) {
+							for (var i = 0; i < selectedValue.length; i++) if ("" + selectedValue[i] === stringValue) {
+								target$jscomp$0.push(" selected=\"\"");
+								break;
+							}
+						} else "" + selectedValue === stringValue && target$jscomp$0.push(" selected=\"\"");
+					} else selected && target$jscomp$0.push(" selected=\"\"");
+					target$jscomp$0.push(">");
+					pushInnerHTML(target$jscomp$0, innerHTML$jscomp$1, children$jscomp$1);
+					return children$jscomp$1;
+				case "textarea":
+					target$jscomp$0.push(startChunkForTag("textarea"));
+					var value$jscomp$0 = null, defaultValue = null, children$jscomp$2 = null, propKey$jscomp$2;
+					for (propKey$jscomp$2 in props) if (hasOwnProperty.call(props, propKey$jscomp$2)) {
+						var propValue$jscomp$2 = props[propKey$jscomp$2];
+						if (null != propValue$jscomp$2) switch (propKey$jscomp$2) {
+							case "children":
+								children$jscomp$2 = propValue$jscomp$2;
+								break;
+							case "value":
+								value$jscomp$0 = propValue$jscomp$2;
+								break;
+							case "defaultValue":
+								defaultValue = propValue$jscomp$2;
+								break;
+							case "dangerouslySetInnerHTML": throw Error("`dangerouslySetInnerHTML` does not make sense on <textarea>.");
+							default: pushAttribute(target$jscomp$0, propKey$jscomp$2, propValue$jscomp$2);
+						}
+					}
+					null === value$jscomp$0 && null !== defaultValue && (value$jscomp$0 = defaultValue);
+					target$jscomp$0.push(">");
+					if (null != children$jscomp$2) {
+						if (null != value$jscomp$0) throw Error("If you supply `defaultValue` on a <textarea>, do not pass children.");
+						if (isArrayImpl(children$jscomp$2)) {
+							if (1 < children$jscomp$2.length) throw Error("<textarea> can only have at most one child.");
+							value$jscomp$0 = "" + children$jscomp$2[0];
+						}
+						value$jscomp$0 = "" + children$jscomp$2;
+					}
+					"string" === typeof value$jscomp$0 && "\n" === value$jscomp$0[0] && target$jscomp$0.push("\n");
+					null !== value$jscomp$0 && target$jscomp$0.push(escapeTextForBrowser("" + value$jscomp$0));
+					return null;
+				case "input":
+					target$jscomp$0.push(startChunkForTag("input"));
+					var name = null, formAction = null, formEncType = null, formMethod = null, formTarget = null, value$jscomp$1 = null, defaultValue$jscomp$0 = null, checked = null, defaultChecked = null, propKey$jscomp$3;
+					for (propKey$jscomp$3 in props) if (hasOwnProperty.call(props, propKey$jscomp$3)) {
+						var propValue$jscomp$3 = props[propKey$jscomp$3];
+						if (null != propValue$jscomp$3) switch (propKey$jscomp$3) {
+							case "children":
+							case "dangerouslySetInnerHTML": throw Error("input is a self-closing tag and must neither have `children` nor use `dangerouslySetInnerHTML`.");
+							case "name":
+								name = propValue$jscomp$3;
+								break;
+							case "formAction":
+								formAction = propValue$jscomp$3;
+								break;
+							case "formEncType":
+								formEncType = propValue$jscomp$3;
+								break;
+							case "formMethod":
+								formMethod = propValue$jscomp$3;
+								break;
+							case "formTarget":
+								formTarget = propValue$jscomp$3;
+								break;
+							case "defaultChecked":
+								defaultChecked = propValue$jscomp$3;
+								break;
+							case "defaultValue":
+								defaultValue$jscomp$0 = propValue$jscomp$3;
+								break;
+							case "checked":
+								checked = propValue$jscomp$3;
+								break;
+							case "value":
+								value$jscomp$1 = propValue$jscomp$3;
+								break;
+							default: pushAttribute(target$jscomp$0, propKey$jscomp$3, propValue$jscomp$3);
+						}
+					}
+					var formData = pushFormActionAttribute(target$jscomp$0, resumableState, renderState, formAction, formEncType, formMethod, formTarget, name);
+					null !== checked ? pushBooleanAttribute(target$jscomp$0, "checked", checked) : null !== defaultChecked && pushBooleanAttribute(target$jscomp$0, "checked", defaultChecked);
+					null !== value$jscomp$1 ? pushAttribute(target$jscomp$0, "value", value$jscomp$1) : null !== defaultValue$jscomp$0 && pushAttribute(target$jscomp$0, "value", defaultValue$jscomp$0);
+					target$jscomp$0.push("/>");
+					formData?.forEach(pushAdditionalFormField, target$jscomp$0);
+					return null;
+				case "button":
+					target$jscomp$0.push(startChunkForTag("button"));
+					var children$jscomp$3 = null, innerHTML$jscomp$2 = null, name$jscomp$0 = null, formAction$jscomp$0 = null, formEncType$jscomp$0 = null, formMethod$jscomp$0 = null, formTarget$jscomp$0 = null, propKey$jscomp$4;
+					for (propKey$jscomp$4 in props) if (hasOwnProperty.call(props, propKey$jscomp$4)) {
+						var propValue$jscomp$4 = props[propKey$jscomp$4];
+						if (null != propValue$jscomp$4) switch (propKey$jscomp$4) {
+							case "children":
+								children$jscomp$3 = propValue$jscomp$4;
+								break;
+							case "dangerouslySetInnerHTML":
+								innerHTML$jscomp$2 = propValue$jscomp$4;
+								break;
+							case "name":
+								name$jscomp$0 = propValue$jscomp$4;
+								break;
+							case "formAction":
+								formAction$jscomp$0 = propValue$jscomp$4;
+								break;
+							case "formEncType":
+								formEncType$jscomp$0 = propValue$jscomp$4;
+								break;
+							case "formMethod":
+								formMethod$jscomp$0 = propValue$jscomp$4;
+								break;
+							case "formTarget":
+								formTarget$jscomp$0 = propValue$jscomp$4;
+								break;
+							default: pushAttribute(target$jscomp$0, propKey$jscomp$4, propValue$jscomp$4);
+						}
+					}
+					var formData$jscomp$0 = pushFormActionAttribute(target$jscomp$0, resumableState, renderState, formAction$jscomp$0, formEncType$jscomp$0, formMethod$jscomp$0, formTarget$jscomp$0, name$jscomp$0);
+					target$jscomp$0.push(">");
+					formData$jscomp$0?.forEach(pushAdditionalFormField, target$jscomp$0);
+					pushInnerHTML(target$jscomp$0, innerHTML$jscomp$2, children$jscomp$3);
+					if ("string" === typeof children$jscomp$3) {
+						target$jscomp$0.push(escapeTextForBrowser(children$jscomp$3));
+						var JSCompiler_inline_result$jscomp$0 = null;
+					} else JSCompiler_inline_result$jscomp$0 = children$jscomp$3;
+					return JSCompiler_inline_result$jscomp$0;
+				case "form":
+					target$jscomp$0.push(startChunkForTag("form"));
+					var children$jscomp$4 = null, innerHTML$jscomp$3 = null, formAction$jscomp$1 = null, formEncType$jscomp$1 = null, formMethod$jscomp$1 = null, formTarget$jscomp$1 = null, propKey$jscomp$5;
+					for (propKey$jscomp$5 in props) if (hasOwnProperty.call(props, propKey$jscomp$5)) {
+						var propValue$jscomp$5 = props[propKey$jscomp$5];
+						if (null != propValue$jscomp$5) switch (propKey$jscomp$5) {
+							case "children":
+								children$jscomp$4 = propValue$jscomp$5;
+								break;
+							case "dangerouslySetInnerHTML":
+								innerHTML$jscomp$3 = propValue$jscomp$5;
+								break;
+							case "action":
+								formAction$jscomp$1 = propValue$jscomp$5;
+								break;
+							case "encType":
+								formEncType$jscomp$1 = propValue$jscomp$5;
+								break;
+							case "method":
+								formMethod$jscomp$1 = propValue$jscomp$5;
+								break;
+							case "target":
+								formTarget$jscomp$1 = propValue$jscomp$5;
+								break;
+							default: pushAttribute(target$jscomp$0, propKey$jscomp$5, propValue$jscomp$5);
+						}
+					}
+					var formData$jscomp$1 = null, formActionName = null;
+					if ("function" === typeof formAction$jscomp$1) {
+						var customFields = getCustomFormFields(resumableState, formAction$jscomp$1);
+						null !== customFields ? (formAction$jscomp$1 = customFields.action || "", formEncType$jscomp$1 = customFields.encType, formMethod$jscomp$1 = customFields.method, formTarget$jscomp$1 = customFields.target, formData$jscomp$1 = customFields.data, formActionName = customFields.name) : (target$jscomp$0.push(" ", "action", "=\"", actionJavaScriptURL, "\""), formTarget$jscomp$1 = formMethod$jscomp$1 = formEncType$jscomp$1 = formAction$jscomp$1 = null, injectFormReplayingRuntime(resumableState, renderState));
+					}
+					null != formAction$jscomp$1 && pushAttribute(target$jscomp$0, "action", formAction$jscomp$1);
+					null != formEncType$jscomp$1 && pushAttribute(target$jscomp$0, "encType", formEncType$jscomp$1);
+					null != formMethod$jscomp$1 && pushAttribute(target$jscomp$0, "method", formMethod$jscomp$1);
+					null != formTarget$jscomp$1 && pushAttribute(target$jscomp$0, "target", formTarget$jscomp$1);
+					target$jscomp$0.push(">");
+					null !== formActionName && (target$jscomp$0.push("<input type=\"hidden\""), pushStringAttribute(target$jscomp$0, "name", formActionName), target$jscomp$0.push("/>"), formData$jscomp$1?.forEach(pushAdditionalFormField, target$jscomp$0));
+					pushInnerHTML(target$jscomp$0, innerHTML$jscomp$3, children$jscomp$4);
+					if ("string" === typeof children$jscomp$4) {
+						target$jscomp$0.push(escapeTextForBrowser(children$jscomp$4));
+						var JSCompiler_inline_result$jscomp$1 = null;
+					} else JSCompiler_inline_result$jscomp$1 = children$jscomp$4;
+					return JSCompiler_inline_result$jscomp$1;
+				case "menuitem":
+					target$jscomp$0.push(startChunkForTag("menuitem"));
+					for (var propKey$jscomp$6 in props) if (hasOwnProperty.call(props, propKey$jscomp$6)) {
+						var propValue$jscomp$6 = props[propKey$jscomp$6];
+						if (null != propValue$jscomp$6) switch (propKey$jscomp$6) {
+							case "children":
+							case "dangerouslySetInnerHTML": throw Error("menuitems cannot have `children` nor `dangerouslySetInnerHTML`.");
+							default: pushAttribute(target$jscomp$0, propKey$jscomp$6, propValue$jscomp$6);
+						}
+					}
+					target$jscomp$0.push(">");
+					return null;
+				case "object":
+					target$jscomp$0.push(startChunkForTag("object"));
+					var children$jscomp$5 = null, innerHTML$jscomp$4 = null, propKey$jscomp$7;
+					for (propKey$jscomp$7 in props) if (hasOwnProperty.call(props, propKey$jscomp$7)) {
+						var propValue$jscomp$7 = props[propKey$jscomp$7];
+						if (null != propValue$jscomp$7) switch (propKey$jscomp$7) {
+							case "children":
+								children$jscomp$5 = propValue$jscomp$7;
+								break;
+							case "dangerouslySetInnerHTML":
+								innerHTML$jscomp$4 = propValue$jscomp$7;
+								break;
+							case "data":
+								var sanitizedValue = sanitizeURL("" + propValue$jscomp$7);
+								if ("" === sanitizedValue) break;
+								target$jscomp$0.push(" ", "data", "=\"", escapeTextForBrowser(sanitizedValue), "\"");
+								break;
+							default: pushAttribute(target$jscomp$0, propKey$jscomp$7, propValue$jscomp$7);
+						}
+					}
+					target$jscomp$0.push(">");
+					pushInnerHTML(target$jscomp$0, innerHTML$jscomp$4, children$jscomp$5);
+					if ("string" === typeof children$jscomp$5) {
+						target$jscomp$0.push(escapeTextForBrowser(children$jscomp$5));
+						var JSCompiler_inline_result$jscomp$2 = null;
+					} else JSCompiler_inline_result$jscomp$2 = children$jscomp$5;
+					return JSCompiler_inline_result$jscomp$2;
+				case "title":
+					var noscriptTagInScope = formatContext.tagScope & 1, isFallback = formatContext.tagScope & 4;
+					if (4 === formatContext.insertionMode || noscriptTagInScope || null != props.itemProp) var JSCompiler_inline_result$jscomp$3 = pushTitleImpl(target$jscomp$0, props);
+					else isFallback ? JSCompiler_inline_result$jscomp$3 = null : (pushTitleImpl(renderState.hoistableChunks, props), JSCompiler_inline_result$jscomp$3 = void 0);
+					return JSCompiler_inline_result$jscomp$3;
+				case "link":
+					var noscriptTagInScope$jscomp$0 = formatContext.tagScope & 1, isFallback$jscomp$0 = formatContext.tagScope & 4, rel = props.rel, href = props.href, precedence = props.precedence;
+					if (4 === formatContext.insertionMode || noscriptTagInScope$jscomp$0 || null != props.itemProp || "string" !== typeof rel || "string" !== typeof href || "" === href) {
+						pushLinkImpl(target$jscomp$0, props);
+						var JSCompiler_inline_result$jscomp$4 = null;
+					} else if ("stylesheet" === props.rel) if ("string" !== typeof precedence || null != props.disabled || props.onLoad || props.onError) JSCompiler_inline_result$jscomp$4 = pushLinkImpl(target$jscomp$0, props);
+					else {
+						var styleQueue = renderState.styles.get(precedence), resourceState = resumableState.styleResources.hasOwnProperty(href) ? resumableState.styleResources[href] : void 0;
+						if (null !== resourceState) {
+							resumableState.styleResources[href] = null;
+							styleQueue || (styleQueue = {
+								precedence: escapeTextForBrowser(precedence),
+								rules: [],
+								hrefs: [],
+								sheets: /* @__PURE__ */ new Map()
+							}, renderState.styles.set(precedence, styleQueue));
+							var resource = {
+								state: 0,
+								props: assign({}, props, {
+									"data-precedence": props.precedence,
+									precedence: null
+								})
+							};
+							if (resourceState) {
+								2 === resourceState.length && adoptPreloadCredentials(resource.props, resourceState);
+								var preloadResource = renderState.preloads.stylesheets.get(href);
+								preloadResource && 0 < preloadResource.length ? preloadResource.length = 0 : resource.state = 1;
+							}
+							styleQueue.sheets.set(href, resource);
+							hoistableState && hoistableState.stylesheets.add(resource);
+						} else if (styleQueue) {
+							var resource$9 = styleQueue.sheets.get(href);
+							resource$9 && hoistableState && hoistableState.stylesheets.add(resource$9);
+						}
+						textEmbedded && target$jscomp$0.push("<!-- -->");
+						JSCompiler_inline_result$jscomp$4 = null;
+					}
+					else props.onLoad || props.onError ? JSCompiler_inline_result$jscomp$4 = pushLinkImpl(target$jscomp$0, props) : (textEmbedded && target$jscomp$0.push("<!-- -->"), JSCompiler_inline_result$jscomp$4 = isFallback$jscomp$0 ? null : pushLinkImpl(renderState.hoistableChunks, props));
+					return JSCompiler_inline_result$jscomp$4;
+				case "script":
+					var noscriptTagInScope$jscomp$1 = formatContext.tagScope & 1, asyncProp = props.async;
+					if ("string" !== typeof props.src || !props.src || !asyncProp || "function" === typeof asyncProp || "symbol" === typeof asyncProp || props.onLoad || props.onError || 4 === formatContext.insertionMode || noscriptTagInScope$jscomp$1 || null != props.itemProp) var JSCompiler_inline_result$jscomp$5 = pushScriptImpl(target$jscomp$0, props);
+					else {
+						var key = props.src;
+						if ("module" === props.type) {
+							var resources = resumableState.moduleScriptResources;
+							var preloads = renderState.preloads.moduleScripts;
+						} else resources = resumableState.scriptResources, preloads = renderState.preloads.scripts;
+						var resourceState$jscomp$0 = resources.hasOwnProperty(key) ? resources[key] : void 0;
+						if (null !== resourceState$jscomp$0) {
+							resources[key] = null;
+							var scriptProps = props;
+							if (resourceState$jscomp$0) {
+								2 === resourceState$jscomp$0.length && (scriptProps = assign({}, props), adoptPreloadCredentials(scriptProps, resourceState$jscomp$0));
+								var preloadResource$jscomp$0 = preloads.get(key);
+								preloadResource$jscomp$0 && (preloadResource$jscomp$0.length = 0);
+							}
+							var resource$jscomp$0 = [];
+							renderState.scripts.add(resource$jscomp$0);
+							pushScriptImpl(resource$jscomp$0, scriptProps);
+						}
+						textEmbedded && target$jscomp$0.push("<!-- -->");
+						JSCompiler_inline_result$jscomp$5 = null;
+					}
+					return JSCompiler_inline_result$jscomp$5;
+				case "style":
+					var noscriptTagInScope$jscomp$2 = formatContext.tagScope & 1, precedence$jscomp$0 = props.precedence, href$jscomp$0 = props.href, nonce = props.nonce;
+					if (4 === formatContext.insertionMode || noscriptTagInScope$jscomp$2 || null != props.itemProp || "string" !== typeof precedence$jscomp$0 || "string" !== typeof href$jscomp$0 || "" === href$jscomp$0) {
+						target$jscomp$0.push(startChunkForTag("style"));
+						var children$jscomp$6 = null, innerHTML$jscomp$5 = null, propKey$jscomp$8;
+						for (propKey$jscomp$8 in props) if (hasOwnProperty.call(props, propKey$jscomp$8)) {
+							var propValue$jscomp$8 = props[propKey$jscomp$8];
+							if (null != propValue$jscomp$8) switch (propKey$jscomp$8) {
+								case "children":
+									children$jscomp$6 = propValue$jscomp$8;
+									break;
+								case "dangerouslySetInnerHTML":
+									innerHTML$jscomp$5 = propValue$jscomp$8;
+									break;
+								default: pushAttribute(target$jscomp$0, propKey$jscomp$8, propValue$jscomp$8);
+							}
+						}
+						target$jscomp$0.push(">");
+						var child = Array.isArray(children$jscomp$6) ? 2 > children$jscomp$6.length ? children$jscomp$6[0] : null : children$jscomp$6;
+						"function" !== typeof child && "symbol" !== typeof child && null !== child && void 0 !== child && target$jscomp$0.push(("" + child).replace(styleRegex, styleReplacer));
+						pushInnerHTML(target$jscomp$0, innerHTML$jscomp$5, children$jscomp$6);
+						target$jscomp$0.push(endChunkForTag("style"));
+						var JSCompiler_inline_result$jscomp$6 = null;
+					} else {
+						var styleQueue$jscomp$0 = renderState.styles.get(precedence$jscomp$0);
+						if (null !== (resumableState.styleResources.hasOwnProperty(href$jscomp$0) ? resumableState.styleResources[href$jscomp$0] : void 0)) {
+							resumableState.styleResources[href$jscomp$0] = null;
+							styleQueue$jscomp$0 || (styleQueue$jscomp$0 = {
+								precedence: escapeTextForBrowser(precedence$jscomp$0),
+								rules: [],
+								hrefs: [],
+								sheets: /* @__PURE__ */ new Map()
+							}, renderState.styles.set(precedence$jscomp$0, styleQueue$jscomp$0));
+							var nonceStyle = renderState.nonce.style;
+							if (!nonceStyle || nonceStyle === nonce) {
+								styleQueue$jscomp$0.hrefs.push(escapeTextForBrowser(href$jscomp$0));
+								var target = styleQueue$jscomp$0.rules, children$jscomp$7 = null, innerHTML$jscomp$6 = null, propKey$jscomp$9;
+								for (propKey$jscomp$9 in props) if (hasOwnProperty.call(props, propKey$jscomp$9)) {
+									var propValue$jscomp$9 = props[propKey$jscomp$9];
+									if (null != propValue$jscomp$9) switch (propKey$jscomp$9) {
+										case "children":
+											children$jscomp$7 = propValue$jscomp$9;
+											break;
+										case "dangerouslySetInnerHTML": innerHTML$jscomp$6 = propValue$jscomp$9;
+									}
+								}
+								var child$jscomp$0 = Array.isArray(children$jscomp$7) ? 2 > children$jscomp$7.length ? children$jscomp$7[0] : null : children$jscomp$7;
+								"function" !== typeof child$jscomp$0 && "symbol" !== typeof child$jscomp$0 && null !== child$jscomp$0 && void 0 !== child$jscomp$0 && target.push(("" + child$jscomp$0).replace(styleRegex, styleReplacer));
+								pushInnerHTML(target, innerHTML$jscomp$6, children$jscomp$7);
+							}
+						}
+						styleQueue$jscomp$0 && hoistableState && hoistableState.styles.add(styleQueue$jscomp$0);
+						textEmbedded && target$jscomp$0.push("<!-- -->");
+						JSCompiler_inline_result$jscomp$6 = void 0;
+					}
+					return JSCompiler_inline_result$jscomp$6;
+				case "meta":
+					var noscriptTagInScope$jscomp$3 = formatContext.tagScope & 1, isFallback$jscomp$1 = formatContext.tagScope & 4;
+					if (4 === formatContext.insertionMode || noscriptTagInScope$jscomp$3 || null != props.itemProp) var JSCompiler_inline_result$jscomp$7 = pushSelfClosing(target$jscomp$0, props, "meta");
+					else textEmbedded && target$jscomp$0.push("<!-- -->"), JSCompiler_inline_result$jscomp$7 = isFallback$jscomp$1 ? null : "string" === typeof props.charSet ? pushSelfClosing(renderState.charsetChunks, props, "meta") : "viewport" === props.name ? pushSelfClosing(renderState.viewportChunks, props, "meta") : pushSelfClosing(renderState.hoistableChunks, props, "meta");
+					return JSCompiler_inline_result$jscomp$7;
+				case "listing":
+				case "pre":
+					target$jscomp$0.push(startChunkForTag(type));
+					var children$jscomp$8 = null, innerHTML$jscomp$7 = null, propKey$jscomp$10;
+					for (propKey$jscomp$10 in props) if (hasOwnProperty.call(props, propKey$jscomp$10)) {
+						var propValue$jscomp$10 = props[propKey$jscomp$10];
+						if (null != propValue$jscomp$10) switch (propKey$jscomp$10) {
+							case "children":
+								children$jscomp$8 = propValue$jscomp$10;
+								break;
+							case "dangerouslySetInnerHTML":
+								innerHTML$jscomp$7 = propValue$jscomp$10;
+								break;
+							default: pushAttribute(target$jscomp$0, propKey$jscomp$10, propValue$jscomp$10);
+						}
+					}
+					target$jscomp$0.push(">");
+					if (null != innerHTML$jscomp$7) {
+						if (null != children$jscomp$8) throw Error("Can only set one of `children` or `props.dangerouslySetInnerHTML`.");
+						if ("object" !== typeof innerHTML$jscomp$7 || !("__html" in innerHTML$jscomp$7)) throw Error("`props.dangerouslySetInnerHTML` must be in the form `{__html: ...}`. Please visit https://react.dev/link/dangerously-set-inner-html for more information.");
+						var html = innerHTML$jscomp$7.__html;
+						null !== html && void 0 !== html && ("string" === typeof html && 0 < html.length && "\n" === html[0] ? target$jscomp$0.push("\n", html) : target$jscomp$0.push("" + html));
+					}
+					"string" === typeof children$jscomp$8 && "\n" === children$jscomp$8[0] && target$jscomp$0.push("\n");
+					return children$jscomp$8;
+				case "img":
+					var pictureOrNoScriptTagInScope = formatContext.tagScope & 3, src = props.src, srcSet = props.srcSet;
+					if (!("lazy" === props.loading || !src && !srcSet || "string" !== typeof src && null != src || "string" !== typeof srcSet && null != srcSet || "low" === props.fetchPriority || pictureOrNoScriptTagInScope) && ("string" !== typeof src || ":" !== src[4] || "d" !== src[0] && "D" !== src[0] || "a" !== src[1] && "A" !== src[1] || "t" !== src[2] && "T" !== src[2] || "a" !== src[3] && "A" !== src[3]) && ("string" !== typeof srcSet || ":" !== srcSet[4] || "d" !== srcSet[0] && "D" !== srcSet[0] || "a" !== srcSet[1] && "A" !== srcSet[1] || "t" !== srcSet[2] && "T" !== srcSet[2] || "a" !== srcSet[3] && "A" !== srcSet[3])) {
+						null !== hoistableState && formatContext.tagScope & 64 && (hoistableState.suspenseyImages = !0);
+						var sizes = "string" === typeof props.sizes ? props.sizes : void 0, key$jscomp$0 = srcSet ? srcSet + "\n" + (sizes || "") : src, promotablePreloads = renderState.preloads.images, resource$jscomp$1 = promotablePreloads.get(key$jscomp$0);
+						if (resource$jscomp$1) {
+							if ("high" === props.fetchPriority || 10 > renderState.highImagePreloads.size) promotablePreloads.delete(key$jscomp$0), renderState.highImagePreloads.add(resource$jscomp$1);
+						} else if (!resumableState.imageResources.hasOwnProperty(key$jscomp$0)) {
+							resumableState.imageResources[key$jscomp$0] = PRELOAD_NO_CREDS;
+							var input = props.crossOrigin;
+							var JSCompiler_inline_result$jscomp$8 = "string" === typeof input ? "use-credentials" === input ? input : "" : void 0;
+							var headers = renderState.headers, header;
+							headers && 0 < headers.remainingCapacity && "string" !== typeof props.srcSet && ("high" === props.fetchPriority || 500 > headers.highImagePreloads.length) && (header = getPreloadAsHeader(src, "image", {
+								imageSrcSet: props.srcSet,
+								imageSizes: props.sizes,
+								crossOrigin: JSCompiler_inline_result$jscomp$8,
+								integrity: props.integrity,
+								nonce: props.nonce,
+								type: props.type,
+								fetchPriority: props.fetchPriority,
+								referrerPolicy: props.refererPolicy
+							}), 0 <= (headers.remainingCapacity -= header.length + 2)) ? (renderState.resets.image[key$jscomp$0] = PRELOAD_NO_CREDS, headers.highImagePreloads && (headers.highImagePreloads += ", "), headers.highImagePreloads += header) : (resource$jscomp$1 = [], pushLinkImpl(resource$jscomp$1, {
+								rel: "preload",
+								as: "image",
+								href: srcSet ? void 0 : src,
+								imageSrcSet: srcSet,
+								imageSizes: sizes,
+								crossOrigin: JSCompiler_inline_result$jscomp$8,
+								integrity: props.integrity,
+								type: props.type,
+								fetchPriority: props.fetchPriority,
+								referrerPolicy: props.referrerPolicy
+							}), "high" === props.fetchPriority || 10 > renderState.highImagePreloads.size ? renderState.highImagePreloads.add(resource$jscomp$1) : (renderState.bulkPreloads.add(resource$jscomp$1), promotablePreloads.set(key$jscomp$0, resource$jscomp$1)));
+						}
+					}
+					return pushSelfClosing(target$jscomp$0, props, "img");
+				case "base":
+				case "area":
+				case "br":
+				case "col":
+				case "embed":
+				case "hr":
+				case "keygen":
+				case "param":
+				case "source":
+				case "track":
+				case "wbr": return pushSelfClosing(target$jscomp$0, props, type);
+				case "annotation-xml":
+				case "color-profile":
+				case "font-face":
+				case "font-face-src":
+				case "font-face-uri":
+				case "font-face-format":
+				case "font-face-name":
+				case "missing-glyph": break;
+				case "head":
+					if (2 > formatContext.insertionMode) {
+						var preamble = preambleState || renderState.preamble;
+						if (preamble.headChunks) throw Error("The `<head>` tag may only be rendered once.");
+						null !== preambleState && target$jscomp$0.push("<!--head-->");
+						preamble.headChunks = [];
+						var JSCompiler_inline_result$jscomp$9 = pushStartSingletonElement(preamble.headChunks, props, "head");
+					} else JSCompiler_inline_result$jscomp$9 = pushStartGenericElement(target$jscomp$0, props, "head");
+					return JSCompiler_inline_result$jscomp$9;
+				case "body":
+					if (2 > formatContext.insertionMode) {
+						var preamble$jscomp$0 = preambleState || renderState.preamble;
+						if (preamble$jscomp$0.bodyChunks) throw Error("The `<body>` tag may only be rendered once.");
+						null !== preambleState && target$jscomp$0.push("<!--body-->");
+						preamble$jscomp$0.bodyChunks = [];
+						var JSCompiler_inline_result$jscomp$10 = pushStartSingletonElement(preamble$jscomp$0.bodyChunks, props, "body");
+					} else JSCompiler_inline_result$jscomp$10 = pushStartGenericElement(target$jscomp$0, props, "body");
+					return JSCompiler_inline_result$jscomp$10;
+				case "html":
+					if (0 === formatContext.insertionMode) {
+						var preamble$jscomp$1 = preambleState || renderState.preamble;
+						if (preamble$jscomp$1.htmlChunks) throw Error("The `<html>` tag may only be rendered once.");
+						null !== preambleState && target$jscomp$0.push("<!--html-->");
+						preamble$jscomp$1.htmlChunks = [""];
+						var JSCompiler_inline_result$jscomp$11 = pushStartSingletonElement(preamble$jscomp$1.htmlChunks, props, "html");
+					} else JSCompiler_inline_result$jscomp$11 = pushStartGenericElement(target$jscomp$0, props, "html");
+					return JSCompiler_inline_result$jscomp$11;
+				default: if (-1 !== type.indexOf("-")) {
+					target$jscomp$0.push(startChunkForTag(type));
+					var children$jscomp$9 = null, innerHTML$jscomp$8 = null, propKey$jscomp$11;
+					for (propKey$jscomp$11 in props) if (hasOwnProperty.call(props, propKey$jscomp$11)) {
+						var propValue$jscomp$11 = props[propKey$jscomp$11];
+						if (null != propValue$jscomp$11) {
+							var attributeName = propKey$jscomp$11;
+							switch (propKey$jscomp$11) {
+								case "children":
+									children$jscomp$9 = propValue$jscomp$11;
+									break;
+								case "dangerouslySetInnerHTML":
+									innerHTML$jscomp$8 = propValue$jscomp$11;
+									break;
+								case "style":
+									pushStyleAttribute(target$jscomp$0, propValue$jscomp$11);
+									break;
+								case "suppressContentEditableWarning":
+								case "suppressHydrationWarning":
+								case "ref": break;
+								case "className": attributeName = "class";
+								default: if (isAttributeNameSafe(propKey$jscomp$11) && "function" !== typeof propValue$jscomp$11 && "symbol" !== typeof propValue$jscomp$11 && !1 !== propValue$jscomp$11) {
+									if (!0 === propValue$jscomp$11) propValue$jscomp$11 = "";
+									else if ("object" === typeof propValue$jscomp$11) continue;
+									target$jscomp$0.push(" ", attributeName, "=\"", escapeTextForBrowser(propValue$jscomp$11), "\"");
+								}
+							}
+						}
+					}
+					target$jscomp$0.push(">");
+					pushInnerHTML(target$jscomp$0, innerHTML$jscomp$8, children$jscomp$9);
+					return children$jscomp$9;
+				}
+			}
+			return pushStartGenericElement(target$jscomp$0, props, type);
+		}
+		var endTagCache = /* @__PURE__ */ new Map();
+		function endChunkForTag(tag) {
+			var chunk = endTagCache.get(tag);
+			void 0 === chunk && (chunk = "</" + tag + ">", endTagCache.set(tag, chunk));
+			return chunk;
+		}
+		function hoistPreambleState(renderState, preambleState) {
+			renderState = renderState.preamble;
+			null === renderState.htmlChunks && preambleState.htmlChunks && (renderState.htmlChunks = preambleState.htmlChunks);
+			null === renderState.headChunks && preambleState.headChunks && (renderState.headChunks = preambleState.headChunks);
+			null === renderState.bodyChunks && preambleState.bodyChunks && (renderState.bodyChunks = preambleState.bodyChunks);
+		}
+		function writeBootstrap(destination, renderState) {
+			renderState = renderState.bootstrapChunks;
+			for (var i = 0; i < renderState.length - 1; i++) destination.push(renderState[i]);
+			return i < renderState.length ? (i = renderState[i], renderState.length = 0, destination.push(i)) : !0;
+		}
+		function writeStartPendingSuspenseBoundary(destination, renderState, id) {
+			destination.push("<!--$?--><template id=\"");
+			if (null === id) throw Error("An ID must have been assigned before we can complete the boundary.");
+			destination.push(renderState.boundaryPrefix);
+			renderState = id.toString(16);
+			destination.push(renderState);
+			return destination.push("\"></template>");
+		}
+		function writeStartSegment(destination, renderState, formatContext, id) {
+			switch (formatContext.insertionMode) {
+				case 0:
+				case 1:
+				case 3:
+				case 2: return destination.push("<div hidden id=\""), destination.push(renderState.segmentPrefix), renderState = id.toString(16), destination.push(renderState), destination.push("\">");
+				case 4: return destination.push("<svg aria-hidden=\"true\" style=\"display:none\" id=\""), destination.push(renderState.segmentPrefix), renderState = id.toString(16), destination.push(renderState), destination.push("\">");
+				case 5: return destination.push("<math aria-hidden=\"true\" style=\"display:none\" id=\""), destination.push(renderState.segmentPrefix), renderState = id.toString(16), destination.push(renderState), destination.push("\">");
+				case 6: return destination.push("<table hidden id=\""), destination.push(renderState.segmentPrefix), renderState = id.toString(16), destination.push(renderState), destination.push("\">");
+				case 7: return destination.push("<table hidden><tbody id=\""), destination.push(renderState.segmentPrefix), renderState = id.toString(16), destination.push(renderState), destination.push("\">");
+				case 8: return destination.push("<table hidden><tr id=\""), destination.push(renderState.segmentPrefix), renderState = id.toString(16), destination.push(renderState), destination.push("\">");
+				case 9: return destination.push("<table hidden><colgroup id=\""), destination.push(renderState.segmentPrefix), renderState = id.toString(16), destination.push(renderState), destination.push("\">");
+				default: throw Error("Unknown insertion mode. This is a bug in React.");
+			}
+		}
+		function writeEndSegment(destination, formatContext) {
+			switch (formatContext.insertionMode) {
+				case 0:
+				case 1:
+				case 3:
+				case 2: return destination.push("</div>");
+				case 4: return destination.push("</svg>");
+				case 5: return destination.push("</math>");
+				case 6: return destination.push("</table>");
+				case 7: return destination.push("</tbody></table>");
+				case 8: return destination.push("</tr></table>");
+				case 9: return destination.push("</colgroup></table>");
+				default: throw Error("Unknown insertion mode. This is a bug in React.");
+			}
+		}
+		var regexForJSStringsInInstructionScripts = /[<\u2028\u2029]/g;
+		function escapeJSStringsForInstructionScripts(input) {
+			return JSON.stringify(input).replace(regexForJSStringsInInstructionScripts, function(match) {
+				switch (match) {
+					case "<": return "\\u003c";
+					case "\u2028": return "\\u2028";
+					case "\u2029": return "\\u2029";
+					default: throw Error("escapeJSStringsForInstructionScripts encountered a match it does not know how to replace. this means the match regex and the replacement characters are no longer in sync. This is a bug in React");
+				}
 			});
 		}
-		var LocalPromise = Promise;
-		var scheduleMicrotask = "function" === typeof queueMicrotask ? queueMicrotask : function(callback) {
-			LocalPromise.resolve(null).then(callback).catch(handleErrorInNextTick);
+		var regexForJSStringsInScripts = /[&><\u2028\u2029]/g;
+		function escapeJSObjectForInstructionScripts(input) {
+			return JSON.stringify(input).replace(regexForJSStringsInScripts, function(match) {
+				switch (match) {
+					case "&": return "\\u0026";
+					case ">": return "\\u003e";
+					case "<": return "\\u003c";
+					case "\u2028": return "\\u2028";
+					case "\u2029": return "\\u2029";
+					default: throw Error("escapeJSObjectForInstructionScripts encountered a match it does not know how to replace. this means the match regex and the replacement characters are no longer in sync. This is a bug in React");
+				}
+			});
+		}
+		var currentlyRenderingBoundaryHasStylesToHoist = !1;
+		var destinationHasCapacity = !0;
+		function flushStyleTagsLateForBoundary(styleQueue) {
+			var rules = styleQueue.rules, hrefs = styleQueue.hrefs, i = 0;
+			if (hrefs.length) {
+				this.push(currentlyFlushingRenderState.startInlineStyle);
+				this.push(" media=\"not all\" data-precedence=\"");
+				this.push(styleQueue.precedence);
+				for (this.push("\" data-href=\""); i < hrefs.length - 1; i++) this.push(hrefs[i]), this.push(" ");
+				this.push(hrefs[i]);
+				this.push("\">");
+				for (i = 0; i < rules.length; i++) this.push(rules[i]);
+				destinationHasCapacity = this.push("</style>");
+				currentlyRenderingBoundaryHasStylesToHoist = !0;
+				rules.length = 0;
+				hrefs.length = 0;
+			}
+		}
+		function hasStylesToHoist(stylesheet) {
+			return 2 !== stylesheet.state ? currentlyRenderingBoundaryHasStylesToHoist = !0 : !1;
+		}
+		function writeHoistablesForBoundary(destination, hoistableState, renderState) {
+			currentlyRenderingBoundaryHasStylesToHoist = !1;
+			destinationHasCapacity = !0;
+			currentlyFlushingRenderState = renderState;
+			hoistableState.styles.forEach(flushStyleTagsLateForBoundary, destination);
+			currentlyFlushingRenderState = null;
+			hoistableState.stylesheets.forEach(hasStylesToHoist);
+			currentlyRenderingBoundaryHasStylesToHoist && (renderState.stylesToHoist = !0);
+			return destinationHasCapacity;
+		}
+		function flushResource(resource) {
+			for (var i = 0; i < resource.length; i++) this.push(resource[i]);
+			resource.length = 0;
+		}
+		var stylesheetFlushingQueue = [];
+		function flushStyleInPreamble(stylesheet) {
+			pushLinkImpl(stylesheetFlushingQueue, stylesheet.props);
+			for (var i = 0; i < stylesheetFlushingQueue.length; i++) this.push(stylesheetFlushingQueue[i]);
+			stylesheetFlushingQueue.length = 0;
+			stylesheet.state = 2;
+		}
+		function flushStylesInPreamble(styleQueue) {
+			var hasStylesheets = 0 < styleQueue.sheets.size;
+			styleQueue.sheets.forEach(flushStyleInPreamble, this);
+			styleQueue.sheets.clear();
+			var rules = styleQueue.rules, hrefs = styleQueue.hrefs;
+			if (!hasStylesheets || hrefs.length) {
+				this.push(currentlyFlushingRenderState.startInlineStyle);
+				this.push(" data-precedence=\"");
+				this.push(styleQueue.precedence);
+				styleQueue = 0;
+				if (hrefs.length) {
+					for (this.push("\" data-href=\""); styleQueue < hrefs.length - 1; styleQueue++) this.push(hrefs[styleQueue]), this.push(" ");
+					this.push(hrefs[styleQueue]);
+				}
+				this.push("\">");
+				for (styleQueue = 0; styleQueue < rules.length; styleQueue++) this.push(rules[styleQueue]);
+				this.push("</style>");
+				rules.length = 0;
+				hrefs.length = 0;
+			}
+		}
+		function preloadLateStyle(stylesheet) {
+			if (0 === stylesheet.state) {
+				stylesheet.state = 1;
+				var props = stylesheet.props;
+				pushLinkImpl(stylesheetFlushingQueue, {
+					rel: "preload",
+					as: "style",
+					href: stylesheet.props.href,
+					crossOrigin: props.crossOrigin,
+					fetchPriority: props.fetchPriority,
+					integrity: props.integrity,
+					media: props.media,
+					hrefLang: props.hrefLang,
+					referrerPolicy: props.referrerPolicy
+				});
+				for (stylesheet = 0; stylesheet < stylesheetFlushingQueue.length; stylesheet++) this.push(stylesheetFlushingQueue[stylesheet]);
+				stylesheetFlushingQueue.length = 0;
+			}
+		}
+		function preloadLateStyles(styleQueue) {
+			styleQueue.sheets.forEach(preloadLateStyle, this);
+			styleQueue.sheets.clear();
+		}
+		function pushCompletedShellIdAttribute(target, resumableState) {
+			0 === (resumableState.instructions & 32) && (resumableState.instructions |= 32, target.push(" id=\"", escapeTextForBrowser("_" + resumableState.idPrefix + "R_"), "\""));
+		}
+		function writeStyleResourceDependenciesInJS(destination, hoistableState) {
+			destination.push("[");
+			var nextArrayOpenBrackChunk = "[";
+			hoistableState.stylesheets.forEach(function(resource) {
+				if (2 !== resource.state) if (3 === resource.state) destination.push(nextArrayOpenBrackChunk), resource = escapeJSObjectForInstructionScripts("" + resource.props.href), destination.push(resource), destination.push("]"), nextArrayOpenBrackChunk = ",[";
+				else {
+					destination.push(nextArrayOpenBrackChunk);
+					var precedence = resource.props["data-precedence"], props = resource.props, coercedHref = sanitizeURL("" + resource.props.href);
+					coercedHref = escapeJSObjectForInstructionScripts(coercedHref);
+					destination.push(coercedHref);
+					precedence = "" + precedence;
+					destination.push(",");
+					precedence = escapeJSObjectForInstructionScripts(precedence);
+					destination.push(precedence);
+					for (var propKey in props) if (hasOwnProperty.call(props, propKey) && (precedence = props[propKey], null != precedence)) switch (propKey) {
+						case "href":
+						case "rel":
+						case "precedence":
+						case "data-precedence": break;
+						case "children":
+						case "dangerouslySetInnerHTML": throw Error("link is a self-closing tag and must neither have `children` nor use `dangerouslySetInnerHTML`.");
+						default: writeStyleResourceAttributeInJS(destination, propKey, precedence);
+					}
+					destination.push("]");
+					nextArrayOpenBrackChunk = ",[";
+					resource.state = 3;
+				}
+			});
+			destination.push("]");
+		}
+		function writeStyleResourceAttributeInJS(destination, name, value) {
+			var attributeName = name.toLowerCase();
+			switch (typeof value) {
+				case "function":
+				case "symbol": return;
+			}
+			switch (name) {
+				case "innerHTML":
+				case "dangerouslySetInnerHTML":
+				case "suppressContentEditableWarning":
+				case "suppressHydrationWarning":
+				case "style":
+				case "ref": return;
+				case "className":
+					attributeName = "class";
+					name = "" + value;
+					break;
+				case "hidden":
+					if (!1 === value) return;
+					name = "";
+					break;
+				case "src":
+				case "href":
+					value = sanitizeURL(value);
+					name = "" + value;
+					break;
+				default:
+					if (2 < name.length && ("o" === name[0] || "O" === name[0]) && ("n" === name[1] || "N" === name[1]) || !isAttributeNameSafe(name)) return;
+					name = "" + value;
+			}
+			destination.push(",");
+			attributeName = escapeJSObjectForInstructionScripts(attributeName);
+			destination.push(attributeName);
+			destination.push(",");
+			attributeName = escapeJSObjectForInstructionScripts(name);
+			destination.push(attributeName);
+		}
+		function createHoistableState() {
+			return {
+				styles: /* @__PURE__ */ new Set(),
+				stylesheets: /* @__PURE__ */ new Set(),
+				suspenseyImages: !1
+			};
+		}
+		function prefetchDNS(href) {
+			var request = currentRequest ? currentRequest : null;
+			if (request) {
+				var resumableState = request.resumableState, renderState = request.renderState;
+				if ("string" === typeof href && href) {
+					if (!resumableState.dnsResources.hasOwnProperty(href)) {
+						resumableState.dnsResources[href] = null;
+						resumableState = renderState.headers;
+						var header, JSCompiler_temp;
+						if (JSCompiler_temp = resumableState && 0 < resumableState.remainingCapacity) JSCompiler_temp = (header = "<" + ("" + href).replace(regexForHrefInLinkHeaderURLContext, escapeHrefForLinkHeaderURLContextReplacer) + ">; rel=dns-prefetch", 0 <= (resumableState.remainingCapacity -= header.length + 2));
+						JSCompiler_temp ? (renderState.resets.dns[href] = null, resumableState.preconnects && (resumableState.preconnects += ", "), resumableState.preconnects += header) : (header = [], pushLinkImpl(header, {
+							href,
+							rel: "dns-prefetch"
+						}), renderState.preconnects.add(header));
+					}
+					enqueueFlush(request);
+				}
+			} else previousDispatcher.D(href);
+		}
+		function preconnect(href, crossOrigin) {
+			var request = currentRequest ? currentRequest : null;
+			if (request) {
+				var resumableState = request.resumableState, renderState = request.renderState;
+				if ("string" === typeof href && href) {
+					var bucket = "use-credentials" === crossOrigin ? "credentials" : "string" === typeof crossOrigin ? "anonymous" : "default";
+					if (!resumableState.connectResources[bucket].hasOwnProperty(href)) {
+						resumableState.connectResources[bucket][href] = null;
+						resumableState = renderState.headers;
+						var header, JSCompiler_temp;
+						if (JSCompiler_temp = resumableState && 0 < resumableState.remainingCapacity) {
+							JSCompiler_temp = "<" + ("" + href).replace(regexForHrefInLinkHeaderURLContext, escapeHrefForLinkHeaderURLContextReplacer) + ">; rel=preconnect";
+							if ("string" === typeof crossOrigin) {
+								var escapedCrossOrigin = ("" + crossOrigin).replace(regexForLinkHeaderQuotedParamValueContext, escapeStringForLinkHeaderQuotedParamValueContextReplacer);
+								JSCompiler_temp += "; crossorigin=\"" + escapedCrossOrigin + "\"";
+							}
+							JSCompiler_temp = (header = JSCompiler_temp, 0 <= (resumableState.remainingCapacity -= header.length + 2));
+						}
+						JSCompiler_temp ? (renderState.resets.connect[bucket][href] = null, resumableState.preconnects && (resumableState.preconnects += ", "), resumableState.preconnects += header) : (bucket = [], pushLinkImpl(bucket, {
+							rel: "preconnect",
+							href,
+							crossOrigin
+						}), renderState.preconnects.add(bucket));
+					}
+					enqueueFlush(request);
+				}
+			} else previousDispatcher.C(href, crossOrigin);
+		}
+		function preload(href, as, options) {
+			var request = currentRequest ? currentRequest : null;
+			if (request) {
+				var resumableState = request.resumableState, renderState = request.renderState;
+				if (as && href) {
+					switch (as) {
+						case "image":
+							if (options) {
+								var imageSrcSet = options.imageSrcSet;
+								var imageSizes = options.imageSizes;
+								var fetchPriority = options.fetchPriority;
+							}
+							var key = imageSrcSet ? imageSrcSet + "\n" + (imageSizes || "") : href;
+							if (resumableState.imageResources.hasOwnProperty(key)) return;
+							resumableState.imageResources[key] = PRELOAD_NO_CREDS;
+							resumableState = renderState.headers;
+							var header;
+							resumableState && 0 < resumableState.remainingCapacity && "string" !== typeof imageSrcSet && "high" === fetchPriority && (header = getPreloadAsHeader(href, as, options), 0 <= (resumableState.remainingCapacity -= header.length + 2)) ? (renderState.resets.image[key] = PRELOAD_NO_CREDS, resumableState.highImagePreloads && (resumableState.highImagePreloads += ", "), resumableState.highImagePreloads += header) : (resumableState = [], pushLinkImpl(resumableState, assign({
+								rel: "preload",
+								href: imageSrcSet ? void 0 : href,
+								as
+							}, options)), "high" === fetchPriority ? renderState.highImagePreloads.add(resumableState) : (renderState.bulkPreloads.add(resumableState), renderState.preloads.images.set(key, resumableState)));
+							break;
+						case "style":
+							if (resumableState.styleResources.hasOwnProperty(href)) return;
+							imageSrcSet = [];
+							pushLinkImpl(imageSrcSet, assign({
+								rel: "preload",
+								href,
+								as
+							}, options));
+							resumableState.styleResources[href] = !options || "string" !== typeof options.crossOrigin && "string" !== typeof options.integrity ? PRELOAD_NO_CREDS : [options.crossOrigin, options.integrity];
+							renderState.preloads.stylesheets.set(href, imageSrcSet);
+							renderState.bulkPreloads.add(imageSrcSet);
+							break;
+						case "script":
+							if (resumableState.scriptResources.hasOwnProperty(href)) return;
+							imageSrcSet = [];
+							renderState.preloads.scripts.set(href, imageSrcSet);
+							renderState.bulkPreloads.add(imageSrcSet);
+							pushLinkImpl(imageSrcSet, assign({
+								rel: "preload",
+								href,
+								as
+							}, options));
+							resumableState.scriptResources[href] = !options || "string" !== typeof options.crossOrigin && "string" !== typeof options.integrity ? PRELOAD_NO_CREDS : [options.crossOrigin, options.integrity];
+							break;
+						default:
+							if (resumableState.unknownResources.hasOwnProperty(as)) {
+								if (imageSrcSet = resumableState.unknownResources[as], imageSrcSet.hasOwnProperty(href)) return;
+							} else imageSrcSet = {}, resumableState.unknownResources[as] = imageSrcSet;
+							imageSrcSet[href] = PRELOAD_NO_CREDS;
+							if ((resumableState = renderState.headers) && 0 < resumableState.remainingCapacity && "font" === as && (key = getPreloadAsHeader(href, as, options), 0 <= (resumableState.remainingCapacity -= key.length + 2))) renderState.resets.font[href] = PRELOAD_NO_CREDS, resumableState.fontPreloads && (resumableState.fontPreloads += ", "), resumableState.fontPreloads += key;
+							else switch (resumableState = [], href = assign({
+								rel: "preload",
+								href,
+								as
+							}, options), pushLinkImpl(resumableState, href), as) {
+								case "font":
+									renderState.fontPreloads.add(resumableState);
+									break;
+								default: renderState.bulkPreloads.add(resumableState);
+							}
+					}
+					enqueueFlush(request);
+				}
+			} else previousDispatcher.L(href, as, options);
+		}
+		function preloadModule(href, options) {
+			var request = currentRequest ? currentRequest : null;
+			if (request) {
+				var resumableState = request.resumableState, renderState = request.renderState;
+				if (href) {
+					var as = options && "string" === typeof options.as ? options.as : "script";
+					switch (as) {
+						case "script":
+							if (resumableState.moduleScriptResources.hasOwnProperty(href)) return;
+							as = [];
+							resumableState.moduleScriptResources[href] = !options || "string" !== typeof options.crossOrigin && "string" !== typeof options.integrity ? PRELOAD_NO_CREDS : [options.crossOrigin, options.integrity];
+							renderState.preloads.moduleScripts.set(href, as);
+							break;
+						default:
+							if (resumableState.moduleUnknownResources.hasOwnProperty(as)) {
+								var resources = resumableState.unknownResources[as];
+								if (resources.hasOwnProperty(href)) return;
+							} else resources = {}, resumableState.moduleUnknownResources[as] = resources;
+							as = [];
+							resources[href] = PRELOAD_NO_CREDS;
+					}
+					pushLinkImpl(as, assign({
+						rel: "modulepreload",
+						href
+					}, options));
+					renderState.bulkPreloads.add(as);
+					enqueueFlush(request);
+				}
+			} else previousDispatcher.m(href, options);
+		}
+		function preinitStyle(href, precedence, options) {
+			var request = currentRequest ? currentRequest : null;
+			if (request) {
+				var resumableState = request.resumableState, renderState = request.renderState;
+				if (href) {
+					precedence = precedence || "default";
+					var styleQueue = renderState.styles.get(precedence), resourceState = resumableState.styleResources.hasOwnProperty(href) ? resumableState.styleResources[href] : void 0;
+					null !== resourceState && (resumableState.styleResources[href] = null, styleQueue || (styleQueue = {
+						precedence: escapeTextForBrowser(precedence),
+						rules: [],
+						hrefs: [],
+						sheets: /* @__PURE__ */ new Map()
+					}, renderState.styles.set(precedence, styleQueue)), precedence = {
+						state: 0,
+						props: assign({
+							rel: "stylesheet",
+							href,
+							"data-precedence": precedence
+						}, options)
+					}, resourceState && (2 === resourceState.length && adoptPreloadCredentials(precedence.props, resourceState), (renderState = renderState.preloads.stylesheets.get(href)) && 0 < renderState.length ? renderState.length = 0 : precedence.state = 1), styleQueue.sheets.set(href, precedence), enqueueFlush(request));
+				}
+			} else previousDispatcher.S(href, precedence, options);
+		}
+		function preinitScript(src, options) {
+			var request = currentRequest ? currentRequest : null;
+			if (request) {
+				var resumableState = request.resumableState, renderState = request.renderState;
+				if (src) {
+					var resourceState = resumableState.scriptResources.hasOwnProperty(src) ? resumableState.scriptResources[src] : void 0;
+					null !== resourceState && (resumableState.scriptResources[src] = null, options = assign({
+						src,
+						async: !0
+					}, options), resourceState && (2 === resourceState.length && adoptPreloadCredentials(options, resourceState), src = renderState.preloads.scripts.get(src)) && (src.length = 0), src = [], renderState.scripts.add(src), pushScriptImpl(src, options), enqueueFlush(request));
+				}
+			} else previousDispatcher.X(src, options);
+		}
+		function preinitModuleScript(src, options) {
+			var request = currentRequest ? currentRequest : null;
+			if (request) {
+				var resumableState = request.resumableState, renderState = request.renderState;
+				if (src) {
+					var resourceState = resumableState.moduleScriptResources.hasOwnProperty(src) ? resumableState.moduleScriptResources[src] : void 0;
+					null !== resourceState && (resumableState.moduleScriptResources[src] = null, options = assign({
+						src,
+						type: "module",
+						async: !0
+					}, options), resourceState && (2 === resourceState.length && adoptPreloadCredentials(options, resourceState), src = renderState.preloads.moduleScripts.get(src)) && (src.length = 0), src = [], renderState.scripts.add(src), pushScriptImpl(src, options), enqueueFlush(request));
+				}
+			} else previousDispatcher.M(src, options);
+		}
+		function adoptPreloadCredentials(target, preloadState) {
+			target.crossOrigin ??= preloadState[0];
+			target.integrity ??= preloadState[1];
+		}
+		function getPreloadAsHeader(href, as, params) {
+			href = ("" + href).replace(regexForHrefInLinkHeaderURLContext, escapeHrefForLinkHeaderURLContextReplacer);
+			as = ("" + as).replace(regexForLinkHeaderQuotedParamValueContext, escapeStringForLinkHeaderQuotedParamValueContextReplacer);
+			as = "<" + href + ">; rel=preload; as=\"" + as + "\"";
+			for (var paramName in params) hasOwnProperty.call(params, paramName) && (href = params[paramName], "string" === typeof href && (as += "; " + paramName.toLowerCase() + "=\"" + ("" + href).replace(regexForLinkHeaderQuotedParamValueContext, escapeStringForLinkHeaderQuotedParamValueContextReplacer) + "\""));
+			return as;
+		}
+		var regexForHrefInLinkHeaderURLContext = /[<>\r\n]/g;
+		function escapeHrefForLinkHeaderURLContextReplacer(match) {
+			switch (match) {
+				case "<": return "%3C";
+				case ">": return "%3E";
+				case "\n": return "%0A";
+				case "\r": return "%0D";
+				default: throw Error("escapeLinkHrefForHeaderContextReplacer encountered a match it does not know how to replace. this means the match regex and the replacement characters are no longer in sync. This is a bug in React");
+			}
+		}
+		var regexForLinkHeaderQuotedParamValueContext = /["';,\r\n]/g;
+		function escapeStringForLinkHeaderQuotedParamValueContextReplacer(match) {
+			switch (match) {
+				case "\"": return "%22";
+				case "'": return "%27";
+				case ";": return "%3B";
+				case ",": return "%2C";
+				case "\n": return "%0A";
+				case "\r": return "%0D";
+				default: throw Error("escapeStringForLinkHeaderQuotedParamValueContextReplacer encountered a match it does not know how to replace. this means the match regex and the replacement characters are no longer in sync. This is a bug in React");
+			}
+		}
+		function hoistStyleQueueDependency(styleQueue) {
+			this.styles.add(styleQueue);
+		}
+		function hoistStylesheetDependency(stylesheet) {
+			this.stylesheets.add(stylesheet);
+		}
+		function hoistHoistables(parentState, childState) {
+			childState.styles.forEach(hoistStyleQueueDependency, parentState);
+			childState.stylesheets.forEach(hoistStylesheetDependency, parentState);
+			childState.suspenseyImages && (parentState.suspenseyImages = !0);
+		}
+		function createRenderState(resumableState, generateStaticMarkup) {
+			var idPrefix = resumableState.idPrefix, bootstrapChunks = [], bootstrapScriptContent = resumableState.bootstrapScriptContent, bootstrapScripts = resumableState.bootstrapScripts, bootstrapModules = resumableState.bootstrapModules;
+			void 0 !== bootstrapScriptContent && (bootstrapChunks.push("<script"), pushCompletedShellIdAttribute(bootstrapChunks, resumableState), bootstrapChunks.push(">", ("" + bootstrapScriptContent).replace(scriptRegex, scriptReplacer), "<\/script>"));
+			bootstrapScriptContent = idPrefix + "P:";
+			var JSCompiler_object_inline_segmentPrefix_1673 = idPrefix + "S:";
+			idPrefix += "B:";
+			var JSCompiler_object_inline_preconnects_1687 = /* @__PURE__ */ new Set(), JSCompiler_object_inline_fontPreloads_1688 = /* @__PURE__ */ new Set(), JSCompiler_object_inline_highImagePreloads_1689 = /* @__PURE__ */ new Set(), JSCompiler_object_inline_styles_1690 = /* @__PURE__ */ new Map(), JSCompiler_object_inline_bootstrapScripts_1691 = /* @__PURE__ */ new Set(), JSCompiler_object_inline_scripts_1692 = /* @__PURE__ */ new Set(), JSCompiler_object_inline_bulkPreloads_1693 = /* @__PURE__ */ new Set(), JSCompiler_object_inline_preloads_1694 = {
+				images: /* @__PURE__ */ new Map(),
+				stylesheets: /* @__PURE__ */ new Map(),
+				scripts: /* @__PURE__ */ new Map(),
+				moduleScripts: /* @__PURE__ */ new Map()
+			};
+			if (void 0 !== bootstrapScripts) for (var i = 0; i < bootstrapScripts.length; i++) {
+				var scriptConfig = bootstrapScripts[i], src, crossOrigin = void 0, integrity = void 0, props = {
+					rel: "preload",
+					as: "script",
+					fetchPriority: "low",
+					nonce: void 0
+				};
+				"string" === typeof scriptConfig ? props.href = src = scriptConfig : (props.href = src = scriptConfig.src, props.integrity = integrity = "string" === typeof scriptConfig.integrity ? scriptConfig.integrity : void 0, props.crossOrigin = crossOrigin = "string" === typeof scriptConfig || null == scriptConfig.crossOrigin ? void 0 : "use-credentials" === scriptConfig.crossOrigin ? "use-credentials" : "");
+				scriptConfig = resumableState;
+				var href = src;
+				scriptConfig.scriptResources[href] = null;
+				scriptConfig.moduleScriptResources[href] = null;
+				scriptConfig = [];
+				pushLinkImpl(scriptConfig, props);
+				JSCompiler_object_inline_bootstrapScripts_1691.add(scriptConfig);
+				bootstrapChunks.push("<script src=\"", escapeTextForBrowser(src), "\"");
+				"string" === typeof integrity && bootstrapChunks.push(" integrity=\"", escapeTextForBrowser(integrity), "\"");
+				"string" === typeof crossOrigin && bootstrapChunks.push(" crossorigin=\"", escapeTextForBrowser(crossOrigin), "\"");
+				pushCompletedShellIdAttribute(bootstrapChunks, resumableState);
+				bootstrapChunks.push(" async=\"\"><\/script>");
+			}
+			if (void 0 !== bootstrapModules) for (bootstrapScripts = 0; bootstrapScripts < bootstrapModules.length; bootstrapScripts++) props = bootstrapModules[bootstrapScripts], crossOrigin = src = void 0, integrity = {
+				rel: "modulepreload",
+				fetchPriority: "low",
+				nonce: void 0
+			}, "string" === typeof props ? integrity.href = i = props : (integrity.href = i = props.src, integrity.integrity = crossOrigin = "string" === typeof props.integrity ? props.integrity : void 0, integrity.crossOrigin = src = "string" === typeof props || null == props.crossOrigin ? void 0 : "use-credentials" === props.crossOrigin ? "use-credentials" : ""), props = resumableState, scriptConfig = i, props.scriptResources[scriptConfig] = null, props.moduleScriptResources[scriptConfig] = null, props = [], pushLinkImpl(props, integrity), JSCompiler_object_inline_bootstrapScripts_1691.add(props), bootstrapChunks.push("<script type=\"module\" src=\"", escapeTextForBrowser(i), "\""), "string" === typeof crossOrigin && bootstrapChunks.push(" integrity=\"", escapeTextForBrowser(crossOrigin), "\""), "string" === typeof src && bootstrapChunks.push(" crossorigin=\"", escapeTextForBrowser(src), "\""), pushCompletedShellIdAttribute(bootstrapChunks, resumableState), bootstrapChunks.push(" async=\"\"><\/script>");
+			return {
+				placeholderPrefix: bootstrapScriptContent,
+				segmentPrefix: JSCompiler_object_inline_segmentPrefix_1673,
+				boundaryPrefix: idPrefix,
+				startInlineScript: "<script",
+				startInlineStyle: "<style",
+				preamble: {
+					htmlChunks: null,
+					headChunks: null,
+					bodyChunks: null
+				},
+				externalRuntimeScript: null,
+				bootstrapChunks,
+				importMapChunks: [],
+				onHeaders: void 0,
+				headers: null,
+				resets: {
+					font: {},
+					dns: {},
+					connect: {
+						default: {},
+						anonymous: {},
+						credentials: {}
+					},
+					image: {},
+					style: {}
+				},
+				charsetChunks: [],
+				viewportChunks: [],
+				hoistableChunks: [],
+				preconnects: JSCompiler_object_inline_preconnects_1687,
+				fontPreloads: JSCompiler_object_inline_fontPreloads_1688,
+				highImagePreloads: JSCompiler_object_inline_highImagePreloads_1689,
+				styles: JSCompiler_object_inline_styles_1690,
+				bootstrapScripts: JSCompiler_object_inline_bootstrapScripts_1691,
+				scripts: JSCompiler_object_inline_scripts_1692,
+				bulkPreloads: JSCompiler_object_inline_bulkPreloads_1693,
+				preloads: JSCompiler_object_inline_preloads_1694,
+				nonce: {
+					script: void 0,
+					style: void 0
+				},
+				stylesToHoist: !1,
+				generateStaticMarkup
+			};
+		}
+		function pushTextInstance(target, text, renderState, textEmbedded) {
+			if (renderState.generateStaticMarkup) return target.push(escapeTextForBrowser(text)), !1;
+			"" === text ? target = textEmbedded : (textEmbedded && target.push("<!-- -->"), target.push(escapeTextForBrowser(text)), target = !0);
+			return target;
+		}
+		function pushSegmentFinale(target, renderState, lastPushedText, textEmbedded) {
+			renderState.generateStaticMarkup || lastPushedText && textEmbedded && target.push("<!-- -->");
+		}
+		var bind = Function.prototype.bind;
+		var REACT_CLIENT_REFERENCE = Symbol.for("react.client.reference");
+		function getComponentNameFromType(type) {
+			if (null == type) return null;
+			if ("function" === typeof type) return type.$$typeof === REACT_CLIENT_REFERENCE ? null : type.displayName || type.name || null;
+			if ("string" === typeof type) return type;
+			switch (type) {
+				case REACT_FRAGMENT_TYPE: return "Fragment";
+				case REACT_PROFILER_TYPE: return "Profiler";
+				case REACT_STRICT_MODE_TYPE: return "StrictMode";
+				case REACT_SUSPENSE_TYPE: return "Suspense";
+				case REACT_SUSPENSE_LIST_TYPE: return "SuspenseList";
+				case REACT_ACTIVITY_TYPE: return "Activity";
+			}
+			if ("object" === typeof type) switch (type.$$typeof) {
+				case REACT_PORTAL_TYPE: return "Portal";
+				case REACT_CONTEXT_TYPE: return type.displayName || "Context";
+				case REACT_CONSUMER_TYPE: return (type._context.displayName || "Context") + ".Consumer";
+				case REACT_FORWARD_REF_TYPE:
+					var innerType = type.render;
+					type = type.displayName;
+					type || (type = innerType.displayName || innerType.name || "", type = "" !== type ? "ForwardRef(" + type + ")" : "ForwardRef");
+					return type;
+				case REACT_MEMO_TYPE: return innerType = type.displayName || null, null !== innerType ? innerType : getComponentNameFromType(type.type) || "Memo";
+				case REACT_LAZY_TYPE:
+					innerType = type._payload;
+					type = type._init;
+					try {
+						return getComponentNameFromType(type(innerType));
+					} catch (x) {}
+			}
+			return null;
+		}
+		var emptyContextObject = {};
+		var currentActiveSnapshot = null;
+		function popToNearestCommonAncestor(prev, next) {
+			if (prev !== next) {
+				prev.context._currentValue2 = prev.parentValue;
+				prev = prev.parent;
+				var parentNext = next.parent;
+				if (null === prev) {
+					if (null !== parentNext) throw Error("The stacks must reach the root at the same time. This is a bug in React.");
+				} else {
+					if (null === parentNext) throw Error("The stacks must reach the root at the same time. This is a bug in React.");
+					popToNearestCommonAncestor(prev, parentNext);
+				}
+				next.context._currentValue2 = next.value;
+			}
+		}
+		function popAllPrevious(prev) {
+			prev.context._currentValue2 = prev.parentValue;
+			prev = prev.parent;
+			null !== prev && popAllPrevious(prev);
+		}
+		function pushAllNext(next) {
+			var parentNext = next.parent;
+			null !== parentNext && pushAllNext(parentNext);
+			next.context._currentValue2 = next.value;
+		}
+		function popPreviousToCommonLevel(prev, next) {
+			prev.context._currentValue2 = prev.parentValue;
+			prev = prev.parent;
+			if (null === prev) throw Error("The depth must equal at least at zero before reaching the root. This is a bug in React.");
+			prev.depth === next.depth ? popToNearestCommonAncestor(prev, next) : popPreviousToCommonLevel(prev, next);
+		}
+		function popNextToCommonLevel(prev, next) {
+			var parentNext = next.parent;
+			if (null === parentNext) throw Error("The depth must equal at least at zero before reaching the root. This is a bug in React.");
+			prev.depth === parentNext.depth ? popToNearestCommonAncestor(prev, parentNext) : popNextToCommonLevel(prev, parentNext);
+			next.context._currentValue2 = next.value;
+		}
+		function switchContext(newSnapshot) {
+			var prev = currentActiveSnapshot;
+			prev !== newSnapshot && (null === prev ? pushAllNext(newSnapshot) : null === newSnapshot ? popAllPrevious(prev) : prev.depth === newSnapshot.depth ? popToNearestCommonAncestor(prev, newSnapshot) : prev.depth > newSnapshot.depth ? popPreviousToCommonLevel(prev, newSnapshot) : popNextToCommonLevel(prev, newSnapshot), currentActiveSnapshot = newSnapshot);
+		}
+		var classComponentUpdater = {
+			enqueueSetState: function(inst, payload) {
+				inst = inst._reactInternals;
+				null !== inst.queue && inst.queue.push(payload);
+			},
+			enqueueReplaceState: function(inst, payload) {
+				inst = inst._reactInternals;
+				inst.replace = !0;
+				inst.queue = [payload];
+			},
+			enqueueForceUpdate: function() {}
 		};
+		var emptyTreeContext = {
+			id: 1,
+			overflow: ""
+		};
+		function pushTreeContext(baseContext, totalChildren, index) {
+			var baseIdWithLeadingBit = baseContext.id;
+			baseContext = baseContext.overflow;
+			var baseLength = 32 - clz32(baseIdWithLeadingBit) - 1;
+			baseIdWithLeadingBit &= ~(1 << baseLength);
+			index += 1;
+			var length = 32 - clz32(totalChildren) + baseLength;
+			if (30 < length) {
+				var numberOfOverflowBits = baseLength - baseLength % 5;
+				length = (baseIdWithLeadingBit & (1 << numberOfOverflowBits) - 1).toString(32);
+				baseIdWithLeadingBit >>= numberOfOverflowBits;
+				baseLength -= numberOfOverflowBits;
+				return {
+					id: 1 << 32 - clz32(totalChildren) + baseLength | index << baseLength | baseIdWithLeadingBit,
+					overflow: length + baseContext
+				};
+			}
+			return {
+				id: 1 << length | index << baseLength | baseIdWithLeadingBit,
+				overflow: baseContext
+			};
+		}
+		var clz32 = Math.clz32 ? Math.clz32 : clz32Fallback;
+		var log = Math.log;
+		var LN2 = Math.LN2;
+		function clz32Fallback(x) {
+			x >>>= 0;
+			return 0 === x ? 32 : 31 - (log(x) / LN2 | 0) | 0;
+		}
+		function noop() {}
+		var SuspenseException = Error("Suspense Exception: This is not a real error! It's an implementation detail of `use` to interrupt the current render. You must either rethrow it immediately, or move the `use` call outside of the `try/catch` block. Capturing without rethrowing will lead to unexpected behavior.\n\nTo handle async errors, wrap your component in an error boundary, or call the promise's `.catch` method and pass the result to `use`.");
+		function trackUsedThenable(thenableState, thenable, index) {
+			index = thenableState[index];
+			void 0 === index ? thenableState.push(thenable) : index !== thenable && (thenable.then(noop, noop), thenable = index);
+			switch (thenable.status) {
+				case "fulfilled": return thenable.value;
+				case "rejected": throw thenable.reason;
+				default:
+					"string" === typeof thenable.status ? thenable.then(noop, noop) : (thenableState = thenable, thenableState.status = "pending", thenableState.then(function(fulfilledValue) {
+						if ("pending" === thenable.status) {
+							var fulfilledThenable = thenable;
+							fulfilledThenable.status = "fulfilled";
+							fulfilledThenable.value = fulfilledValue;
+						}
+					}, function(error) {
+						if ("pending" === thenable.status) {
+							var rejectedThenable = thenable;
+							rejectedThenable.status = "rejected";
+							rejectedThenable.reason = error;
+						}
+					}));
+					switch (thenable.status) {
+						case "fulfilled": return thenable.value;
+						case "rejected": throw thenable.reason;
+					}
+					suspendedThenable = thenable;
+					throw SuspenseException;
+			}
+		}
+		var suspendedThenable = null;
+		function getSuspendedThenable() {
+			if (null === suspendedThenable) throw Error("Expected a suspended thenable. This is a bug in React. Please file an issue.");
+			var thenable = suspendedThenable;
+			suspendedThenable = null;
+			return thenable;
+		}
+		function is(x, y) {
+			return x === y && (0 !== x || 1 / x === 1 / y) || x !== x && y !== y;
+		}
+		var objectIs = "function" === typeof Object.is ? Object.is : is;
+		var currentlyRenderingComponent = null;
+		var currentlyRenderingTask = null;
+		var currentlyRenderingRequest = null;
+		var currentlyRenderingKeyPath = null;
+		var firstWorkInProgressHook = null;
+		var workInProgressHook = null;
+		var isReRender = !1;
+		var didScheduleRenderPhaseUpdate = !1;
+		var localIdCounter = 0;
+		var actionStateCounter = 0;
+		var actionStateMatchingIndex = -1;
+		var thenableIndexCounter = 0;
+		var thenableState = null;
+		var renderPhaseUpdates = null;
+		var numberOfReRenders = 0;
+		function resolveCurrentlyRenderingComponent() {
+			if (null === currentlyRenderingComponent) throw Error("Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:\n1. You might have mismatching versions of React and the renderer (such as React DOM)\n2. You might be breaking the Rules of Hooks\n3. You might have more than one copy of React in the same app\nSee https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.");
+			return currentlyRenderingComponent;
+		}
+		function createHook() {
+			if (0 < numberOfReRenders) throw Error("Rendered more hooks than during the previous render");
+			return {
+				memoizedState: null,
+				queue: null,
+				next: null
+			};
+		}
+		function createWorkInProgressHook() {
+			null === workInProgressHook ? null === firstWorkInProgressHook ? (isReRender = !1, firstWorkInProgressHook = workInProgressHook = createHook()) : (isReRender = !0, workInProgressHook = firstWorkInProgressHook) : null === workInProgressHook.next ? (isReRender = !1, workInProgressHook = workInProgressHook.next = createHook()) : (isReRender = !0, workInProgressHook = workInProgressHook.next);
+			return workInProgressHook;
+		}
+		function getThenableStateAfterSuspending() {
+			var state = thenableState;
+			thenableState = null;
+			return state;
+		}
+		function resetHooksState() {
+			currentlyRenderingKeyPath = currentlyRenderingRequest = currentlyRenderingTask = currentlyRenderingComponent = null;
+			didScheduleRenderPhaseUpdate = !1;
+			firstWorkInProgressHook = null;
+			numberOfReRenders = 0;
+			workInProgressHook = renderPhaseUpdates = null;
+		}
+		function basicStateReducer(state, action) {
+			return "function" === typeof action ? action(state) : action;
+		}
+		function useReducer(reducer, initialArg, init) {
+			currentlyRenderingComponent = resolveCurrentlyRenderingComponent();
+			workInProgressHook = createWorkInProgressHook();
+			if (isReRender) {
+				var queue = workInProgressHook.queue;
+				initialArg = queue.dispatch;
+				if (null !== renderPhaseUpdates && (init = renderPhaseUpdates.get(queue), void 0 !== init)) {
+					renderPhaseUpdates.delete(queue);
+					queue = workInProgressHook.memoizedState;
+					do
+						queue = reducer(queue, init.action), init = init.next;
+					while (null !== init);
+					workInProgressHook.memoizedState = queue;
+					return [queue, initialArg];
+				}
+				return [workInProgressHook.memoizedState, initialArg];
+			}
+			reducer = reducer === basicStateReducer ? "function" === typeof initialArg ? initialArg() : initialArg : void 0 !== init ? init(initialArg) : initialArg;
+			workInProgressHook.memoizedState = reducer;
+			reducer = workInProgressHook.queue = {
+				last: null,
+				dispatch: null
+			};
+			reducer = reducer.dispatch = dispatchAction.bind(null, currentlyRenderingComponent, reducer);
+			return [workInProgressHook.memoizedState, reducer];
+		}
+		function useMemo(nextCreate, deps) {
+			currentlyRenderingComponent = resolveCurrentlyRenderingComponent();
+			workInProgressHook = createWorkInProgressHook();
+			deps = void 0 === deps ? null : deps;
+			if (null !== workInProgressHook) {
+				var prevState = workInProgressHook.memoizedState;
+				if (null !== prevState && null !== deps) {
+					var prevDeps = prevState[1];
+					a: if (null === prevDeps) prevDeps = !1;
+					else {
+						for (var i = 0; i < prevDeps.length && i < deps.length; i++) if (!objectIs(deps[i], prevDeps[i])) {
+							prevDeps = !1;
+							break a;
+						}
+						prevDeps = !0;
+					}
+					if (prevDeps) return prevState[0];
+				}
+			}
+			nextCreate = nextCreate();
+			workInProgressHook.memoizedState = [nextCreate, deps];
+			return nextCreate;
+		}
+		function dispatchAction(componentIdentity, queue, action) {
+			if (25 <= numberOfReRenders) throw Error("Too many re-renders. React limits the number of renders to prevent an infinite loop.");
+			if (componentIdentity === currentlyRenderingComponent) if (didScheduleRenderPhaseUpdate = !0, componentIdentity = {
+				action,
+				next: null
+			}, null === renderPhaseUpdates && (renderPhaseUpdates = /* @__PURE__ */ new Map()), action = renderPhaseUpdates.get(queue), void 0 === action) renderPhaseUpdates.set(queue, componentIdentity);
+			else {
+				for (queue = action; null !== queue.next;) queue = queue.next;
+				queue.next = componentIdentity;
+			}
+		}
+		function throwOnUseEffectEventCall() {
+			throw Error("A function wrapped in useEffectEvent can't be called during rendering.");
+		}
+		function unsupportedStartTransition() {
+			throw Error("startTransition cannot be called during server rendering.");
+		}
+		function unsupportedSetOptimisticState() {
+			throw Error("Cannot update optimistic state while rendering.");
+		}
+		function useActionState(action, initialState, permalink) {
+			resolveCurrentlyRenderingComponent();
+			var actionStateHookIndex = actionStateCounter++, request = currentlyRenderingRequest;
+			if ("function" === typeof action.$$FORM_ACTION) {
+				var nextPostbackStateKey = null, componentKeyPath = currentlyRenderingKeyPath;
+				request = request.formState;
+				var isSignatureEqual = action.$$IS_SIGNATURE_EQUAL;
+				if (null !== request && "function" === typeof isSignatureEqual) {
+					var postbackKey = request[1];
+					isSignatureEqual.call(action, request[2], request[3]) && (nextPostbackStateKey = void 0 !== permalink ? "p" + permalink : "k" + murmurhash3_32_gc(JSON.stringify([
+						componentKeyPath,
+						null,
+						actionStateHookIndex
+					]), 0), postbackKey === nextPostbackStateKey && (actionStateMatchingIndex = actionStateHookIndex, initialState = request[0]));
+				}
+				var boundAction = action.bind(null, initialState);
+				action = function(payload) {
+					boundAction(payload);
+				};
+				"function" === typeof boundAction.$$FORM_ACTION && (action.$$FORM_ACTION = function(prefix) {
+					prefix = boundAction.$$FORM_ACTION(prefix);
+					void 0 !== permalink && (permalink += "", prefix.action = permalink);
+					var formData = prefix.data;
+					formData && (null === nextPostbackStateKey && (nextPostbackStateKey = void 0 !== permalink ? "p" + permalink : "k" + murmurhash3_32_gc(JSON.stringify([
+						componentKeyPath,
+						null,
+						actionStateHookIndex
+					]), 0)), formData.append("$ACTION_KEY", nextPostbackStateKey));
+					return prefix;
+				});
+				return [
+					initialState,
+					action,
+					!1
+				];
+			}
+			var boundAction$22 = action.bind(null, initialState);
+			return [
+				initialState,
+				function(payload) {
+					boundAction$22(payload);
+				},
+				!1
+			];
+		}
+		function unwrapThenable(thenable) {
+			var index = thenableIndexCounter;
+			thenableIndexCounter += 1;
+			null === thenableState && (thenableState = []);
+			return trackUsedThenable(thenableState, thenable, index);
+		}
+		function unsupportedRefresh() {
+			throw Error("Cache cannot be refreshed during server rendering.");
+		}
+		var HooksDispatcher = {
+			readContext: function(context) {
+				return context._currentValue2;
+			},
+			use: function(usable) {
+				if (null !== usable && "object" === typeof usable) {
+					if ("function" === typeof usable.then) return unwrapThenable(usable);
+					if (usable.$$typeof === REACT_CONTEXT_TYPE) return usable._currentValue2;
+				}
+				throw Error("An unsupported type was passed to use(): " + String(usable));
+			},
+			useContext: function(context) {
+				resolveCurrentlyRenderingComponent();
+				return context._currentValue2;
+			},
+			useMemo,
+			useReducer,
+			useRef: function(initialValue) {
+				currentlyRenderingComponent = resolveCurrentlyRenderingComponent();
+				workInProgressHook = createWorkInProgressHook();
+				var previousRef = workInProgressHook.memoizedState;
+				return null === previousRef ? (initialValue = { current: initialValue }, workInProgressHook.memoizedState = initialValue) : previousRef;
+			},
+			useState: function(initialState) {
+				return useReducer(basicStateReducer, initialState);
+			},
+			useInsertionEffect: noop,
+			useLayoutEffect: noop,
+			useCallback: function(callback, deps) {
+				return useMemo(function() {
+					return callback;
+				}, deps);
+			},
+			useImperativeHandle: noop,
+			useEffect: noop,
+			useDebugValue: noop,
+			useDeferredValue: function(value, initialValue) {
+				resolveCurrentlyRenderingComponent();
+				return void 0 !== initialValue ? initialValue : value;
+			},
+			useTransition: function() {
+				resolveCurrentlyRenderingComponent();
+				return [!1, unsupportedStartTransition];
+			},
+			useId: function() {
+				var JSCompiler_inline_result = currentlyRenderingTask.treeContext;
+				var overflow = JSCompiler_inline_result.overflow;
+				JSCompiler_inline_result = JSCompiler_inline_result.id;
+				JSCompiler_inline_result = (JSCompiler_inline_result & ~(1 << 32 - clz32(JSCompiler_inline_result) - 1)).toString(32) + overflow;
+				var resumableState = currentResumableState;
+				if (null === resumableState) throw Error("Invalid hook call. Hooks can only be called inside of the body of a function component.");
+				overflow = localIdCounter++;
+				JSCompiler_inline_result = "_" + resumableState.idPrefix + "R_" + JSCompiler_inline_result;
+				0 < overflow && (JSCompiler_inline_result += "H" + overflow.toString(32));
+				return JSCompiler_inline_result + "_";
+			},
+			useSyncExternalStore: function(subscribe, getSnapshot, getServerSnapshot) {
+				if (void 0 === getServerSnapshot) throw Error("Missing getServerSnapshot, which is required for server-rendered content. Will revert to client rendering.");
+				return getServerSnapshot();
+			},
+			useOptimistic: function(passthrough) {
+				resolveCurrentlyRenderingComponent();
+				return [passthrough, unsupportedSetOptimisticState];
+			},
+			useActionState,
+			useFormState: useActionState,
+			useHostTransitionStatus: function() {
+				resolveCurrentlyRenderingComponent();
+				return sharedNotPendingObject;
+			},
+			useMemoCache: function(size) {
+				for (var data = Array(size), i = 0; i < size; i++) data[i] = REACT_MEMO_CACHE_SENTINEL;
+				return data;
+			},
+			useCacheRefresh: function() {
+				return unsupportedRefresh;
+			},
+			useEffectEvent: function() {
+				return throwOnUseEffectEventCall;
+			}
+		};
+		var currentResumableState = null;
+		var DefaultAsyncDispatcher = {
+			getCacheForType: function() {
+				throw Error("Not implemented.");
+			},
+			cacheSignal: function() {
+				throw Error("Not implemented.");
+			}
+		};
+		var prefix;
+		var suffix;
+		function describeBuiltInComponentFrame(name) {
+			if (void 0 === prefix) try {
+				throw Error();
+			} catch (x) {
+				var match = x.stack.trim().match(/\n( *(at )?)/);
+				prefix = match && match[1] || "";
+				suffix = -1 < x.stack.indexOf("\n    at") ? " (<anonymous>)" : -1 < x.stack.indexOf("@") ? "@unknown:0:0" : "";
+			}
+			return "\n" + prefix + name + suffix;
+		}
+		var reentry = !1;
+		function describeNativeComponentFrame(fn, construct) {
+			if (!fn || reentry) return "";
+			reentry = !0;
+			var previousPrepareStackTrace = Error.prepareStackTrace;
+			Error.prepareStackTrace = void 0;
+			try {
+				var RunInRootFrame = { DetermineComponentFrameRoot: function() {
+					try {
+						if (construct) {
+							var Fake = function() {
+								throw Error();
+							};
+							Object.defineProperty(Fake.prototype, "props", { set: function() {
+								throw Error();
+							} });
+							if ("object" === typeof Reflect && Reflect.construct) {
+								try {
+									Reflect.construct(Fake, []);
+								} catch (x) {
+									var control = x;
+								}
+								Reflect.construct(fn, [], Fake);
+							} else {
+								try {
+									Fake.call();
+								} catch (x$24) {
+									control = x$24;
+								}
+								fn.call(Fake.prototype);
+							}
+						} else {
+							try {
+								throw Error();
+							} catch (x$25) {
+								control = x$25;
+							}
+							(Fake = fn()) && "function" === typeof Fake.catch && Fake.catch(function() {});
+						}
+					} catch (sample) {
+						if (sample && control && "string" === typeof sample.stack) return [sample.stack, control.stack];
+					}
+					return [null, null];
+				} };
+				RunInRootFrame.DetermineComponentFrameRoot.displayName = "DetermineComponentFrameRoot";
+				var namePropDescriptor = Object.getOwnPropertyDescriptor(RunInRootFrame.DetermineComponentFrameRoot, "name");
+				namePropDescriptor && namePropDescriptor.configurable && Object.defineProperty(RunInRootFrame.DetermineComponentFrameRoot, "name", { value: "DetermineComponentFrameRoot" });
+				var _RunInRootFrame$Deter = RunInRootFrame.DetermineComponentFrameRoot(), sampleStack = _RunInRootFrame$Deter[0], controlStack = _RunInRootFrame$Deter[1];
+				if (sampleStack && controlStack) {
+					var sampleLines = sampleStack.split("\n"), controlLines = controlStack.split("\n");
+					for (namePropDescriptor = RunInRootFrame = 0; RunInRootFrame < sampleLines.length && !sampleLines[RunInRootFrame].includes("DetermineComponentFrameRoot");) RunInRootFrame++;
+					for (; namePropDescriptor < controlLines.length && !controlLines[namePropDescriptor].includes("DetermineComponentFrameRoot");) namePropDescriptor++;
+					if (RunInRootFrame === sampleLines.length || namePropDescriptor === controlLines.length) for (RunInRootFrame = sampleLines.length - 1, namePropDescriptor = controlLines.length - 1; 1 <= RunInRootFrame && 0 <= namePropDescriptor && sampleLines[RunInRootFrame] !== controlLines[namePropDescriptor];) namePropDescriptor--;
+					for (; 1 <= RunInRootFrame && 0 <= namePropDescriptor; RunInRootFrame--, namePropDescriptor--) if (sampleLines[RunInRootFrame] !== controlLines[namePropDescriptor]) {
+						if (1 !== RunInRootFrame || 1 !== namePropDescriptor) do
+							if (RunInRootFrame--, namePropDescriptor--, 0 > namePropDescriptor || sampleLines[RunInRootFrame] !== controlLines[namePropDescriptor]) {
+								var frame = "\n" + sampleLines[RunInRootFrame].replace(" at new ", " at ");
+								fn.displayName && frame.includes("<anonymous>") && (frame = frame.replace("<anonymous>", fn.displayName));
+								return frame;
+							}
+						while (1 <= RunInRootFrame && 0 <= namePropDescriptor);
+						break;
+					}
+				}
+			} finally {
+				reentry = !1, Error.prepareStackTrace = previousPrepareStackTrace;
+			}
+			return (previousPrepareStackTrace = fn ? fn.displayName || fn.name : "") ? describeBuiltInComponentFrame(previousPrepareStackTrace) : "";
+		}
+		function describeComponentStackByType(type) {
+			if ("string" === typeof type) return describeBuiltInComponentFrame(type);
+			if ("function" === typeof type) return type.prototype && type.prototype.isReactComponent ? describeNativeComponentFrame(type, !0) : describeNativeComponentFrame(type, !1);
+			if ("object" === typeof type && null !== type) {
+				switch (type.$$typeof) {
+					case REACT_FORWARD_REF_TYPE: return describeNativeComponentFrame(type.render, !1);
+					case REACT_MEMO_TYPE: return describeNativeComponentFrame(type.type, !1);
+					case REACT_LAZY_TYPE:
+						var lazyComponent = type, payload = lazyComponent._payload;
+						lazyComponent = lazyComponent._init;
+						try {
+							type = lazyComponent(payload);
+						} catch (x) {
+							return describeBuiltInComponentFrame("Lazy");
+						}
+						return describeComponentStackByType(type);
+				}
+				if ("string" === typeof type.name) {
+					a: {
+						payload = type.name;
+						lazyComponent = type.env;
+						var location = type.debugLocation;
+						if (null != location && (type = Error.prepareStackTrace, Error.prepareStackTrace = void 0, location = location.stack, Error.prepareStackTrace = type, location.startsWith("Error: react-stack-top-frame\n") && (location = location.slice(29)), type = location.indexOf("\n"), -1 !== type && (location = location.slice(type + 1)), type = location.indexOf("react_stack_bottom_frame"), -1 !== type && (type = location.lastIndexOf("\n", type)), type = -1 !== type ? location = location.slice(0, type) : "", location = type.lastIndexOf("\n"), type = -1 === location ? type : type.slice(location + 1), -1 !== type.indexOf(payload))) {
+							payload = "\n" + type;
+							break a;
+						}
+						payload = describeBuiltInComponentFrame(payload + (lazyComponent ? " [" + lazyComponent + "]" : ""));
+					}
+					return payload;
+				}
+			}
+			switch (type) {
+				case REACT_SUSPENSE_LIST_TYPE: return describeBuiltInComponentFrame("SuspenseList");
+				case REACT_SUSPENSE_TYPE: return describeBuiltInComponentFrame("Suspense");
+			}
+			return "";
+		}
+		function isEligibleForOutlining(request, boundary) {
+			return (500 < boundary.byteSize || !1) && null === boundary.contentPreamble;
+		}
+		function defaultErrorHandler(error) {
+			if ("object" === typeof error && null !== error && "string" === typeof error.environmentName) {
+				var JSCompiler_inline_result = error.environmentName;
+				error = [error].slice(0);
+				"string" === typeof error[0] ? error.splice(0, 1, "[%s] " + error[0], " " + JSCompiler_inline_result + " ") : error.splice(0, 0, "[%s]", " " + JSCompiler_inline_result + " ");
+				error.unshift(console);
+				JSCompiler_inline_result = bind.apply(console.error, error);
+				JSCompiler_inline_result();
+			} else console.error(error);
+			return null;
+		}
+		function RequestInstance(resumableState, renderState, rootFormatContext, progressiveChunkSize, onError, onAllReady, onShellReady, onShellError, onFatalError, onPostpone, formState) {
+			var abortSet = /* @__PURE__ */ new Set();
+			this.destination = null;
+			this.flushScheduled = !1;
+			this.resumableState = resumableState;
+			this.renderState = renderState;
+			this.rootFormatContext = rootFormatContext;
+			this.progressiveChunkSize = void 0 === progressiveChunkSize ? 12800 : progressiveChunkSize;
+			this.status = 10;
+			this.fatalError = null;
+			this.pendingRootTasks = this.allPendingTasks = this.nextSegmentId = 0;
+			this.completedPreambleSegments = this.completedRootSegment = null;
+			this.byteSize = 0;
+			this.abortableTasks = abortSet;
+			this.pingedTasks = [];
+			this.clientRenderedBoundaries = [];
+			this.completedBoundaries = [];
+			this.partialBoundaries = [];
+			this.trackedPostpones = null;
+			this.onError = void 0 === onError ? defaultErrorHandler : onError;
+			this.onPostpone = void 0 === onPostpone ? noop : onPostpone;
+			this.onAllReady = void 0 === onAllReady ? noop : onAllReady;
+			this.onShellReady = void 0 === onShellReady ? noop : onShellReady;
+			this.onShellError = void 0 === onShellError ? noop : onShellError;
+			this.onFatalError = void 0 === onFatalError ? noop : onFatalError;
+			this.formState = void 0 === formState ? null : formState;
+		}
+		function createRequest(children, resumableState, renderState, rootFormatContext, progressiveChunkSize, onError, onAllReady, onShellReady, onShellError, onFatalError, onPostpone, formState) {
+			resumableState = new RequestInstance(resumableState, renderState, rootFormatContext, progressiveChunkSize, onError, onAllReady, onShellReady, onShellError, onFatalError, onPostpone, formState);
+			renderState = createPendingSegment(resumableState, 0, null, rootFormatContext, !1, !1);
+			renderState.parentFlushed = !0;
+			children = createRenderTask(resumableState, null, children, -1, null, renderState, null, null, resumableState.abortableTasks, null, rootFormatContext, null, emptyTreeContext, null, null);
+			pushComponentStack(children);
+			resumableState.pingedTasks.push(children);
+			return resumableState;
+		}
+		var currentRequest = null;
+		function pingTask(request, task) {
+			request.pingedTasks.push(task);
+			1 === request.pingedTasks.length && (request.flushScheduled = null !== request.destination, performWork(request));
+		}
+		function createSuspenseBoundary(request, row, fallbackAbortableTasks, contentPreamble, fallbackPreamble) {
+			fallbackAbortableTasks = {
+				status: 0,
+				rootSegmentID: -1,
+				parentFlushed: !1,
+				pendingTasks: 0,
+				row,
+				completedSegments: [],
+				byteSize: 0,
+				fallbackAbortableTasks,
+				errorDigest: null,
+				contentState: createHoistableState(),
+				fallbackState: createHoistableState(),
+				contentPreamble,
+				fallbackPreamble,
+				trackedContentKeyPath: null,
+				trackedFallbackNode: null
+			};
+			null !== row && (row.pendingTasks++, contentPreamble = row.boundaries, null !== contentPreamble && (request.allPendingTasks++, fallbackAbortableTasks.pendingTasks++, contentPreamble.push(fallbackAbortableTasks)), request = row.inheritedHoistables, null !== request && hoistHoistables(fallbackAbortableTasks.contentState, request));
+			return fallbackAbortableTasks;
+		}
+		function createRenderTask(request, thenableState, node, childIndex, blockedBoundary, blockedSegment, blockedPreamble, hoistableState, abortSet, keyPath, formatContext, context, treeContext, row, componentStack) {
+			request.allPendingTasks++;
+			null === blockedBoundary ? request.pendingRootTasks++ : blockedBoundary.pendingTasks++;
+			null !== row && row.pendingTasks++;
+			var task = {
+				replay: null,
+				node,
+				childIndex,
+				ping: function() {
+					return pingTask(request, task);
+				},
+				blockedBoundary,
+				blockedSegment,
+				blockedPreamble,
+				hoistableState,
+				abortSet,
+				keyPath,
+				formatContext,
+				context,
+				treeContext,
+				row,
+				componentStack,
+				thenableState
+			};
+			abortSet.add(task);
+			return task;
+		}
+		function createReplayTask(request, thenableState, replay, node, childIndex, blockedBoundary, hoistableState, abortSet, keyPath, formatContext, context, treeContext, row, componentStack) {
+			request.allPendingTasks++;
+			null === blockedBoundary ? request.pendingRootTasks++ : blockedBoundary.pendingTasks++;
+			null !== row && row.pendingTasks++;
+			replay.pendingTasks++;
+			var task = {
+				replay,
+				node,
+				childIndex,
+				ping: function() {
+					return pingTask(request, task);
+				},
+				blockedBoundary,
+				blockedSegment: null,
+				blockedPreamble: null,
+				hoistableState,
+				abortSet,
+				keyPath,
+				formatContext,
+				context,
+				treeContext,
+				row,
+				componentStack,
+				thenableState
+			};
+			abortSet.add(task);
+			return task;
+		}
+		function createPendingSegment(request, index, boundary, parentFormatContext, lastPushedText, textEmbedded) {
+			return {
+				status: 0,
+				parentFlushed: !1,
+				id: -1,
+				index,
+				chunks: [],
+				children: [],
+				preambleChildren: [],
+				parentFormatContext,
+				boundary,
+				lastPushedText,
+				textEmbedded
+			};
+		}
+		function pushComponentStack(task) {
+			var node = task.node;
+			if ("object" === typeof node && null !== node) switch (node.$$typeof) {
+				case REACT_ELEMENT_TYPE: task.componentStack = {
+					parent: task.componentStack,
+					type: node.type
+				};
+			}
+		}
+		function replaceSuspenseComponentStackWithSuspenseFallbackStack(componentStack) {
+			return null === componentStack ? null : {
+				parent: componentStack.parent,
+				type: "Suspense Fallback"
+			};
+		}
+		function getThrownInfo(node$jscomp$0) {
+			var errorInfo = {};
+			node$jscomp$0 && Object.defineProperty(errorInfo, "componentStack", {
+				configurable: !0,
+				enumerable: !0,
+				get: function() {
+					try {
+						var info = "", node = node$jscomp$0;
+						do
+							info += describeComponentStackByType(node.type), node = node.parent;
+						while (node);
+						var JSCompiler_inline_result = info;
+					} catch (x) {
+						JSCompiler_inline_result = "\nError generating stack: " + x.message + "\n" + x.stack;
+					}
+					Object.defineProperty(errorInfo, "componentStack", { value: JSCompiler_inline_result });
+					return JSCompiler_inline_result;
+				}
+			});
+			return errorInfo;
+		}
+		function logRecoverableError(request, error, errorInfo) {
+			request = request.onError;
+			error = request(error, errorInfo);
+			if (null == error || "string" === typeof error) return error;
+		}
+		function fatalError(request, error) {
+			var onShellError = request.onShellError, onFatalError = request.onFatalError;
+			onShellError(error);
+			onFatalError(error);
+			null !== request.destination ? (request.status = 14, request.destination.destroy(error)) : (request.status = 13, request.fatalError = error);
+		}
+		function finishSuspenseListRow(request, row) {
+			unblockSuspenseListRow(request, row.next, row.hoistables);
+		}
+		function unblockSuspenseListRow(request, unblockedRow, inheritedHoistables) {
+			for (; null !== unblockedRow;) {
+				null !== inheritedHoistables && (hoistHoistables(unblockedRow.hoistables, inheritedHoistables), unblockedRow.inheritedHoistables = inheritedHoistables);
+				var unblockedBoundaries = unblockedRow.boundaries;
+				if (null !== unblockedBoundaries) {
+					unblockedRow.boundaries = null;
+					for (var i = 0; i < unblockedBoundaries.length; i++) {
+						var unblockedBoundary = unblockedBoundaries[i];
+						null !== inheritedHoistables && hoistHoistables(unblockedBoundary.contentState, inheritedHoistables);
+						finishedTask(request, unblockedBoundary, null, null);
+					}
+				}
+				unblockedRow.pendingTasks--;
+				if (0 < unblockedRow.pendingTasks) break;
+				inheritedHoistables = unblockedRow.hoistables;
+				unblockedRow = unblockedRow.next;
+			}
+		}
+		function tryToResolveTogetherRow(request, togetherRow) {
+			var boundaries = togetherRow.boundaries;
+			if (null !== boundaries && togetherRow.pendingTasks === boundaries.length) {
+				for (var allCompleteAndInlinable = !0, i = 0; i < boundaries.length; i++) {
+					var rowBoundary = boundaries[i];
+					if (1 !== rowBoundary.pendingTasks || rowBoundary.parentFlushed || isEligibleForOutlining(request, rowBoundary)) {
+						allCompleteAndInlinable = !1;
+						break;
+					}
+				}
+				allCompleteAndInlinable && unblockSuspenseListRow(request, togetherRow, togetherRow.hoistables);
+			}
+		}
+		function createSuspenseListRow(previousRow) {
+			var newRow = {
+				pendingTasks: 1,
+				boundaries: null,
+				hoistables: createHoistableState(),
+				inheritedHoistables: null,
+				together: !1,
+				next: null
+			};
+			null !== previousRow && 0 < previousRow.pendingTasks && (newRow.pendingTasks++, newRow.boundaries = [], previousRow.next = newRow);
+			return newRow;
+		}
+		function renderSuspenseListRows(request, task, keyPath, rows, revealOrder) {
+			var prevKeyPath = task.keyPath, prevTreeContext = task.treeContext, prevRow = task.row;
+			task.keyPath = keyPath;
+			keyPath = rows.length;
+			var previousSuspenseListRow = null;
+			if (null !== task.replay) {
+				var resumeSlots = task.replay.slots;
+				if (null !== resumeSlots && "object" === typeof resumeSlots) for (var n = 0; n < keyPath; n++) {
+					var i = "backwards" !== revealOrder && "unstable_legacy-backwards" !== revealOrder ? n : keyPath - 1 - n, node = rows[i];
+					task.row = previousSuspenseListRow = createSuspenseListRow(previousSuspenseListRow);
+					task.treeContext = pushTreeContext(prevTreeContext, keyPath, i);
+					var resumeSegmentID = resumeSlots[i];
+					"number" === typeof resumeSegmentID ? (resumeNode(request, task, resumeSegmentID, node, i), delete resumeSlots[i]) : renderNode(request, task, node, i);
+					0 === --previousSuspenseListRow.pendingTasks && finishSuspenseListRow(request, previousSuspenseListRow);
+				}
+				else for (resumeSlots = 0; resumeSlots < keyPath; resumeSlots++) n = "backwards" !== revealOrder && "unstable_legacy-backwards" !== revealOrder ? resumeSlots : keyPath - 1 - resumeSlots, i = rows[n], task.row = previousSuspenseListRow = createSuspenseListRow(previousSuspenseListRow), task.treeContext = pushTreeContext(prevTreeContext, keyPath, n), renderNode(request, task, i, n), 0 === --previousSuspenseListRow.pendingTasks && finishSuspenseListRow(request, previousSuspenseListRow);
+			} else if ("backwards" !== revealOrder && "unstable_legacy-backwards" !== revealOrder) for (revealOrder = 0; revealOrder < keyPath; revealOrder++) resumeSlots = rows[revealOrder], task.row = previousSuspenseListRow = createSuspenseListRow(previousSuspenseListRow), task.treeContext = pushTreeContext(prevTreeContext, keyPath, revealOrder), renderNode(request, task, resumeSlots, revealOrder), 0 === --previousSuspenseListRow.pendingTasks && finishSuspenseListRow(request, previousSuspenseListRow);
+			else {
+				revealOrder = task.blockedSegment;
+				resumeSlots = revealOrder.children.length;
+				n = revealOrder.chunks.length;
+				for (i = keyPath - 1; 0 <= i; i--) {
+					node = rows[i];
+					task.row = previousSuspenseListRow = createSuspenseListRow(previousSuspenseListRow);
+					task.treeContext = pushTreeContext(prevTreeContext, keyPath, i);
+					resumeSegmentID = createPendingSegment(request, n, null, task.formatContext, 0 === i ? revealOrder.lastPushedText : !0, !0);
+					revealOrder.children.splice(resumeSlots, 0, resumeSegmentID);
+					task.blockedSegment = resumeSegmentID;
+					try {
+						renderNode(request, task, node, i), pushSegmentFinale(resumeSegmentID.chunks, request.renderState, resumeSegmentID.lastPushedText, resumeSegmentID.textEmbedded), resumeSegmentID.status = 1, 0 === --previousSuspenseListRow.pendingTasks && finishSuspenseListRow(request, previousSuspenseListRow);
+					} catch (thrownValue) {
+						throw resumeSegmentID.status = 12 === request.status ? 3 : 4, thrownValue;
+					}
+				}
+				task.blockedSegment = revealOrder;
+				revealOrder.lastPushedText = !1;
+			}
+			null !== prevRow && null !== previousSuspenseListRow && 0 < previousSuspenseListRow.pendingTasks && (prevRow.pendingTasks++, previousSuspenseListRow.next = prevRow);
+			task.treeContext = prevTreeContext;
+			task.row = prevRow;
+			task.keyPath = prevKeyPath;
+		}
+		function renderWithHooks(request, task, keyPath, Component, props, secondArg) {
+			var prevThenableState = task.thenableState;
+			task.thenableState = null;
+			currentlyRenderingComponent = {};
+			currentlyRenderingTask = task;
+			currentlyRenderingRequest = request;
+			currentlyRenderingKeyPath = keyPath;
+			actionStateCounter = localIdCounter = 0;
+			actionStateMatchingIndex = -1;
+			thenableIndexCounter = 0;
+			thenableState = prevThenableState;
+			for (request = Component(props, secondArg); didScheduleRenderPhaseUpdate;) didScheduleRenderPhaseUpdate = !1, actionStateCounter = localIdCounter = 0, actionStateMatchingIndex = -1, thenableIndexCounter = 0, numberOfReRenders += 1, workInProgressHook = null, request = Component(props, secondArg);
+			resetHooksState();
+			return request;
+		}
+		function finishFunctionComponent(request, task, keyPath, children, hasId, actionStateCount, actionStateMatchingIndex) {
+			var didEmitActionStateMarkers = !1;
+			if (0 !== actionStateCount && null !== request.formState) {
+				var segment = task.blockedSegment;
+				if (null !== segment) {
+					didEmitActionStateMarkers = !0;
+					segment = segment.chunks;
+					for (var i = 0; i < actionStateCount; i++) i === actionStateMatchingIndex ? segment.push("<!--F!-->") : segment.push("<!--F-->");
+				}
+			}
+			actionStateCount = task.keyPath;
+			task.keyPath = keyPath;
+			hasId ? (keyPath = task.treeContext, task.treeContext = pushTreeContext(keyPath, 1, 0), renderNode(request, task, children, -1), task.treeContext = keyPath) : didEmitActionStateMarkers ? renderNode(request, task, children, -1) : renderNodeDestructive(request, task, children, -1);
+			task.keyPath = actionStateCount;
+		}
+		function renderElement(request, task, keyPath, type, props, ref) {
+			if ("function" === typeof type) if (type.prototype && type.prototype.isReactComponent) {
+				var newProps = props;
+				if ("ref" in props) {
+					newProps = {};
+					for (var propName in props) "ref" !== propName && (newProps[propName] = props[propName]);
+				}
+				var defaultProps = type.defaultProps;
+				if (defaultProps) {
+					newProps === props && (newProps = assign({}, newProps, props));
+					for (var propName$43 in defaultProps) void 0 === newProps[propName$43] && (newProps[propName$43] = defaultProps[propName$43]);
+				}
+				props = newProps;
+				newProps = emptyContextObject;
+				defaultProps = type.contextType;
+				"object" === typeof defaultProps && null !== defaultProps && (newProps = defaultProps._currentValue2);
+				newProps = new type(props, newProps);
+				var initialState = void 0 !== newProps.state ? newProps.state : null;
+				newProps.updater = classComponentUpdater;
+				newProps.props = props;
+				newProps.state = initialState;
+				defaultProps = {
+					queue: [],
+					replace: !1
+				};
+				newProps._reactInternals = defaultProps;
+				ref = type.contextType;
+				newProps.context = "object" === typeof ref && null !== ref ? ref._currentValue2 : emptyContextObject;
+				ref = type.getDerivedStateFromProps;
+				"function" === typeof ref && (ref = ref(props, initialState), initialState = null === ref || void 0 === ref ? initialState : assign({}, initialState, ref), newProps.state = initialState);
+				if ("function" !== typeof type.getDerivedStateFromProps && "function" !== typeof newProps.getSnapshotBeforeUpdate && ("function" === typeof newProps.UNSAFE_componentWillMount || "function" === typeof newProps.componentWillMount)) if (type = newProps.state, "function" === typeof newProps.componentWillMount && newProps.componentWillMount(), "function" === typeof newProps.UNSAFE_componentWillMount && newProps.UNSAFE_componentWillMount(), type !== newProps.state && classComponentUpdater.enqueueReplaceState(newProps, newProps.state, null), null !== defaultProps.queue && 0 < defaultProps.queue.length) if (type = defaultProps.queue, ref = defaultProps.replace, defaultProps.queue = null, defaultProps.replace = !1, ref && 1 === type.length) newProps.state = type[0];
+				else {
+					defaultProps = ref ? type[0] : newProps.state;
+					initialState = !0;
+					for (ref = ref ? 1 : 0; ref < type.length; ref++) propName$43 = type[ref], propName$43 = "function" === typeof propName$43 ? propName$43.call(newProps, defaultProps, props, void 0) : propName$43, null != propName$43 && (initialState ? (initialState = !1, defaultProps = assign({}, defaultProps, propName$43)) : assign(defaultProps, propName$43));
+					newProps.state = defaultProps;
+				}
+				else defaultProps.queue = null;
+				type = newProps.render();
+				if (12 === request.status) throw null;
+				props = task.keyPath;
+				task.keyPath = keyPath;
+				renderNodeDestructive(request, task, type, -1);
+				task.keyPath = props;
+			} else {
+				type = renderWithHooks(request, task, keyPath, type, props, void 0);
+				if (12 === request.status) throw null;
+				finishFunctionComponent(request, task, keyPath, type, 0 !== localIdCounter, actionStateCounter, actionStateMatchingIndex);
+			}
+			else if ("string" === typeof type) if (newProps = task.blockedSegment, null === newProps) newProps = props.children, defaultProps = task.formatContext, initialState = task.keyPath, task.formatContext = getChildFormatContext(defaultProps, type, props), task.keyPath = keyPath, renderNode(request, task, newProps, -1), task.formatContext = defaultProps, task.keyPath = initialState;
+			else {
+				initialState = pushStartInstance(newProps.chunks, type, props, request.resumableState, request.renderState, task.blockedPreamble, task.hoistableState, task.formatContext, newProps.lastPushedText);
+				newProps.lastPushedText = !1;
+				defaultProps = task.formatContext;
+				ref = task.keyPath;
+				task.keyPath = keyPath;
+				if (3 === (task.formatContext = getChildFormatContext(defaultProps, type, props)).insertionMode) {
+					keyPath = createPendingSegment(request, 0, null, task.formatContext, !1, !1);
+					newProps.preambleChildren.push(keyPath);
+					task.blockedSegment = keyPath;
+					try {
+						keyPath.status = 6, renderNode(request, task, initialState, -1), pushSegmentFinale(keyPath.chunks, request.renderState, keyPath.lastPushedText, keyPath.textEmbedded), keyPath.status = 1;
+					} finally {
+						task.blockedSegment = newProps;
+					}
+				} else renderNode(request, task, initialState, -1);
+				task.formatContext = defaultProps;
+				task.keyPath = ref;
+				a: {
+					task = newProps.chunks;
+					request = request.resumableState;
+					switch (type) {
+						case "title":
+						case "style":
+						case "script":
+						case "area":
+						case "base":
+						case "br":
+						case "col":
+						case "embed":
+						case "hr":
+						case "img":
+						case "input":
+						case "keygen":
+						case "link":
+						case "meta":
+						case "param":
+						case "source":
+						case "track":
+						case "wbr": break a;
+						case "body":
+							if (1 >= defaultProps.insertionMode) {
+								request.hasBody = !0;
+								break a;
+							}
+							break;
+						case "html":
+							if (0 === defaultProps.insertionMode) {
+								request.hasHtml = !0;
+								break a;
+							}
+							break;
+						case "head": if (1 >= defaultProps.insertionMode) break a;
+					}
+					task.push(endChunkForTag(type));
+				}
+				newProps.lastPushedText = !1;
+			}
+			else {
+				switch (type) {
+					case REACT_LEGACY_HIDDEN_TYPE:
+					case REACT_STRICT_MODE_TYPE:
+					case REACT_PROFILER_TYPE:
+					case REACT_FRAGMENT_TYPE:
+						type = task.keyPath;
+						task.keyPath = keyPath;
+						renderNodeDestructive(request, task, props.children, -1);
+						task.keyPath = type;
+						return;
+					case REACT_ACTIVITY_TYPE:
+						type = task.blockedSegment;
+						null === type ? "hidden" !== props.mode && (type = task.keyPath, task.keyPath = keyPath, renderNode(request, task, props.children, -1), task.keyPath = type) : "hidden" !== props.mode && (request.renderState.generateStaticMarkup || type.chunks.push("<!--&-->"), type.lastPushedText = !1, newProps = task.keyPath, task.keyPath = keyPath, renderNode(request, task, props.children, -1), task.keyPath = newProps, request.renderState.generateStaticMarkup || type.chunks.push("<!--/&-->"), type.lastPushedText = !1);
+						return;
+					case REACT_SUSPENSE_LIST_TYPE:
+						a: {
+							type = props.children;
+							props = props.revealOrder;
+							if ("forwards" === props || "backwards" === props || "unstable_legacy-backwards" === props) {
+								if (isArrayImpl(type)) {
+									renderSuspenseListRows(request, task, keyPath, type, props);
+									break a;
+								}
+								if (newProps = getIteratorFn(type)) {
+									if (newProps = newProps.call(type)) {
+										defaultProps = newProps.next();
+										if (!defaultProps.done) {
+											do
+												defaultProps = newProps.next();
+											while (!defaultProps.done);
+											renderSuspenseListRows(request, task, keyPath, type, props);
+										}
+										break a;
+									}
+								}
+							}
+							"together" === props ? (props = task.keyPath, newProps = task.row, defaultProps = task.row = createSuspenseListRow(null), defaultProps.boundaries = [], defaultProps.together = !0, task.keyPath = keyPath, renderNodeDestructive(request, task, type, -1), 0 === --defaultProps.pendingTasks && finishSuspenseListRow(request, defaultProps), task.keyPath = props, task.row = newProps, null !== newProps && 0 < defaultProps.pendingTasks && (newProps.pendingTasks++, defaultProps.next = newProps)) : (props = task.keyPath, task.keyPath = keyPath, renderNodeDestructive(request, task, type, -1), task.keyPath = props);
+						}
+						return;
+					case REACT_VIEW_TRANSITION_TYPE:
+					case REACT_SCOPE_TYPE: throw Error("ReactDOMServer does not yet support scope components.");
+					case REACT_SUSPENSE_TYPE:
+						a: if (null !== task.replay) {
+							type = task.keyPath;
+							newProps = task.formatContext;
+							defaultProps = task.row;
+							task.keyPath = keyPath;
+							task.formatContext = getSuspenseContentFormatContext(request.resumableState, newProps);
+							task.row = null;
+							keyPath = props.children;
+							try {
+								renderNode(request, task, keyPath, -1);
+							} finally {
+								task.keyPath = type, task.formatContext = newProps, task.row = defaultProps;
+							}
+						} else {
+							type = task.keyPath;
+							ref = task.formatContext;
+							var prevRow = task.row, parentBoundary = task.blockedBoundary;
+							propName$43 = task.blockedPreamble;
+							var parentHoistableState = task.hoistableState;
+							propName = task.blockedSegment;
+							var fallback = props.fallback;
+							props = props.children;
+							var fallbackAbortSet = /* @__PURE__ */ new Set();
+							var newBoundary = createSuspenseBoundary(request, task.row, fallbackAbortSet, null, null);
+							null !== request.trackedPostpones && (newBoundary.trackedContentKeyPath = keyPath);
+							var boundarySegment = createPendingSegment(request, propName.chunks.length, newBoundary, task.formatContext, !1, !1);
+							propName.children.push(boundarySegment);
+							propName.lastPushedText = !1;
+							var contentRootSegment = createPendingSegment(request, 0, null, task.formatContext, !1, !1);
+							contentRootSegment.parentFlushed = !0;
+							if (null !== request.trackedPostpones) {
+								newProps = task.componentStack;
+								defaultProps = [
+									keyPath[0],
+									"Suspense Fallback",
+									keyPath[2]
+								];
+								initialState = [
+									defaultProps[1],
+									defaultProps[2],
+									[],
+									null
+								];
+								request.trackedPostpones.workingMap.set(defaultProps, initialState);
+								newBoundary.trackedFallbackNode = initialState;
+								task.blockedSegment = boundarySegment;
+								task.blockedPreamble = newBoundary.fallbackPreamble;
+								task.keyPath = defaultProps;
+								task.formatContext = getSuspenseFallbackFormatContext(request.resumableState, ref);
+								task.componentStack = replaceSuspenseComponentStackWithSuspenseFallbackStack(newProps);
+								boundarySegment.status = 6;
+								try {
+									renderNode(request, task, fallback, -1), pushSegmentFinale(boundarySegment.chunks, request.renderState, boundarySegment.lastPushedText, boundarySegment.textEmbedded), boundarySegment.status = 1;
+								} catch (thrownValue) {
+									throw boundarySegment.status = 12 === request.status ? 3 : 4, thrownValue;
+								} finally {
+									task.blockedSegment = propName, task.blockedPreamble = propName$43, task.keyPath = type, task.formatContext = ref;
+								}
+								task = createRenderTask(request, null, props, -1, newBoundary, contentRootSegment, newBoundary.contentPreamble, newBoundary.contentState, task.abortSet, keyPath, getSuspenseContentFormatContext(request.resumableState, task.formatContext), task.context, task.treeContext, null, newProps);
+								pushComponentStack(task);
+								request.pingedTasks.push(task);
+							} else {
+								task.blockedBoundary = newBoundary;
+								task.blockedPreamble = newBoundary.contentPreamble;
+								task.hoistableState = newBoundary.contentState;
+								task.blockedSegment = contentRootSegment;
+								task.keyPath = keyPath;
+								task.formatContext = getSuspenseContentFormatContext(request.resumableState, ref);
+								task.row = null;
+								contentRootSegment.status = 6;
+								try {
+									if (renderNode(request, task, props, -1), pushSegmentFinale(contentRootSegment.chunks, request.renderState, contentRootSegment.lastPushedText, contentRootSegment.textEmbedded), contentRootSegment.status = 1, queueCompletedSegment(newBoundary, contentRootSegment), 0 === newBoundary.pendingTasks && 0 === newBoundary.status) {
+										if (newBoundary.status = 1, !isEligibleForOutlining(request, newBoundary)) {
+											null !== prevRow && 0 === --prevRow.pendingTasks && finishSuspenseListRow(request, prevRow);
+											0 === request.pendingRootTasks && task.blockedPreamble && preparePreamble(request);
+											break a;
+										}
+									} else null !== prevRow && prevRow.together && tryToResolveTogetherRow(request, prevRow);
+								} catch (thrownValue$30) {
+									newBoundary.status = 4, 12 === request.status ? (contentRootSegment.status = 3, newProps = request.fatalError) : (contentRootSegment.status = 4, newProps = thrownValue$30), defaultProps = getThrownInfo(task.componentStack), initialState = logRecoverableError(request, newProps, defaultProps), newBoundary.errorDigest = initialState, untrackBoundary(request, newBoundary);
+								} finally {
+									task.blockedBoundary = parentBoundary, task.blockedPreamble = propName$43, task.hoistableState = parentHoistableState, task.blockedSegment = propName, task.keyPath = type, task.formatContext = ref, task.row = prevRow;
+								}
+								task = createRenderTask(request, null, fallback, -1, parentBoundary, boundarySegment, newBoundary.fallbackPreamble, newBoundary.fallbackState, fallbackAbortSet, [
+									keyPath[0],
+									"Suspense Fallback",
+									keyPath[2]
+								], getSuspenseFallbackFormatContext(request.resumableState, task.formatContext), task.context, task.treeContext, task.row, replaceSuspenseComponentStackWithSuspenseFallbackStack(task.componentStack));
+								pushComponentStack(task);
+								request.pingedTasks.push(task);
+							}
+						}
+						return;
+				}
+				if ("object" === typeof type && null !== type) switch (type.$$typeof) {
+					case REACT_FORWARD_REF_TYPE:
+						if ("ref" in props) for (fallback in newProps = {}, props) "ref" !== fallback && (newProps[fallback] = props[fallback]);
+						else newProps = props;
+						type = renderWithHooks(request, task, keyPath, type.render, newProps, ref);
+						finishFunctionComponent(request, task, keyPath, type, 0 !== localIdCounter, actionStateCounter, actionStateMatchingIndex);
+						return;
+					case REACT_MEMO_TYPE:
+						renderElement(request, task, keyPath, type.type, props, ref);
+						return;
+					case REACT_CONTEXT_TYPE:
+						defaultProps = props.children;
+						newProps = task.keyPath;
+						props = props.value;
+						initialState = type._currentValue2;
+						type._currentValue2 = props;
+						ref = currentActiveSnapshot;
+						currentActiveSnapshot = type = {
+							parent: ref,
+							depth: null === ref ? 0 : ref.depth + 1,
+							context: type,
+							parentValue: initialState,
+							value: props
+						};
+						task.context = type;
+						task.keyPath = keyPath;
+						renderNodeDestructive(request, task, defaultProps, -1);
+						request = currentActiveSnapshot;
+						if (null === request) throw Error("Tried to pop a Context at the root of the app. This is a bug in React.");
+						request.context._currentValue2 = request.parentValue;
+						request = currentActiveSnapshot = request.parent;
+						task.context = request;
+						task.keyPath = newProps;
+						return;
+					case REACT_CONSUMER_TYPE:
+						props = props.children;
+						type = props(type._context._currentValue2);
+						props = task.keyPath;
+						task.keyPath = keyPath;
+						renderNodeDestructive(request, task, type, -1);
+						task.keyPath = props;
+						return;
+					case REACT_LAZY_TYPE:
+						newProps = type._init;
+						type = newProps(type._payload);
+						if (12 === request.status) throw null;
+						renderElement(request, task, keyPath, type, props, ref);
+						return;
+				}
+				throw Error("Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: " + ((null == type ? type : typeof type) + "."));
+			}
+		}
+		function resumeNode(request, task, segmentId, node, childIndex) {
+			var prevReplay = task.replay, blockedBoundary = task.blockedBoundary, resumedSegment = createPendingSegment(request, 0, null, task.formatContext, !1, !1);
+			resumedSegment.id = segmentId;
+			resumedSegment.parentFlushed = !0;
+			try {
+				task.replay = null, task.blockedSegment = resumedSegment, renderNode(request, task, node, childIndex), resumedSegment.status = 1, null === blockedBoundary ? request.completedRootSegment = resumedSegment : (queueCompletedSegment(blockedBoundary, resumedSegment), blockedBoundary.parentFlushed && request.partialBoundaries.push(blockedBoundary));
+			} finally {
+				task.replay = prevReplay, task.blockedSegment = null;
+			}
+		}
+		function renderNodeDestructive(request, task, node, childIndex) {
+			null !== task.replay && "number" === typeof task.replay.slots ? resumeNode(request, task, task.replay.slots, node, childIndex) : (task.node = node, task.childIndex = childIndex, node = task.componentStack, pushComponentStack(task), retryNode(request, task), task.componentStack = node);
+		}
+		function retryNode(request, task) {
+			var node = task.node, childIndex = task.childIndex;
+			if (null !== node) {
+				if ("object" === typeof node) {
+					switch (node.$$typeof) {
+						case REACT_ELEMENT_TYPE:
+							var type = node.type, key = node.key, props = node.props;
+							node = props.ref;
+							var ref = void 0 !== node ? node : null, name = getComponentNameFromType(type), keyOrIndex = null == key ? -1 === childIndex ? 0 : childIndex : key;
+							key = [
+								task.keyPath,
+								name,
+								keyOrIndex
+							];
+							if (null !== task.replay) a: {
+								var replay = task.replay;
+								childIndex = replay.nodes;
+								for (node = 0; node < childIndex.length; node++) {
+									var node$jscomp$0 = childIndex[node];
+									if (keyOrIndex === node$jscomp$0[1]) {
+										if (4 === node$jscomp$0.length) {
+											if (null !== name && name !== node$jscomp$0[0]) throw Error("Expected the resume to render <" + node$jscomp$0[0] + "> in this slot but instead it rendered <" + name + ">. The tree doesn't match so React will fallback to client rendering.");
+											var childNodes = node$jscomp$0[2];
+											name = node$jscomp$0[3];
+											keyOrIndex = task.node;
+											task.replay = {
+												nodes: childNodes,
+												slots: name,
+												pendingTasks: 1
+											};
+											try {
+												renderElement(request, task, key, type, props, ref);
+												if (1 === task.replay.pendingTasks && 0 < task.replay.nodes.length) throw Error("Couldn't find all resumable slots by key/index during replaying. The tree doesn't match so React will fallback to client rendering.");
+												task.replay.pendingTasks--;
+											} catch (x) {
+												if ("object" === typeof x && null !== x && (x === SuspenseException || "function" === typeof x.then)) throw task.node === keyOrIndex ? task.replay = replay : childIndex.splice(node, 1), x;
+												task.replay.pendingTasks--;
+												props = getThrownInfo(task.componentStack);
+												key = request;
+												request = task.blockedBoundary;
+												type = x;
+												props = logRecoverableError(key, type, props);
+												abortRemainingReplayNodes(key, request, childNodes, name, type, props);
+											}
+											task.replay = replay;
+										} else {
+											if (type !== REACT_SUSPENSE_TYPE) throw Error("Expected the resume to render <Suspense> in this slot but instead it rendered <" + (getComponentNameFromType(type) || "Unknown") + ">. The tree doesn't match so React will fallback to client rendering.");
+											b: {
+												replay = void 0;
+												type = node$jscomp$0[5];
+												ref = node$jscomp$0[2];
+												name = node$jscomp$0[3];
+												keyOrIndex = null === node$jscomp$0[4] ? [] : node$jscomp$0[4][2];
+												node$jscomp$0 = null === node$jscomp$0[4] ? null : node$jscomp$0[4][3];
+												var prevKeyPath = task.keyPath, prevContext = task.formatContext, prevRow = task.row, previousReplaySet = task.replay, parentBoundary = task.blockedBoundary, parentHoistableState = task.hoistableState, content = props.children, fallback = props.fallback, fallbackAbortSet = /* @__PURE__ */ new Set();
+												props = createSuspenseBoundary(request, task.row, fallbackAbortSet, null, null);
+												props.parentFlushed = !0;
+												props.rootSegmentID = type;
+												task.blockedBoundary = props;
+												task.hoistableState = props.contentState;
+												task.keyPath = key;
+												task.formatContext = getSuspenseContentFormatContext(request.resumableState, prevContext);
+												task.row = null;
+												task.replay = {
+													nodes: ref,
+													slots: name,
+													pendingTasks: 1
+												};
+												try {
+													renderNode(request, task, content, -1);
+													if (1 === task.replay.pendingTasks && 0 < task.replay.nodes.length) throw Error("Couldn't find all resumable slots by key/index during replaying. The tree doesn't match so React will fallback to client rendering.");
+													task.replay.pendingTasks--;
+													if (0 === props.pendingTasks && 0 === props.status) {
+														props.status = 1;
+														request.completedBoundaries.push(props);
+														break b;
+													}
+												} catch (error) {
+													props.status = 4, childNodes = getThrownInfo(task.componentStack), replay = logRecoverableError(request, error, childNodes), props.errorDigest = replay, task.replay.pendingTasks--, request.clientRenderedBoundaries.push(props);
+												} finally {
+													task.blockedBoundary = parentBoundary, task.hoistableState = parentHoistableState, task.replay = previousReplaySet, task.keyPath = prevKeyPath, task.formatContext = prevContext, task.row = prevRow;
+												}
+												childNodes = createReplayTask(request, null, {
+													nodes: keyOrIndex,
+													slots: node$jscomp$0,
+													pendingTasks: 0
+												}, fallback, -1, parentBoundary, props.fallbackState, fallbackAbortSet, [
+													key[0],
+													"Suspense Fallback",
+													key[2]
+												], getSuspenseFallbackFormatContext(request.resumableState, task.formatContext), task.context, task.treeContext, task.row, replaceSuspenseComponentStackWithSuspenseFallbackStack(task.componentStack));
+												pushComponentStack(childNodes);
+												request.pingedTasks.push(childNodes);
+											}
+										}
+										childIndex.splice(node, 1);
+										break a;
+									}
+								}
+							}
+							else renderElement(request, task, key, type, props, ref);
+							return;
+						case REACT_PORTAL_TYPE: throw Error("Portals are not currently supported by the server renderer. Render them conditionally so that they only appear on the client render.");
+						case REACT_LAZY_TYPE:
+							childNodes = node._init;
+							node = childNodes(node._payload);
+							if (12 === request.status) throw null;
+							renderNodeDestructive(request, task, node, childIndex);
+							return;
+					}
+					if (isArrayImpl(node)) {
+						renderChildrenArray(request, task, node, childIndex);
+						return;
+					}
+					if (childNodes = getIteratorFn(node)) {
+						if (childNodes = childNodes.call(node)) {
+							node = childNodes.next();
+							if (!node.done) {
+								props = [];
+								do
+									props.push(node.value), node = childNodes.next();
+								while (!node.done);
+								renderChildrenArray(request, task, props, childIndex);
+							}
+							return;
+						}
+					}
+					if ("function" === typeof node.then) return task.thenableState = null, renderNodeDestructive(request, task, unwrapThenable(node), childIndex);
+					if (node.$$typeof === REACT_CONTEXT_TYPE) return renderNodeDestructive(request, task, node._currentValue2, childIndex);
+					childIndex = Object.prototype.toString.call(node);
+					throw Error("Objects are not valid as a React child (found: " + ("[object Object]" === childIndex ? "object with keys {" + Object.keys(node).join(", ") + "}" : childIndex) + "). If you meant to render a collection of children, use an array instead.");
+				}
+				if ("string" === typeof node) childIndex = task.blockedSegment, null !== childIndex && (childIndex.lastPushedText = pushTextInstance(childIndex.chunks, node, request.renderState, childIndex.lastPushedText));
+				else if ("number" === typeof node || "bigint" === typeof node) childIndex = task.blockedSegment, null !== childIndex && (childIndex.lastPushedText = pushTextInstance(childIndex.chunks, "" + node, request.renderState, childIndex.lastPushedText));
+			}
+		}
+		function renderChildrenArray(request, task, children, childIndex) {
+			var prevKeyPath = task.keyPath;
+			if (-1 !== childIndex && (task.keyPath = [
+				task.keyPath,
+				"Fragment",
+				childIndex
+			], null !== task.replay)) {
+				for (var replay = task.replay, replayNodes = replay.nodes, j = 0; j < replayNodes.length; j++) {
+					var node = replayNodes[j];
+					if (node[1] === childIndex) {
+						childIndex = node[2];
+						node = node[3];
+						task.replay = {
+							nodes: childIndex,
+							slots: node,
+							pendingTasks: 1
+						};
+						try {
+							renderChildrenArray(request, task, children, -1);
+							if (1 === task.replay.pendingTasks && 0 < task.replay.nodes.length) throw Error("Couldn't find all resumable slots by key/index during replaying. The tree doesn't match so React will fallback to client rendering.");
+							task.replay.pendingTasks--;
+						} catch (x) {
+							if ("object" === typeof x && null !== x && (x === SuspenseException || "function" === typeof x.then)) throw x;
+							task.replay.pendingTasks--;
+							children = getThrownInfo(task.componentStack);
+							var boundary = task.blockedBoundary, error = x;
+							children = logRecoverableError(request, error, children);
+							abortRemainingReplayNodes(request, boundary, childIndex, node, error, children);
+						}
+						task.replay = replay;
+						replayNodes.splice(j, 1);
+						break;
+					}
+				}
+				task.keyPath = prevKeyPath;
+				return;
+			}
+			replay = task.treeContext;
+			replayNodes = children.length;
+			if (null !== task.replay && (j = task.replay.slots, null !== j && "object" === typeof j)) {
+				for (childIndex = 0; childIndex < replayNodes; childIndex++) node = children[childIndex], task.treeContext = pushTreeContext(replay, replayNodes, childIndex), boundary = j[childIndex], "number" === typeof boundary ? (resumeNode(request, task, boundary, node, childIndex), delete j[childIndex]) : renderNode(request, task, node, childIndex);
+				task.treeContext = replay;
+				task.keyPath = prevKeyPath;
+				return;
+			}
+			for (j = 0; j < replayNodes; j++) childIndex = children[j], task.treeContext = pushTreeContext(replay, replayNodes, j), renderNode(request, task, childIndex, j);
+			task.treeContext = replay;
+			task.keyPath = prevKeyPath;
+		}
+		function trackPostponedBoundary(request, trackedPostpones, boundary) {
+			boundary.status = 5;
+			boundary.rootSegmentID = request.nextSegmentId++;
+			request = boundary.trackedContentKeyPath;
+			if (null === request) throw Error("It should not be possible to postpone at the root. This is a bug in React.");
+			var fallbackReplayNode = boundary.trackedFallbackNode, children = [], boundaryNode = trackedPostpones.workingMap.get(request);
+			if (void 0 === boundaryNode) return boundary = [
+				request[1],
+				request[2],
+				children,
+				null,
+				fallbackReplayNode,
+				boundary.rootSegmentID
+			], trackedPostpones.workingMap.set(request, boundary), addToReplayParent(boundary, request[0], trackedPostpones), boundary;
+			boundaryNode[4] = fallbackReplayNode;
+			boundaryNode[5] = boundary.rootSegmentID;
+			return boundaryNode;
+		}
+		function trackPostpone(request, trackedPostpones, task, segment) {
+			segment.status = 5;
+			var keyPath = task.keyPath, boundary = task.blockedBoundary;
+			if (null === boundary) segment.id = request.nextSegmentId++, trackedPostpones.rootSlots = segment.id, null !== request.completedRootSegment && (request.completedRootSegment.status = 5);
+			else {
+				if (null !== boundary && 0 === boundary.status) {
+					var boundaryNode = trackPostponedBoundary(request, trackedPostpones, boundary);
+					if (boundary.trackedContentKeyPath === keyPath && -1 === task.childIndex) {
+						-1 === segment.id && (segment.id = segment.parentFlushed ? boundary.rootSegmentID : request.nextSegmentId++);
+						boundaryNode[3] = segment.id;
+						return;
+					}
+				}
+				-1 === segment.id && (segment.id = segment.parentFlushed && null !== boundary ? boundary.rootSegmentID : request.nextSegmentId++);
+				if (-1 === task.childIndex) null === keyPath ? trackedPostpones.rootSlots = segment.id : (task = trackedPostpones.workingMap.get(keyPath), void 0 === task ? (task = [
+					keyPath[1],
+					keyPath[2],
+					[],
+					segment.id
+				], addToReplayParent(task, keyPath[0], trackedPostpones)) : task[3] = segment.id);
+				else {
+					if (null === keyPath) {
+						if (request = trackedPostpones.rootSlots, null === request) request = trackedPostpones.rootSlots = {};
+						else if ("number" === typeof request) throw Error("It should not be possible to postpone both at the root of an element as well as a slot below. This is a bug in React.");
+					} else if (boundary = trackedPostpones.workingMap, boundaryNode = boundary.get(keyPath), void 0 === boundaryNode) request = {}, boundaryNode = [
+						keyPath[1],
+						keyPath[2],
+						[],
+						request
+					], boundary.set(keyPath, boundaryNode), addToReplayParent(boundaryNode, keyPath[0], trackedPostpones);
+					else if (request = boundaryNode[3], null === request) request = boundaryNode[3] = {};
+					else if ("number" === typeof request) throw Error("It should not be possible to postpone both at the root of an element as well as a slot below. This is a bug in React.");
+					request[task.childIndex] = segment.id;
+				}
+			}
+		}
+		function untrackBoundary(request, boundary) {
+			request = request.trackedPostpones;
+			null !== request && (boundary = boundary.trackedContentKeyPath, null !== boundary && (boundary = request.workingMap.get(boundary), void 0 !== boundary && (boundary.length = 4, boundary[2] = [], boundary[3] = null)));
+		}
+		function spawnNewSuspendedReplayTask(request, task, thenableState) {
+			return createReplayTask(request, thenableState, task.replay, task.node, task.childIndex, task.blockedBoundary, task.hoistableState, task.abortSet, task.keyPath, task.formatContext, task.context, task.treeContext, task.row, task.componentStack);
+		}
+		function spawnNewSuspendedRenderTask(request, task, thenableState) {
+			var segment = task.blockedSegment, newSegment = createPendingSegment(request, segment.chunks.length, null, task.formatContext, segment.lastPushedText, !0);
+			segment.children.push(newSegment);
+			segment.lastPushedText = !1;
+			return createRenderTask(request, thenableState, task.node, task.childIndex, task.blockedBoundary, newSegment, task.blockedPreamble, task.hoistableState, task.abortSet, task.keyPath, task.formatContext, task.context, task.treeContext, task.row, task.componentStack);
+		}
+		function renderNode(request, task, node, childIndex) {
+			var previousFormatContext = task.formatContext, previousContext = task.context, previousKeyPath = task.keyPath, previousTreeContext = task.treeContext, previousComponentStack = task.componentStack, segment = task.blockedSegment;
+			if (null === segment) {
+				segment = task.replay;
+				try {
+					return renderNodeDestructive(request, task, node, childIndex);
+				} catch (thrownValue) {
+					if (resetHooksState(), node = thrownValue === SuspenseException ? getSuspendedThenable() : thrownValue, 12 !== request.status && "object" === typeof node && null !== node) {
+						if ("function" === typeof node.then) {
+							childIndex = thrownValue === SuspenseException ? getThenableStateAfterSuspending() : null;
+							request = spawnNewSuspendedReplayTask(request, task, childIndex).ping;
+							node.then(request, request);
+							task.formatContext = previousFormatContext;
+							task.context = previousContext;
+							task.keyPath = previousKeyPath;
+							task.treeContext = previousTreeContext;
+							task.componentStack = previousComponentStack;
+							task.replay = segment;
+							switchContext(previousContext);
+							return;
+						}
+						if ("Maximum call stack size exceeded" === node.message) {
+							node = thrownValue === SuspenseException ? getThenableStateAfterSuspending() : null;
+							node = spawnNewSuspendedReplayTask(request, task, node);
+							request.pingedTasks.push(node);
+							task.formatContext = previousFormatContext;
+							task.context = previousContext;
+							task.keyPath = previousKeyPath;
+							task.treeContext = previousTreeContext;
+							task.componentStack = previousComponentStack;
+							task.replay = segment;
+							switchContext(previousContext);
+							return;
+						}
+					}
+				}
+			} else {
+				var childrenLength = segment.children.length, chunkLength = segment.chunks.length;
+				try {
+					return renderNodeDestructive(request, task, node, childIndex);
+				} catch (thrownValue$62) {
+					if (resetHooksState(), segment.children.length = childrenLength, segment.chunks.length = chunkLength, node = thrownValue$62 === SuspenseException ? getSuspendedThenable() : thrownValue$62, 12 !== request.status && "object" === typeof node && null !== node) {
+						if ("function" === typeof node.then) {
+							segment = node;
+							node = thrownValue$62 === SuspenseException ? getThenableStateAfterSuspending() : null;
+							request = spawnNewSuspendedRenderTask(request, task, node).ping;
+							segment.then(request, request);
+							task.formatContext = previousFormatContext;
+							task.context = previousContext;
+							task.keyPath = previousKeyPath;
+							task.treeContext = previousTreeContext;
+							task.componentStack = previousComponentStack;
+							switchContext(previousContext);
+							return;
+						}
+						if ("Maximum call stack size exceeded" === node.message) {
+							segment = thrownValue$62 === SuspenseException ? getThenableStateAfterSuspending() : null;
+							segment = spawnNewSuspendedRenderTask(request, task, segment);
+							request.pingedTasks.push(segment);
+							task.formatContext = previousFormatContext;
+							task.context = previousContext;
+							task.keyPath = previousKeyPath;
+							task.treeContext = previousTreeContext;
+							task.componentStack = previousComponentStack;
+							switchContext(previousContext);
+							return;
+						}
+					}
+				}
+			}
+			task.formatContext = previousFormatContext;
+			task.context = previousContext;
+			task.keyPath = previousKeyPath;
+			task.treeContext = previousTreeContext;
+			switchContext(previousContext);
+			throw node;
+		}
+		function abortTaskSoft(task) {
+			var boundary = task.blockedBoundary, segment = task.blockedSegment;
+			null !== segment && (segment.status = 3, finishedTask(this, boundary, task.row, segment));
+		}
+		function abortRemainingReplayNodes(request$jscomp$0, boundary, nodes, slots, error, errorDigest$jscomp$0) {
+			for (var i = 0; i < nodes.length; i++) {
+				var node = nodes[i];
+				if (4 === node.length) abortRemainingReplayNodes(request$jscomp$0, boundary, node[2], node[3], error, errorDigest$jscomp$0);
+				else {
+					node = node[5];
+					var request = request$jscomp$0, errorDigest = errorDigest$jscomp$0, resumedBoundary = createSuspenseBoundary(request, null, /* @__PURE__ */ new Set(), null, null);
+					resumedBoundary.parentFlushed = !0;
+					resumedBoundary.rootSegmentID = node;
+					resumedBoundary.status = 4;
+					resumedBoundary.errorDigest = errorDigest;
+					resumedBoundary.parentFlushed && request.clientRenderedBoundaries.push(resumedBoundary);
+				}
+			}
+			nodes.length = 0;
+			if (null !== slots) {
+				if (null === boundary) throw Error("We should not have any resumable nodes in the shell. This is a bug in React.");
+				4 !== boundary.status && (boundary.status = 4, boundary.errorDigest = errorDigest$jscomp$0, boundary.parentFlushed && request$jscomp$0.clientRenderedBoundaries.push(boundary));
+				if ("object" === typeof slots) for (var index in slots) delete slots[index];
+			}
+		}
+		function abortTask(task, request, error) {
+			var boundary = task.blockedBoundary, segment = task.blockedSegment;
+			if (null !== segment) {
+				if (6 === segment.status) return;
+				segment.status = 3;
+			}
+			var errorInfo = getThrownInfo(task.componentStack);
+			if (null === boundary) {
+				if (13 !== request.status && 14 !== request.status) {
+					boundary = task.replay;
+					if (null === boundary) {
+						null !== request.trackedPostpones && null !== segment ? (boundary = request.trackedPostpones, logRecoverableError(request, error, errorInfo), trackPostpone(request, boundary, task, segment), finishedTask(request, null, task.row, segment)) : (logRecoverableError(request, error, errorInfo), fatalError(request, error));
+						return;
+					}
+					boundary.pendingTasks--;
+					0 === boundary.pendingTasks && 0 < boundary.nodes.length && (segment = logRecoverableError(request, error, errorInfo), abortRemainingReplayNodes(request, null, boundary.nodes, boundary.slots, error, segment));
+					request.pendingRootTasks--;
+					0 === request.pendingRootTasks && completeShell(request);
+				}
+			} else {
+				var trackedPostpones$63 = request.trackedPostpones;
+				if (4 !== boundary.status) {
+					if (null !== trackedPostpones$63 && null !== segment) return logRecoverableError(request, error, errorInfo), trackPostpone(request, trackedPostpones$63, task, segment), boundary.fallbackAbortableTasks.forEach(function(fallbackTask) {
+						return abortTask(fallbackTask, request, error);
+					}), boundary.fallbackAbortableTasks.clear(), finishedTask(request, boundary, task.row, segment);
+					boundary.status = 4;
+					segment = logRecoverableError(request, error, errorInfo);
+					boundary.status = 4;
+					boundary.errorDigest = segment;
+					untrackBoundary(request, boundary);
+					boundary.parentFlushed && request.clientRenderedBoundaries.push(boundary);
+				}
+				boundary.pendingTasks--;
+				segment = boundary.row;
+				null !== segment && 0 === --segment.pendingTasks && finishSuspenseListRow(request, segment);
+				boundary.fallbackAbortableTasks.forEach(function(fallbackTask) {
+					return abortTask(fallbackTask, request, error);
+				});
+				boundary.fallbackAbortableTasks.clear();
+			}
+			task = task.row;
+			null !== task && 0 === --task.pendingTasks && finishSuspenseListRow(request, task);
+			request.allPendingTasks--;
+			0 === request.allPendingTasks && completeAll(request);
+		}
+		function safelyEmitEarlyPreloads(request, shellComplete) {
+			try {
+				var renderState = request.renderState, onHeaders = renderState.onHeaders;
+				if (onHeaders) {
+					var headers = renderState.headers;
+					if (headers) {
+						renderState.headers = null;
+						var linkHeader = headers.preconnects;
+						headers.fontPreloads && (linkHeader && (linkHeader += ", "), linkHeader += headers.fontPreloads);
+						headers.highImagePreloads && (linkHeader && (linkHeader += ", "), linkHeader += headers.highImagePreloads);
+						if (!shellComplete) {
+							var queueIter = renderState.styles.values(), queueStep = queueIter.next();
+							b: for (; 0 < headers.remainingCapacity && !queueStep.done; queueStep = queueIter.next()) for (var sheetIter = queueStep.value.sheets.values(), sheetStep = sheetIter.next(); 0 < headers.remainingCapacity && !sheetStep.done; sheetStep = sheetIter.next()) {
+								var sheet = sheetStep.value, props = sheet.props, key = props.href, props$jscomp$0 = sheet.props, header = getPreloadAsHeader(props$jscomp$0.href, "style", {
+									crossOrigin: props$jscomp$0.crossOrigin,
+									integrity: props$jscomp$0.integrity,
+									nonce: props$jscomp$0.nonce,
+									type: props$jscomp$0.type,
+									fetchPriority: props$jscomp$0.fetchPriority,
+									referrerPolicy: props$jscomp$0.referrerPolicy,
+									media: props$jscomp$0.media
+								});
+								if (0 <= (headers.remainingCapacity -= header.length + 2)) renderState.resets.style[key] = PRELOAD_NO_CREDS, linkHeader && (linkHeader += ", "), linkHeader += header, renderState.resets.style[key] = "string" === typeof props.crossOrigin || "string" === typeof props.integrity ? [props.crossOrigin, props.integrity] : PRELOAD_NO_CREDS;
+								else break b;
+							}
+						}
+						linkHeader ? onHeaders({ Link: linkHeader }) : onHeaders({});
+					}
+				}
+			} catch (error) {
+				logRecoverableError(request, error, {});
+			}
+		}
+		function completeShell(request) {
+			null === request.trackedPostpones && safelyEmitEarlyPreloads(request, !0);
+			null === request.trackedPostpones && preparePreamble(request);
+			request.onShellError = noop;
+			request = request.onShellReady;
+			request();
+		}
+		function completeAll(request) {
+			safelyEmitEarlyPreloads(request, null === request.trackedPostpones ? !0 : null === request.completedRootSegment || 5 !== request.completedRootSegment.status);
+			preparePreamble(request);
+			request = request.onAllReady;
+			request();
+		}
+		function queueCompletedSegment(boundary, segment) {
+			if (0 === segment.chunks.length && 1 === segment.children.length && null === segment.children[0].boundary && -1 === segment.children[0].id) {
+				var childSegment = segment.children[0];
+				childSegment.id = segment.id;
+				childSegment.parentFlushed = !0;
+				1 !== childSegment.status && 3 !== childSegment.status && 4 !== childSegment.status || queueCompletedSegment(boundary, childSegment);
+			} else boundary.completedSegments.push(segment);
+		}
+		function finishedTask(request, boundary, row, segment) {
+			null !== row && (0 === --row.pendingTasks ? finishSuspenseListRow(request, row) : row.together && tryToResolveTogetherRow(request, row));
+			request.allPendingTasks--;
+			if (null === boundary) {
+				if (null !== segment && segment.parentFlushed) {
+					if (null !== request.completedRootSegment) throw Error("There can only be one root segment. This is a bug in React.");
+					request.completedRootSegment = segment;
+				}
+				request.pendingRootTasks--;
+				0 === request.pendingRootTasks && completeShell(request);
+			} else if (boundary.pendingTasks--, 4 !== boundary.status) if (0 === boundary.pendingTasks) {
+				if (0 === boundary.status && (boundary.status = 1), null !== segment && segment.parentFlushed && (1 === segment.status || 3 === segment.status) && queueCompletedSegment(boundary, segment), boundary.parentFlushed && request.completedBoundaries.push(boundary), 1 === boundary.status) row = boundary.row, null !== row && hoistHoistables(row.hoistables, boundary.contentState), isEligibleForOutlining(request, boundary) || (boundary.fallbackAbortableTasks.forEach(abortTaskSoft, request), boundary.fallbackAbortableTasks.clear(), null !== row && 0 === --row.pendingTasks && finishSuspenseListRow(request, row)), 0 === request.pendingRootTasks && null === request.trackedPostpones && null !== boundary.contentPreamble && preparePreamble(request);
+				else if (5 === boundary.status && (boundary = boundary.row, null !== boundary)) {
+					if (null !== request.trackedPostpones) {
+						row = request.trackedPostpones;
+						var postponedRow = boundary.next;
+						if (null !== postponedRow && (segment = postponedRow.boundaries, null !== segment)) for (postponedRow.boundaries = null, postponedRow = 0; postponedRow < segment.length; postponedRow++) {
+							var postponedBoundary = segment[postponedRow];
+							trackPostponedBoundary(request, row, postponedBoundary);
+							finishedTask(request, postponedBoundary, null, null);
+						}
+					}
+					0 === --boundary.pendingTasks && finishSuspenseListRow(request, boundary);
+				}
+			} else null === segment || !segment.parentFlushed || 1 !== segment.status && 3 !== segment.status || (queueCompletedSegment(boundary, segment), 1 === boundary.completedSegments.length && boundary.parentFlushed && request.partialBoundaries.push(boundary)), boundary = boundary.row, null !== boundary && boundary.together && tryToResolveTogetherRow(request, boundary);
+			0 === request.allPendingTasks && completeAll(request);
+		}
+		function performWork(request$jscomp$2) {
+			if (14 !== request$jscomp$2.status && 13 !== request$jscomp$2.status) {
+				var prevContext = currentActiveSnapshot, prevDispatcher = ReactSharedInternals.H;
+				ReactSharedInternals.H = HooksDispatcher;
+				var prevAsyncDispatcher = ReactSharedInternals.A;
+				ReactSharedInternals.A = DefaultAsyncDispatcher;
+				var prevRequest = currentRequest;
+				currentRequest = request$jscomp$2;
+				var prevResumableState = currentResumableState;
+				currentResumableState = request$jscomp$2.resumableState;
+				try {
+					var pingedTasks = request$jscomp$2.pingedTasks, i;
+					for (i = 0; i < pingedTasks.length; i++) {
+						var task = pingedTasks[i], request = request$jscomp$2, segment = task.blockedSegment;
+						if (null === segment) {
+							var request$jscomp$0 = request;
+							if (0 !== task.replay.pendingTasks) {
+								switchContext(task.context);
+								try {
+									"number" === typeof task.replay.slots ? resumeNode(request$jscomp$0, task, task.replay.slots, task.node, task.childIndex) : retryNode(request$jscomp$0, task);
+									if (1 === task.replay.pendingTasks && 0 < task.replay.nodes.length) throw Error("Couldn't find all resumable slots by key/index during replaying. The tree doesn't match so React will fallback to client rendering.");
+									task.replay.pendingTasks--;
+									task.abortSet.delete(task);
+									finishedTask(request$jscomp$0, task.blockedBoundary, task.row, null);
+								} catch (thrownValue) {
+									resetHooksState();
+									var x = thrownValue === SuspenseException ? getSuspendedThenable() : thrownValue;
+									if ("object" === typeof x && null !== x && "function" === typeof x.then) {
+										var ping = task.ping;
+										x.then(ping, ping);
+										task.thenableState = thrownValue === SuspenseException ? getThenableStateAfterSuspending() : null;
+									} else {
+										task.replay.pendingTasks--;
+										task.abortSet.delete(task);
+										var errorInfo = getThrownInfo(task.componentStack);
+										request = void 0;
+										var request$jscomp$1 = request$jscomp$0, boundary = task.blockedBoundary, error$jscomp$0 = 12 === request$jscomp$0.status ? request$jscomp$0.fatalError : x, replayNodes = task.replay.nodes, resumeSlots = task.replay.slots;
+										request = logRecoverableError(request$jscomp$1, error$jscomp$0, errorInfo);
+										abortRemainingReplayNodes(request$jscomp$1, boundary, replayNodes, resumeSlots, error$jscomp$0, request);
+										request$jscomp$0.pendingRootTasks--;
+										0 === request$jscomp$0.pendingRootTasks && completeShell(request$jscomp$0);
+										request$jscomp$0.allPendingTasks--;
+										0 === request$jscomp$0.allPendingTasks && completeAll(request$jscomp$0);
+									}
+								}
+							}
+						} else if (request$jscomp$0 = void 0, request$jscomp$1 = segment, 0 === request$jscomp$1.status) {
+							request$jscomp$1.status = 6;
+							switchContext(task.context);
+							var childrenLength = request$jscomp$1.children.length, chunkLength = request$jscomp$1.chunks.length;
+							try {
+								retryNode(request, task), pushSegmentFinale(request$jscomp$1.chunks, request.renderState, request$jscomp$1.lastPushedText, request$jscomp$1.textEmbedded), task.abortSet.delete(task), request$jscomp$1.status = 1, finishedTask(request, task.blockedBoundary, task.row, request$jscomp$1);
+							} catch (thrownValue) {
+								resetHooksState();
+								request$jscomp$1.children.length = childrenLength;
+								request$jscomp$1.chunks.length = chunkLength;
+								var x$jscomp$0 = thrownValue === SuspenseException ? getSuspendedThenable() : 12 === request.status ? request.fatalError : thrownValue;
+								if (12 === request.status && null !== request.trackedPostpones) {
+									var trackedPostpones = request.trackedPostpones, thrownInfo = getThrownInfo(task.componentStack);
+									task.abortSet.delete(task);
+									logRecoverableError(request, x$jscomp$0, thrownInfo);
+									trackPostpone(request, trackedPostpones, task, request$jscomp$1);
+									finishedTask(request, task.blockedBoundary, task.row, request$jscomp$1);
+								} else if ("object" === typeof x$jscomp$0 && null !== x$jscomp$0 && "function" === typeof x$jscomp$0.then) {
+									request$jscomp$1.status = 0;
+									task.thenableState = thrownValue === SuspenseException ? getThenableStateAfterSuspending() : null;
+									var ping$jscomp$0 = task.ping;
+									x$jscomp$0.then(ping$jscomp$0, ping$jscomp$0);
+								} else {
+									var errorInfo$jscomp$0 = getThrownInfo(task.componentStack);
+									task.abortSet.delete(task);
+									request$jscomp$1.status = 4;
+									var boundary$jscomp$0 = task.blockedBoundary, row = task.row;
+									null !== row && 0 === --row.pendingTasks && finishSuspenseListRow(request, row);
+									request.allPendingTasks--;
+									request$jscomp$0 = logRecoverableError(request, x$jscomp$0, errorInfo$jscomp$0);
+									if (null === boundary$jscomp$0) fatalError(request, x$jscomp$0);
+									else if (boundary$jscomp$0.pendingTasks--, 4 !== boundary$jscomp$0.status) {
+										boundary$jscomp$0.status = 4;
+										boundary$jscomp$0.errorDigest = request$jscomp$0;
+										untrackBoundary(request, boundary$jscomp$0);
+										var boundaryRow = boundary$jscomp$0.row;
+										null !== boundaryRow && 0 === --boundaryRow.pendingTasks && finishSuspenseListRow(request, boundaryRow);
+										boundary$jscomp$0.parentFlushed && request.clientRenderedBoundaries.push(boundary$jscomp$0);
+										0 === request.pendingRootTasks && null === request.trackedPostpones && null !== boundary$jscomp$0.contentPreamble && preparePreamble(request);
+									}
+									0 === request.allPendingTasks && completeAll(request);
+								}
+							}
+						}
+					}
+					pingedTasks.splice(0, i);
+					null !== request$jscomp$2.destination && flushCompletedQueues(request$jscomp$2, request$jscomp$2.destination);
+				} catch (error) {
+					logRecoverableError(request$jscomp$2, error, {}), fatalError(request$jscomp$2, error);
+				} finally {
+					currentResumableState = prevResumableState, ReactSharedInternals.H = prevDispatcher, ReactSharedInternals.A = prevAsyncDispatcher, prevDispatcher === HooksDispatcher && switchContext(prevContext), currentRequest = prevRequest;
+				}
+			}
+		}
+		function preparePreambleFromSubtree(request, segment, collectedPreambleSegments) {
+			segment.preambleChildren.length && collectedPreambleSegments.push(segment.preambleChildren);
+			for (var pendingPreambles = !1, i = 0; i < segment.children.length; i++) pendingPreambles = preparePreambleFromSegment(request, segment.children[i], collectedPreambleSegments) || pendingPreambles;
+			return pendingPreambles;
+		}
+		function preparePreambleFromSegment(request, segment, collectedPreambleSegments) {
+			var boundary = segment.boundary;
+			if (null === boundary) return preparePreambleFromSubtree(request, segment, collectedPreambleSegments);
+			var preamble = boundary.contentPreamble, fallbackPreamble = boundary.fallbackPreamble;
+			if (null === preamble || null === fallbackPreamble) return !1;
+			switch (boundary.status) {
+				case 1:
+					hoistPreambleState(request.renderState, preamble);
+					request.byteSize += boundary.byteSize;
+					segment = boundary.completedSegments[0];
+					if (!segment) throw Error("A previously unvisited boundary must have exactly one root segment. This is a bug in React.");
+					return preparePreambleFromSubtree(request, segment, collectedPreambleSegments);
+				case 5: if (null !== request.trackedPostpones) return !0;
+				case 4: if (1 === segment.status) return hoistPreambleState(request.renderState, fallbackPreamble), preparePreambleFromSubtree(request, segment, collectedPreambleSegments);
+				default: return !0;
+			}
+		}
+		function preparePreamble(request) {
+			if (request.completedRootSegment && null === request.completedPreambleSegments) {
+				var collectedPreambleSegments = [], originalRequestByteSize = request.byteSize, hasPendingPreambles = preparePreambleFromSegment(request, request.completedRootSegment, collectedPreambleSegments), preamble = request.renderState.preamble;
+				!1 === hasPendingPreambles || preamble.headChunks && preamble.bodyChunks ? request.completedPreambleSegments = collectedPreambleSegments : request.byteSize = originalRequestByteSize;
+			}
+		}
+		function flushSubtree(request, destination, segment, hoistableState) {
+			segment.parentFlushed = !0;
+			switch (segment.status) {
+				case 0: segment.id = request.nextSegmentId++;
+				case 5: return hoistableState = segment.id, segment.lastPushedText = !1, segment.textEmbedded = !1, request = request.renderState, destination.push("<template id=\""), destination.push(request.placeholderPrefix), request = hoistableState.toString(16), destination.push(request), destination.push("\"></template>");
+				case 1:
+					segment.status = 2;
+					var r = !0, chunks = segment.chunks, chunkIdx = 0;
+					segment = segment.children;
+					for (var childIdx = 0; childIdx < segment.length; childIdx++) {
+						for (r = segment[childIdx]; chunkIdx < r.index; chunkIdx++) destination.push(chunks[chunkIdx]);
+						r = flushSegment(request, destination, r, hoistableState);
+					}
+					for (; chunkIdx < chunks.length - 1; chunkIdx++) destination.push(chunks[chunkIdx]);
+					chunkIdx < chunks.length && (r = destination.push(chunks[chunkIdx]));
+					return r;
+				case 3: return !0;
+				default: throw Error("Aborted, errored or already flushed boundaries should not be flushed again. This is a bug in React.");
+			}
+		}
+		var flushedByteSize = 0;
+		function flushSegment(request, destination, segment, hoistableState) {
+			var boundary = segment.boundary;
+			if (null === boundary) return flushSubtree(request, destination, segment, hoistableState);
+			boundary.parentFlushed = !0;
+			if (4 === boundary.status) {
+				var row = boundary.row;
+				null !== row && 0 === --row.pendingTasks && finishSuspenseListRow(request, row);
+				request.renderState.generateStaticMarkup || (boundary = boundary.errorDigest, destination.push("<!--$!-->"), destination.push("<template"), boundary && (destination.push(" data-dgst=\""), boundary = escapeTextForBrowser(boundary), destination.push(boundary), destination.push("\"")), destination.push("></template>"));
+				flushSubtree(request, destination, segment, hoistableState);
+				request = request.renderState.generateStaticMarkup ? !0 : destination.push("<!--/$-->");
+				return request;
+			}
+			if (1 !== boundary.status) return 0 === boundary.status && (boundary.rootSegmentID = request.nextSegmentId++), 0 < boundary.completedSegments.length && request.partialBoundaries.push(boundary), writeStartPendingSuspenseBoundary(destination, request.renderState, boundary.rootSegmentID), hoistableState && hoistHoistables(hoistableState, boundary.fallbackState), flushSubtree(request, destination, segment, hoistableState), destination.push("<!--/$-->");
+			if (!flushingPartialBoundaries && isEligibleForOutlining(request, boundary) && flushedByteSize + boundary.byteSize > request.progressiveChunkSize) return boundary.rootSegmentID = request.nextSegmentId++, request.completedBoundaries.push(boundary), writeStartPendingSuspenseBoundary(destination, request.renderState, boundary.rootSegmentID), flushSubtree(request, destination, segment, hoistableState), destination.push("<!--/$-->");
+			flushedByteSize += boundary.byteSize;
+			hoistableState && hoistHoistables(hoistableState, boundary.contentState);
+			segment = boundary.row;
+			null !== segment && isEligibleForOutlining(request, boundary) && 0 === --segment.pendingTasks && finishSuspenseListRow(request, segment);
+			request.renderState.generateStaticMarkup || destination.push("<!--$-->");
+			segment = boundary.completedSegments;
+			if (1 !== segment.length) throw Error("A previously unvisited boundary must have exactly one root segment. This is a bug in React.");
+			flushSegment(request, destination, segment[0], hoistableState);
+			request = request.renderState.generateStaticMarkup ? !0 : destination.push("<!--/$-->");
+			return request;
+		}
+		function flushSegmentContainer(request, destination, segment, hoistableState) {
+			writeStartSegment(destination, request.renderState, segment.parentFormatContext, segment.id);
+			flushSegment(request, destination, segment, hoistableState);
+			return writeEndSegment(destination, segment.parentFormatContext);
+		}
+		function flushCompletedBoundary(request, destination, boundary) {
+			flushedByteSize = boundary.byteSize;
+			for (var completedSegments = boundary.completedSegments, i = 0; i < completedSegments.length; i++) flushPartiallyCompletedSegment(request, destination, boundary, completedSegments[i]);
+			completedSegments.length = 0;
+			completedSegments = boundary.row;
+			null !== completedSegments && isEligibleForOutlining(request, boundary) && 0 === --completedSegments.pendingTasks && finishSuspenseListRow(request, completedSegments);
+			writeHoistablesForBoundary(destination, boundary.contentState, request.renderState);
+			completedSegments = request.resumableState;
+			request = request.renderState;
+			i = boundary.rootSegmentID;
+			boundary = boundary.contentState;
+			var requiresStyleInsertion = request.stylesToHoist;
+			request.stylesToHoist = !1;
+			destination.push(request.startInlineScript);
+			destination.push(">");
+			requiresStyleInsertion ? (0 === (completedSegments.instructions & 4) && (completedSegments.instructions |= 4, destination.push("$RX=function(b,c,d,e,f){var a=document.getElementById(b);a&&(b=a.previousSibling,b.data=\"$!\",a=a.dataset,c&&(a.dgst=c),d&&(a.msg=d),e&&(a.stck=e),f&&(a.cstck=f),b._reactRetry&&b._reactRetry())};")), 0 === (completedSegments.instructions & 2) && (completedSegments.instructions |= 2, destination.push("$RB=[];$RV=function(a){$RT=performance.now();for(var b=0;b<a.length;b+=2){var c=a[b],e=a[b+1];null!==e.parentNode&&e.parentNode.removeChild(e);var f=c.parentNode;if(f){var g=c.previousSibling,h=0;do{if(c&&8===c.nodeType){var d=c.data;if(\"/$\"===d||\"/&\"===d)if(0===h)break;else h--;else\"$\"!==d&&\"$?\"!==d&&\"$~\"!==d&&\"$!\"!==d&&\"&\"!==d||h++}d=c.nextSibling;f.removeChild(c);c=d}while(c);for(;e.firstChild;)f.insertBefore(e.firstChild,c);g.data=\"$\";g._reactRetry&&requestAnimationFrame(g._reactRetry)}}a.length=0};\n$RC=function(a,b){if(b=document.getElementById(b))(a=document.getElementById(a))?(a.previousSibling.data=\"$~\",$RB.push(a,b),2===$RB.length&&(\"number\"!==typeof $RT?requestAnimationFrame($RV.bind(null,$RB)):(a=performance.now(),setTimeout($RV.bind(null,$RB),2300>a&&2E3<a?2300-a:$RT+300-a)))):b.parentNode.removeChild(b)};")), 0 === (completedSegments.instructions & 8) ? (completedSegments.instructions |= 8, destination.push("$RM=new Map;$RR=function(n,w,p){function u(q){this._p=null;q()}for(var r=new Map,t=document,h,b,e=t.querySelectorAll(\"link[data-precedence],style[data-precedence]\"),v=[],k=0;b=e[k++];)\"not all\"===b.getAttribute(\"media\")?v.push(b):(\"LINK\"===b.tagName&&$RM.set(b.getAttribute(\"href\"),b),r.set(b.dataset.precedence,h=b));e=0;b=[];var l,a;for(k=!0;;){if(k){var f=p[e++];if(!f){k=!1;e=0;continue}var c=!1,m=0;var d=f[m++];if(a=$RM.get(d)){var g=a._p;c=!0}else{a=t.createElement(\"link\");a.href=d;a.rel=\n\"stylesheet\";for(a.dataset.precedence=l=f[m++];g=f[m++];)a.setAttribute(g,f[m++]);g=a._p=new Promise(function(q,x){a.onload=u.bind(a,q);a.onerror=u.bind(a,x)});$RM.set(d,a)}d=a.getAttribute(\"media\");!g||d&&!matchMedia(d).matches||b.push(g);if(c)continue}else{a=v[e++];if(!a)break;l=a.getAttribute(\"data-precedence\");a.removeAttribute(\"media\")}c=r.get(l)||h;c===h&&(h=a);r.set(l,a);c?c.parentNode.insertBefore(a,c.nextSibling):(c=t.head,c.insertBefore(a,c.firstChild))}if(p=document.getElementById(n))p.previousSibling.data=\n\"$~\";Promise.all(b).then($RC.bind(null,n,w),$RX.bind(null,n,\"CSS failed to load\"))};$RR(\"")) : destination.push("$RR(\"")) : (0 === (completedSegments.instructions & 2) && (completedSegments.instructions |= 2, destination.push("$RB=[];$RV=function(a){$RT=performance.now();for(var b=0;b<a.length;b+=2){var c=a[b],e=a[b+1];null!==e.parentNode&&e.parentNode.removeChild(e);var f=c.parentNode;if(f){var g=c.previousSibling,h=0;do{if(c&&8===c.nodeType){var d=c.data;if(\"/$\"===d||\"/&\"===d)if(0===h)break;else h--;else\"$\"!==d&&\"$?\"!==d&&\"$~\"!==d&&\"$!\"!==d&&\"&\"!==d||h++}d=c.nextSibling;f.removeChild(c);c=d}while(c);for(;e.firstChild;)f.insertBefore(e.firstChild,c);g.data=\"$\";g._reactRetry&&requestAnimationFrame(g._reactRetry)}}a.length=0};\n$RC=function(a,b){if(b=document.getElementById(b))(a=document.getElementById(a))?(a.previousSibling.data=\"$~\",$RB.push(a,b),2===$RB.length&&(\"number\"!==typeof $RT?requestAnimationFrame($RV.bind(null,$RB)):(a=performance.now(),setTimeout($RV.bind(null,$RB),2300>a&&2E3<a?2300-a:$RT+300-a)))):b.parentNode.removeChild(b)};")), destination.push("$RC(\""));
+			completedSegments = i.toString(16);
+			destination.push(request.boundaryPrefix);
+			destination.push(completedSegments);
+			destination.push("\",\"");
+			destination.push(request.segmentPrefix);
+			destination.push(completedSegments);
+			requiresStyleInsertion ? (destination.push("\","), writeStyleResourceDependenciesInJS(destination, boundary)) : destination.push("\"");
+			boundary = destination.push(")<\/script>");
+			return writeBootstrap(destination, request) && boundary;
+		}
+		function flushPartiallyCompletedSegment(request, destination, boundary, segment) {
+			if (2 === segment.status) return !0;
+			var hoistableState = boundary.contentState, segmentID = segment.id;
+			if (-1 === segmentID) {
+				if (-1 === (segment.id = boundary.rootSegmentID)) throw Error("A root segment ID must have been assigned by now. This is a bug in React.");
+				return flushSegmentContainer(request, destination, segment, hoistableState);
+			}
+			if (segmentID === boundary.rootSegmentID) return flushSegmentContainer(request, destination, segment, hoistableState);
+			flushSegmentContainer(request, destination, segment, hoistableState);
+			boundary = request.resumableState;
+			request = request.renderState;
+			destination.push(request.startInlineScript);
+			destination.push(">");
+			0 === (boundary.instructions & 1) ? (boundary.instructions |= 1, destination.push("$RS=function(a,b){a=document.getElementById(a);b=document.getElementById(b);for(a.parentNode.removeChild(a);a.firstChild;)b.parentNode.insertBefore(a.firstChild,b);b.parentNode.removeChild(b)};$RS(\"")) : destination.push("$RS(\"");
+			destination.push(request.segmentPrefix);
+			segmentID = segmentID.toString(16);
+			destination.push(segmentID);
+			destination.push("\",\"");
+			destination.push(request.placeholderPrefix);
+			destination.push(segmentID);
+			destination = destination.push("\")<\/script>");
+			return destination;
+		}
+		var flushingPartialBoundaries = !1;
+		function flushCompletedQueues(request, destination) {
+			try {
+				if (!(0 < request.pendingRootTasks)) {
+					var i, completedRootSegment = request.completedRootSegment;
+					if (null !== completedRootSegment) {
+						if (5 === completedRootSegment.status) return;
+						var completedPreambleSegments = request.completedPreambleSegments;
+						if (null === completedPreambleSegments) return;
+						flushedByteSize = request.byteSize;
+						var resumableState = request.resumableState, renderState = request.renderState, preamble = renderState.preamble, htmlChunks = preamble.htmlChunks, headChunks = preamble.headChunks, i$jscomp$0;
+						if (htmlChunks) {
+							for (i$jscomp$0 = 0; i$jscomp$0 < htmlChunks.length; i$jscomp$0++) destination.push(htmlChunks[i$jscomp$0]);
+							if (headChunks) for (i$jscomp$0 = 0; i$jscomp$0 < headChunks.length; i$jscomp$0++) destination.push(headChunks[i$jscomp$0]);
+							else {
+								var chunk = startChunkForTag("head");
+								destination.push(chunk);
+								destination.push(">");
+							}
+						} else if (headChunks) for (i$jscomp$0 = 0; i$jscomp$0 < headChunks.length; i$jscomp$0++) destination.push(headChunks[i$jscomp$0]);
+						var charsetChunks = renderState.charsetChunks;
+						for (i$jscomp$0 = 0; i$jscomp$0 < charsetChunks.length; i$jscomp$0++) destination.push(charsetChunks[i$jscomp$0]);
+						charsetChunks.length = 0;
+						renderState.preconnects.forEach(flushResource, destination);
+						renderState.preconnects.clear();
+						var viewportChunks = renderState.viewportChunks;
+						for (i$jscomp$0 = 0; i$jscomp$0 < viewportChunks.length; i$jscomp$0++) destination.push(viewportChunks[i$jscomp$0]);
+						viewportChunks.length = 0;
+						renderState.fontPreloads.forEach(flushResource, destination);
+						renderState.fontPreloads.clear();
+						renderState.highImagePreloads.forEach(flushResource, destination);
+						renderState.highImagePreloads.clear();
+						currentlyFlushingRenderState = renderState;
+						renderState.styles.forEach(flushStylesInPreamble, destination);
+						currentlyFlushingRenderState = null;
+						var importMapChunks = renderState.importMapChunks;
+						for (i$jscomp$0 = 0; i$jscomp$0 < importMapChunks.length; i$jscomp$0++) destination.push(importMapChunks[i$jscomp$0]);
+						importMapChunks.length = 0;
+						renderState.bootstrapScripts.forEach(flushResource, destination);
+						renderState.scripts.forEach(flushResource, destination);
+						renderState.scripts.clear();
+						renderState.bulkPreloads.forEach(flushResource, destination);
+						renderState.bulkPreloads.clear();
+						resumableState.instructions |= 32;
+						var hoistableChunks = renderState.hoistableChunks;
+						for (i$jscomp$0 = 0; i$jscomp$0 < hoistableChunks.length; i$jscomp$0++) destination.push(hoistableChunks[i$jscomp$0]);
+						for (resumableState = hoistableChunks.length = 0; resumableState < completedPreambleSegments.length; resumableState++) {
+							var segments = completedPreambleSegments[resumableState];
+							for (renderState = 0; renderState < segments.length; renderState++) flushSegment(request, destination, segments[renderState], null);
+						}
+						var preamble$jscomp$0 = request.renderState.preamble, headChunks$jscomp$0 = preamble$jscomp$0.headChunks;
+						if (preamble$jscomp$0.htmlChunks || headChunks$jscomp$0) {
+							var chunk$jscomp$0 = endChunkForTag("head");
+							destination.push(chunk$jscomp$0);
+						}
+						var bodyChunks = preamble$jscomp$0.bodyChunks;
+						if (bodyChunks) for (completedPreambleSegments = 0; completedPreambleSegments < bodyChunks.length; completedPreambleSegments++) destination.push(bodyChunks[completedPreambleSegments]);
+						flushSegment(request, destination, completedRootSegment, null);
+						request.completedRootSegment = null;
+						var renderState$jscomp$0 = request.renderState;
+						if (0 !== request.allPendingTasks || 0 !== request.clientRenderedBoundaries.length || 0 !== request.completedBoundaries.length || null !== request.trackedPostpones && (0 !== request.trackedPostpones.rootNodes.length || null !== request.trackedPostpones.rootSlots)) {
+							var resumableState$jscomp$0 = request.resumableState;
+							if (0 === (resumableState$jscomp$0.instructions & 64)) {
+								resumableState$jscomp$0.instructions |= 64;
+								destination.push(renderState$jscomp$0.startInlineScript);
+								if (0 === (resumableState$jscomp$0.instructions & 32)) {
+									resumableState$jscomp$0.instructions |= 32;
+									var shellId = "_" + resumableState$jscomp$0.idPrefix + "R_";
+									destination.push(" id=\"");
+									var chunk$jscomp$1 = escapeTextForBrowser(shellId);
+									destination.push(chunk$jscomp$1);
+									destination.push("\"");
+								}
+								destination.push(">");
+								destination.push("requestAnimationFrame(function(){$RT=performance.now()});");
+								destination.push("<\/script>");
+							}
+						}
+						writeBootstrap(destination, renderState$jscomp$0);
+					}
+					var renderState$jscomp$1 = request.renderState;
+					completedRootSegment = 0;
+					var viewportChunks$jscomp$0 = renderState$jscomp$1.viewportChunks;
+					for (completedRootSegment = 0; completedRootSegment < viewportChunks$jscomp$0.length; completedRootSegment++) destination.push(viewportChunks$jscomp$0[completedRootSegment]);
+					viewportChunks$jscomp$0.length = 0;
+					renderState$jscomp$1.preconnects.forEach(flushResource, destination);
+					renderState$jscomp$1.preconnects.clear();
+					renderState$jscomp$1.fontPreloads.forEach(flushResource, destination);
+					renderState$jscomp$1.fontPreloads.clear();
+					renderState$jscomp$1.highImagePreloads.forEach(flushResource, destination);
+					renderState$jscomp$1.highImagePreloads.clear();
+					renderState$jscomp$1.styles.forEach(preloadLateStyles, destination);
+					renderState$jscomp$1.scripts.forEach(flushResource, destination);
+					renderState$jscomp$1.scripts.clear();
+					renderState$jscomp$1.bulkPreloads.forEach(flushResource, destination);
+					renderState$jscomp$1.bulkPreloads.clear();
+					var hoistableChunks$jscomp$0 = renderState$jscomp$1.hoistableChunks;
+					for (completedRootSegment = 0; completedRootSegment < hoistableChunks$jscomp$0.length; completedRootSegment++) destination.push(hoistableChunks$jscomp$0[completedRootSegment]);
+					hoistableChunks$jscomp$0.length = 0;
+					var clientRenderedBoundaries = request.clientRenderedBoundaries;
+					for (i = 0; i < clientRenderedBoundaries.length; i++) {
+						var boundary = clientRenderedBoundaries[i];
+						renderState$jscomp$1 = destination;
+						var resumableState$jscomp$1 = request.resumableState, renderState$jscomp$2 = request.renderState, id = boundary.rootSegmentID, errorDigest = boundary.errorDigest;
+						renderState$jscomp$1.push(renderState$jscomp$2.startInlineScript);
+						renderState$jscomp$1.push(">");
+						0 === (resumableState$jscomp$1.instructions & 4) ? (resumableState$jscomp$1.instructions |= 4, renderState$jscomp$1.push("$RX=function(b,c,d,e,f){var a=document.getElementById(b);a&&(b=a.previousSibling,b.data=\"$!\",a=a.dataset,c&&(a.dgst=c),d&&(a.msg=d),e&&(a.stck=e),f&&(a.cstck=f),b._reactRetry&&b._reactRetry())};;$RX(\"")) : renderState$jscomp$1.push("$RX(\"");
+						renderState$jscomp$1.push(renderState$jscomp$2.boundaryPrefix);
+						var chunk$jscomp$2 = id.toString(16);
+						renderState$jscomp$1.push(chunk$jscomp$2);
+						renderState$jscomp$1.push("\"");
+						if (errorDigest) {
+							renderState$jscomp$1.push(",");
+							var chunk$jscomp$3 = escapeJSStringsForInstructionScripts(errorDigest || "");
+							renderState$jscomp$1.push(chunk$jscomp$3);
+						}
+						var JSCompiler_inline_result = renderState$jscomp$1.push(")<\/script>");
+						if (!JSCompiler_inline_result) {
+							request.destination = null;
+							i++;
+							clientRenderedBoundaries.splice(0, i);
+							return;
+						}
+					}
+					clientRenderedBoundaries.splice(0, i);
+					var completedBoundaries = request.completedBoundaries;
+					for (i = 0; i < completedBoundaries.length; i++) if (!flushCompletedBoundary(request, destination, completedBoundaries[i])) {
+						request.destination = null;
+						i++;
+						completedBoundaries.splice(0, i);
+						return;
+					}
+					completedBoundaries.splice(0, i);
+					flushingPartialBoundaries = !0;
+					var partialBoundaries = request.partialBoundaries;
+					for (i = 0; i < partialBoundaries.length; i++) {
+						var boundary$69 = partialBoundaries[i];
+						a: {
+							clientRenderedBoundaries = request;
+							boundary = destination;
+							flushedByteSize = boundary$69.byteSize;
+							var completedSegments = boundary$69.completedSegments;
+							for (JSCompiler_inline_result = 0; JSCompiler_inline_result < completedSegments.length; JSCompiler_inline_result++) if (!flushPartiallyCompletedSegment(clientRenderedBoundaries, boundary, boundary$69, completedSegments[JSCompiler_inline_result])) {
+								JSCompiler_inline_result++;
+								completedSegments.splice(0, JSCompiler_inline_result);
+								var JSCompiler_inline_result$jscomp$0 = !1;
+								break a;
+							}
+							completedSegments.splice(0, JSCompiler_inline_result);
+							var row = boundary$69.row;
+							null !== row && row.together && 1 === boundary$69.pendingTasks && (1 === row.pendingTasks ? unblockSuspenseListRow(clientRenderedBoundaries, row, row.hoistables) : row.pendingTasks--);
+							JSCompiler_inline_result$jscomp$0 = writeHoistablesForBoundary(boundary, boundary$69.contentState, clientRenderedBoundaries.renderState);
+						}
+						if (!JSCompiler_inline_result$jscomp$0) {
+							request.destination = null;
+							i++;
+							partialBoundaries.splice(0, i);
+							return;
+						}
+					}
+					partialBoundaries.splice(0, i);
+					flushingPartialBoundaries = !1;
+					var largeBoundaries = request.completedBoundaries;
+					for (i = 0; i < largeBoundaries.length; i++) if (!flushCompletedBoundary(request, destination, largeBoundaries[i])) {
+						request.destination = null;
+						i++;
+						largeBoundaries.splice(0, i);
+						return;
+					}
+					largeBoundaries.splice(0, i);
+				}
+			} finally {
+				flushingPartialBoundaries = !1, 0 === request.allPendingTasks && 0 === request.clientRenderedBoundaries.length && 0 === request.completedBoundaries.length && (request.flushScheduled = !1, i = request.resumableState, i.hasBody && (partialBoundaries = endChunkForTag("body"), destination.push(partialBoundaries)), i.hasHtml && (i = endChunkForTag("html"), destination.push(i)), request.status = 14, destination.push(null), request.destination = null);
+			}
+		}
+		function enqueueFlush(request) {
+			if (!1 === request.flushScheduled && 0 === request.pingedTasks.length && null !== request.destination) {
+				request.flushScheduled = !0;
+				var destination = request.destination;
+				destination ? flushCompletedQueues(request, destination) : request.flushScheduled = !1;
+			}
+		}
+		function startFlowing(request, destination) {
+			if (13 === request.status) request.status = 14, destination.destroy(request.fatalError);
+			else if (14 !== request.status && null === request.destination) {
+				request.destination = destination;
+				try {
+					flushCompletedQueues(request, destination);
+				} catch (error) {
+					logRecoverableError(request, error, {}), fatalError(request, error);
+				}
+			}
+		}
+		function abort(request, reason) {
+			if (11 === request.status || 10 === request.status) request.status = 12;
+			try {
+				var abortableTasks = request.abortableTasks;
+				if (0 < abortableTasks.size) {
+					var error = void 0 === reason ? Error("The render was aborted by the server without a reason.") : "object" === typeof reason && null !== reason && "function" === typeof reason.then ? Error("The render was aborted by the server with a promise.") : reason;
+					request.fatalError = error;
+					abortableTasks.forEach(function(task) {
+						return abortTask(task, request, error);
+					});
+					abortableTasks.clear();
+				}
+				null !== request.destination && flushCompletedQueues(request, request.destination);
+			} catch (error$71) {
+				logRecoverableError(request, error$71, {}), fatalError(request, error$71);
+			}
+		}
+		function addToReplayParent(node, parentKeyPath, trackedPostpones) {
+			if (null === parentKeyPath) trackedPostpones.rootNodes.push(node);
+			else {
+				var workingMap = trackedPostpones.workingMap, parentNode = workingMap.get(parentKeyPath);
+				void 0 === parentNode && (parentNode = [
+					parentKeyPath[1],
+					parentKeyPath[2],
+					[],
+					null
+				], workingMap.set(parentKeyPath, parentNode), addToReplayParent(parentNode, parentKeyPath[0], trackedPostpones));
+				parentNode[2].push(node);
+			}
+		}
+		function onError() {}
+		function renderToStringImpl(children, options, generateStaticMarkup, abortReason) {
+			var didFatal = !1, fatalError = null, result = "", readyToStream = !1;
+			options = createResumableState(options ? options.identifierPrefix : void 0);
+			children = createRequest(children, options, createRenderState(options, generateStaticMarkup), createFormatContext(0, null, 0, null), Infinity, onError, void 0, function() {
+				readyToStream = !0;
+			}, void 0, void 0, void 0);
+			children.flushScheduled = null !== children.destination;
+			performWork(children);
+			10 === children.status && (children.status = 11);
+			null === children.trackedPostpones && safelyEmitEarlyPreloads(children, 0 === children.pendingRootTasks);
+			abort(children, abortReason);
+			startFlowing(children, {
+				push: function(chunk) {
+					null !== chunk && (result += chunk);
+					return !0;
+				},
+				destroy: function(error) {
+					didFatal = !0;
+					fatalError = error;
+				}
+			});
+			if (didFatal && fatalError !== abortReason) throw fatalError;
+			if (!readyToStream) throw Error("A component suspended while responding to synchronous input. This will cause the UI to be replaced with a loading indicator. To fix, updates that suspend should be wrapped with startTransition.");
+			return result;
+		}
+		exports.renderToStaticMarkup = function(children, options) {
+			return renderToStringImpl(children, options, !0, "The server used \"renderToStaticMarkup\" which does not support Suspense. If you intended to have the server wait for the suspended component please switch to \"renderToPipeableStream\" which supports Suspense on the server");
+		};
+		exports.renderToString = function(children, options) {
+			return renderToStringImpl(children, options, !1, "The server used \"renderToString\" which does not support Suspense. If you intended for this Suspense boundary to render the fallback content on the server consider throwing an Error somewhere within the Suspense boundary. If you intended to have the server wait for the suspended component please switch to \"renderToPipeableStream\" which supports Suspense on the server");
+		};
+		exports.version = "19.2.8";
+	}));
+	require_react_dom_server_node_production = /* @__PURE__ */ __commonJSMin(((exports) => {
+		var util = __require("util");
+		var crypto = __require("crypto");
+		var async_hooks = __require("async_hooks");
+		var React = require_react();
+		var ReactDOM = require_react_dom();
+		var stream = __require("stream");
+		var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
+		var REACT_PORTAL_TYPE = Symbol.for("react.portal");
+		var REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
+		var REACT_STRICT_MODE_TYPE = Symbol.for("react.strict_mode");
+		var REACT_PROFILER_TYPE = Symbol.for("react.profiler");
+		var REACT_CONSUMER_TYPE = Symbol.for("react.consumer");
+		var REACT_CONTEXT_TYPE = Symbol.for("react.context");
+		var REACT_FORWARD_REF_TYPE = Symbol.for("react.forward_ref");
+		var REACT_SUSPENSE_TYPE = Symbol.for("react.suspense");
+		var REACT_SUSPENSE_LIST_TYPE = Symbol.for("react.suspense_list");
+		var REACT_MEMO_TYPE = Symbol.for("react.memo");
+		var REACT_LAZY_TYPE = Symbol.for("react.lazy");
+		var REACT_SCOPE_TYPE = Symbol.for("react.scope");
+		var REACT_ACTIVITY_TYPE = Symbol.for("react.activity");
+		var REACT_LEGACY_HIDDEN_TYPE = Symbol.for("react.legacy_hidden");
+		var REACT_MEMO_CACHE_SENTINEL = Symbol.for("react.memo_cache_sentinel");
+		var REACT_VIEW_TRANSITION_TYPE = Symbol.for("react.view_transition");
+		var MAYBE_ITERATOR_SYMBOL = Symbol.iterator;
+		function getIteratorFn(maybeIterable) {
+			if (null === maybeIterable || "object" !== typeof maybeIterable) return null;
+			maybeIterable = MAYBE_ITERATOR_SYMBOL && maybeIterable[MAYBE_ITERATOR_SYMBOL] || maybeIterable["@@iterator"];
+			return "function" === typeof maybeIterable ? maybeIterable : null;
+		}
+		var isArrayImpl = Array.isArray;
+		var scheduleMicrotask = queueMicrotask;
+		function flushBuffered(destination) {
+			"function" === typeof destination.flush && destination.flush();
+		}
 		var currentView = null;
 		var writtenBytes = 0;
+		var destinationHasCapacity$1 = !0;
 		function writeChunk(destination, chunk) {
-			if (0 !== chunk.byteLength) if (2048 < chunk.byteLength) 0 < writtenBytes && (destination.enqueue(new Uint8Array(currentView.buffer, 0, writtenBytes)), currentView = /* @__PURE__ */ new Uint8Array(2048), writtenBytes = 0), destination.enqueue(chunk);
-			else {
-				var allowableBytes = currentView.length - writtenBytes;
-				allowableBytes < chunk.byteLength && (0 === allowableBytes ? destination.enqueue(currentView) : (currentView.set(chunk.subarray(0, allowableBytes), writtenBytes), destination.enqueue(currentView), chunk = chunk.subarray(allowableBytes)), currentView = /* @__PURE__ */ new Uint8Array(2048), writtenBytes = 0);
-				currentView.set(chunk, writtenBytes);
-				writtenBytes += chunk.byteLength;
-			}
+			if ("string" === typeof chunk) {
+				if (0 !== chunk.length) if (2048 < 3 * chunk.length) 0 < writtenBytes && (writeToDestination(destination, currentView.subarray(0, writtenBytes)), currentView = /* @__PURE__ */ new Uint8Array(2048), writtenBytes = 0), writeToDestination(destination, chunk);
+				else {
+					var target = currentView;
+					0 < writtenBytes && (target = currentView.subarray(writtenBytes));
+					target = textEncoder.encodeInto(chunk, target);
+					var read = target.read;
+					writtenBytes += target.written;
+					read < chunk.length && (writeToDestination(destination, currentView.subarray(0, writtenBytes)), currentView = /* @__PURE__ */ new Uint8Array(2048), writtenBytes = textEncoder.encodeInto(chunk.slice(read), currentView).written);
+					2048 === writtenBytes && (writeToDestination(destination, currentView), currentView = /* @__PURE__ */ new Uint8Array(2048), writtenBytes = 0);
+				}
+			} else 0 !== chunk.byteLength && (2048 < chunk.byteLength ? (0 < writtenBytes && (writeToDestination(destination, currentView.subarray(0, writtenBytes)), currentView = /* @__PURE__ */ new Uint8Array(2048), writtenBytes = 0), writeToDestination(destination, chunk)) : (target = currentView.length - writtenBytes, target < chunk.byteLength && (0 === target ? writeToDestination(destination, currentView) : (currentView.set(chunk.subarray(0, target), writtenBytes), writtenBytes += target, writeToDestination(destination, currentView), chunk = chunk.subarray(target)), currentView = /* @__PURE__ */ new Uint8Array(2048), writtenBytes = 0), currentView.set(chunk, writtenBytes), writtenBytes += chunk.byteLength, 2048 === writtenBytes && (writeToDestination(destination, currentView), currentView = /* @__PURE__ */ new Uint8Array(2048), writtenBytes = 0)));
+		}
+		function writeToDestination(destination, view) {
+			destination = destination.write(view);
+			destinationHasCapacity$1 = destinationHasCapacity$1 && destination;
 		}
 		function writeChunkAndReturn(destination, chunk) {
 			writeChunk(destination, chunk);
-			return !0;
+			return destinationHasCapacity$1;
 		}
 		function completeWriting(destination) {
-			currentView && 0 < writtenBytes && (destination.enqueue(new Uint8Array(currentView.buffer, 0, writtenBytes)), currentView = null, writtenBytes = 0);
+			currentView && 0 < writtenBytes && destination.write(currentView.subarray(0, writtenBytes));
+			currentView = null;
+			writtenBytes = 0;
+			destinationHasCapacity$1 = !0;
 		}
-		var textEncoder = new TextEncoder();
-		function stringToChunk(content) {
-			return textEncoder.encode(content);
-		}
+		var textEncoder = new util.TextEncoder();
 		function stringToPrecomputedChunk(content) {
 			return textEncoder.encode(content);
 		}
 		function byteLengthOfChunk(chunk) {
-			return chunk.byteLength;
-		}
-		function closeWithError(destination, error) {
-			"function" === typeof destination.error ? destination.error(error) : destination.close();
+			return "string" === typeof chunk ? Buffer.byteLength(chunk, "utf8") : chunk.byteLength;
 		}
 		var assign = Object.assign;
 		var hasOwnProperty = Object.prototype.hasOwnProperty;
@@ -9157,9 +13499,9 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 		function createRenderState(resumableState, nonce, externalRuntimeConfig, importMap, onHeaders, maxHeadersLength) {
 			externalRuntimeConfig = "string" === typeof nonce ? nonce : nonce && nonce.script;
 			var inlineScriptWithNonce = void 0 === externalRuntimeConfig ? startInlineScript : stringToPrecomputedChunk("<script nonce=\"" + escapeTextForBrowser(externalRuntimeConfig) + "\""), nonceStyle = "string" === typeof nonce ? void 0 : nonce && nonce.style, inlineStyleWithNonce = void 0 === nonceStyle ? startInlineStyle : stringToPrecomputedChunk("<style nonce=\"" + escapeTextForBrowser(nonceStyle) + "\""), idPrefix = resumableState.idPrefix, bootstrapChunks = [], bootstrapScriptContent = resumableState.bootstrapScriptContent, bootstrapScripts = resumableState.bootstrapScripts, bootstrapModules = resumableState.bootstrapModules;
-			void 0 !== bootstrapScriptContent && (bootstrapChunks.push(inlineScriptWithNonce), pushCompletedShellIdAttribute(bootstrapChunks, resumableState), bootstrapChunks.push(endOfStartTag, stringToChunk(("" + bootstrapScriptContent).replace(scriptRegex, scriptReplacer)), endInlineScript));
+			void 0 !== bootstrapScriptContent && (bootstrapChunks.push(inlineScriptWithNonce), pushCompletedShellIdAttribute(bootstrapChunks, resumableState), bootstrapChunks.push(endOfStartTag, ("" + bootstrapScriptContent).replace(scriptRegex, scriptReplacer), endInlineScript));
 			bootstrapScriptContent = [];
-			void 0 !== importMap && (bootstrapScriptContent.push(importMapScriptStart), bootstrapScriptContent.push(stringToChunk(("" + JSON.stringify(importMap)).replace(scriptRegex, scriptReplacer))), bootstrapScriptContent.push(importMapScriptEnd));
+			void 0 !== importMap && (bootstrapScriptContent.push(importMapScriptStart), bootstrapScriptContent.push(("" + JSON.stringify(importMap)).replace(scriptRegex, scriptReplacer)), bootstrapScriptContent.push(importMapScriptEnd));
 			importMap = onHeaders ? {
 				preconnects: "",
 				fontPreloads: "",
@@ -9217,12 +13559,12 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 				as: "script",
 				fetchPriority: "low",
 				nonce
-			}, "string" === typeof idPrefix ? inlineStyleWithNonce.href = maxHeadersLength = idPrefix : (inlineStyleWithNonce.href = maxHeadersLength = idPrefix.src, inlineStyleWithNonce.integrity = nonceStyle = "string" === typeof idPrefix.integrity ? idPrefix.integrity : void 0, inlineStyleWithNonce.crossOrigin = inlineScriptWithNonce = "string" === typeof idPrefix || null == idPrefix.crossOrigin ? void 0 : "use-credentials" === idPrefix.crossOrigin ? "use-credentials" : ""), idPrefix = resumableState, bootstrapScriptContent = maxHeadersLength, idPrefix.scriptResources[bootstrapScriptContent] = null, idPrefix.moduleScriptResources[bootstrapScriptContent] = null, idPrefix = [], pushLinkImpl(idPrefix, inlineStyleWithNonce), onHeaders.bootstrapScripts.add(idPrefix), bootstrapChunks.push(startScriptSrc, stringToChunk(escapeTextForBrowser(maxHeadersLength)), attributeEnd), externalRuntimeConfig && bootstrapChunks.push(scriptNonce, stringToChunk(escapeTextForBrowser(externalRuntimeConfig)), attributeEnd), "string" === typeof nonceStyle && bootstrapChunks.push(scriptIntegirty, stringToChunk(escapeTextForBrowser(nonceStyle)), attributeEnd), "string" === typeof inlineScriptWithNonce && bootstrapChunks.push(scriptCrossOrigin, stringToChunk(escapeTextForBrowser(inlineScriptWithNonce)), attributeEnd), pushCompletedShellIdAttribute(bootstrapChunks, resumableState), bootstrapChunks.push(endAsyncScript);
+			}, "string" === typeof idPrefix ? inlineStyleWithNonce.href = maxHeadersLength = idPrefix : (inlineStyleWithNonce.href = maxHeadersLength = idPrefix.src, inlineStyleWithNonce.integrity = nonceStyle = "string" === typeof idPrefix.integrity ? idPrefix.integrity : void 0, inlineStyleWithNonce.crossOrigin = inlineScriptWithNonce = "string" === typeof idPrefix || null == idPrefix.crossOrigin ? void 0 : "use-credentials" === idPrefix.crossOrigin ? "use-credentials" : ""), idPrefix = resumableState, bootstrapScriptContent = maxHeadersLength, idPrefix.scriptResources[bootstrapScriptContent] = null, idPrefix.moduleScriptResources[bootstrapScriptContent] = null, idPrefix = [], pushLinkImpl(idPrefix, inlineStyleWithNonce), onHeaders.bootstrapScripts.add(idPrefix), bootstrapChunks.push(startScriptSrc, escapeTextForBrowser(maxHeadersLength), attributeEnd), externalRuntimeConfig && bootstrapChunks.push(scriptNonce, escapeTextForBrowser(externalRuntimeConfig), attributeEnd), "string" === typeof nonceStyle && bootstrapChunks.push(scriptIntegirty, escapeTextForBrowser(nonceStyle), attributeEnd), "string" === typeof inlineScriptWithNonce && bootstrapChunks.push(scriptCrossOrigin, escapeTextForBrowser(inlineScriptWithNonce), attributeEnd), pushCompletedShellIdAttribute(bootstrapChunks, resumableState), bootstrapChunks.push(endAsyncScript);
 			if (void 0 !== bootstrapModules) for (nonce = 0; nonce < bootstrapModules.length; nonce++) nonceStyle = bootstrapModules[nonce], maxHeadersLength = importMap = void 0, inlineScriptWithNonce = {
 				rel: "modulepreload",
 				fetchPriority: "low",
 				nonce: externalRuntimeConfig
-			}, "string" === typeof nonceStyle ? inlineScriptWithNonce.href = bootstrapScripts = nonceStyle : (inlineScriptWithNonce.href = bootstrapScripts = nonceStyle.src, inlineScriptWithNonce.integrity = maxHeadersLength = "string" === typeof nonceStyle.integrity ? nonceStyle.integrity : void 0, inlineScriptWithNonce.crossOrigin = importMap = "string" === typeof nonceStyle || null == nonceStyle.crossOrigin ? void 0 : "use-credentials" === nonceStyle.crossOrigin ? "use-credentials" : ""), nonceStyle = resumableState, inlineStyleWithNonce = bootstrapScripts, nonceStyle.scriptResources[inlineStyleWithNonce] = null, nonceStyle.moduleScriptResources[inlineStyleWithNonce] = null, nonceStyle = [], pushLinkImpl(nonceStyle, inlineScriptWithNonce), onHeaders.bootstrapScripts.add(nonceStyle), bootstrapChunks.push(startModuleSrc, stringToChunk(escapeTextForBrowser(bootstrapScripts)), attributeEnd), externalRuntimeConfig && bootstrapChunks.push(scriptNonce, stringToChunk(escapeTextForBrowser(externalRuntimeConfig)), attributeEnd), "string" === typeof maxHeadersLength && bootstrapChunks.push(scriptIntegirty, stringToChunk(escapeTextForBrowser(maxHeadersLength)), attributeEnd), "string" === typeof importMap && bootstrapChunks.push(scriptCrossOrigin, stringToChunk(escapeTextForBrowser(importMap)), attributeEnd), pushCompletedShellIdAttribute(bootstrapChunks, resumableState), bootstrapChunks.push(endAsyncScript);
+			}, "string" === typeof nonceStyle ? inlineScriptWithNonce.href = bootstrapScripts = nonceStyle : (inlineScriptWithNonce.href = bootstrapScripts = nonceStyle.src, inlineScriptWithNonce.integrity = maxHeadersLength = "string" === typeof nonceStyle.integrity ? nonceStyle.integrity : void 0, inlineScriptWithNonce.crossOrigin = importMap = "string" === typeof nonceStyle || null == nonceStyle.crossOrigin ? void 0 : "use-credentials" === nonceStyle.crossOrigin ? "use-credentials" : ""), nonceStyle = resumableState, inlineStyleWithNonce = bootstrapScripts, nonceStyle.scriptResources[inlineStyleWithNonce] = null, nonceStyle.moduleScriptResources[inlineStyleWithNonce] = null, nonceStyle = [], pushLinkImpl(nonceStyle, inlineScriptWithNonce), onHeaders.bootstrapScripts.add(nonceStyle), bootstrapChunks.push(startModuleSrc, escapeTextForBrowser(bootstrapScripts), attributeEnd), externalRuntimeConfig && bootstrapChunks.push(scriptNonce, escapeTextForBrowser(externalRuntimeConfig), attributeEnd), "string" === typeof maxHeadersLength && bootstrapChunks.push(scriptIntegirty, escapeTextForBrowser(maxHeadersLength), attributeEnd), "string" === typeof importMap && bootstrapChunks.push(scriptCrossOrigin, escapeTextForBrowser(importMap), attributeEnd), pushCompletedShellIdAttribute(bootstrapChunks, resumableState), bootstrapChunks.push(endAsyncScript);
 			return onHeaders;
 		}
 		function createResumableState(identifierPrefix, externalRuntimeConfig, bootstrapScriptContent, bootstrapScripts, bootstrapModules) {
@@ -9315,7 +13657,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 		function pushTextInstance(target, text, renderState, textEmbedded) {
 			if ("" === text) return textEmbedded;
 			textEmbedded && target.push(textSeparator);
-			target.push(stringToChunk(escapeTextForBrowser(text)));
+			target.push(escapeTextForBrowser(text));
 			return !0;
 		}
 		var styleNameCache = /* @__PURE__ */ new Map();
@@ -9329,9 +13671,9 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 				var styleValue = style[styleName];
 				if (null != styleValue && "boolean" !== typeof styleValue && "" !== styleValue) {
 					if (0 === styleName.indexOf("--")) {
-						var nameChunk = stringToChunk(escapeTextForBrowser(styleName));
-						styleValue = stringToChunk(escapeTextForBrowser(("" + styleValue).trim()));
-					} else nameChunk = styleNameCache.get(styleName), void 0 === nameChunk && (nameChunk = stringToPrecomputedChunk(escapeTextForBrowser(styleName.replace(uppercasePattern, "-$1").toLowerCase().replace(msPattern, "-ms-"))), styleNameCache.set(styleName, nameChunk)), styleValue = "number" === typeof styleValue ? 0 === styleValue || unitlessNumbers.has(styleName) ? stringToChunk("" + styleValue) : stringToChunk(styleValue + "px") : stringToChunk(escapeTextForBrowser(("" + styleValue).trim()));
+						var nameChunk = escapeTextForBrowser(styleName);
+						styleValue = escapeTextForBrowser(("" + styleValue).trim());
+					} else nameChunk = styleNameCache.get(styleName), void 0 === nameChunk && (nameChunk = stringToPrecomputedChunk(escapeTextForBrowser(styleName.replace(uppercasePattern, "-$1").toLowerCase().replace(msPattern, "-ms-"))), styleNameCache.set(styleName, nameChunk)), styleValue = "number" === typeof styleValue ? 0 === styleValue || unitlessNumbers.has(styleName) ? "" + styleValue : styleValue + "px" : escapeTextForBrowser(("" + styleValue).trim());
 					isFirst ? (isFirst = !1, target.push(styleAttributeStart, nameChunk, styleAssign, styleValue)) : target.push(styleSeparator, nameChunk, styleAssign, styleValue);
 				}
 			}
@@ -9342,10 +13684,10 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 		var attributeEnd = stringToPrecomputedChunk("\"");
 		var attributeEmptyString = stringToPrecomputedChunk("=\"\"");
 		function pushBooleanAttribute(target, name, value) {
-			value && "function" !== typeof value && "symbol" !== typeof value && target.push(attributeSeparator, stringToChunk(name), attributeEmptyString);
+			value && "function" !== typeof value && "symbol" !== typeof value && target.push(attributeSeparator, name, attributeEmptyString);
 		}
 		function pushStringAttribute(target, name, value) {
-			"function" !== typeof value && "symbol" !== typeof value && "boolean" !== typeof value && target.push(attributeSeparator, stringToChunk(name), attributeAssign, stringToChunk(escapeTextForBrowser(value)), attributeEnd);
+			"function" !== typeof value && "symbol" !== typeof value && "boolean" !== typeof value && target.push(attributeSeparator, name, attributeAssign, escapeTextForBrowser(value), attributeEnd);
 		}
 		var actionJavaScriptURL = stringToPrecomputedChunk(escapeTextForBrowser("javascript:throw new Error('React form unexpectedly submitted.')"));
 		var startHiddenInputChunk = stringToPrecomputedChunk("<input type=\"hidden\"");
@@ -9377,7 +13719,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 			var formData = null;
 			if ("function" === typeof formAction) {
 				var customFields = getCustomFormFields(resumableState, formAction);
-				null !== customFields ? (name = customFields.name, formAction = customFields.action || "", formEncType = customFields.encType, formMethod = customFields.method, formTarget = customFields.target, formData = customFields.data) : (target.push(attributeSeparator, stringToChunk("formAction"), attributeAssign, actionJavaScriptURL, attributeEnd), formTarget = formMethod = formEncType = formAction = name = null, injectFormReplayingRuntime(resumableState, renderState));
+				null !== customFields ? (name = customFields.name, formAction = customFields.action || "", formEncType = customFields.encType, formMethod = customFields.method, formTarget = customFields.target, formData = customFields.data) : (target.push(attributeSeparator, "formAction", attributeAssign, actionJavaScriptURL, attributeEnd), formTarget = formMethod = formEncType = formAction = name = null, injectFormReplayingRuntime(resumableState, renderState));
 			}
 			null != name && pushAttribute(target, "name", name);
 			null != formAction && pushAttribute(target, "formAction", formAction);
@@ -9410,7 +13752,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 				case "formAction":
 					if (null == value || "function" === typeof value || "symbol" === typeof value || "boolean" === typeof value) break;
 					value = sanitizeURL("" + value);
-					target.push(attributeSeparator, stringToChunk(name), attributeAssign, stringToChunk(escapeTextForBrowser(value)), attributeEnd);
+					target.push(attributeSeparator, name, attributeAssign, escapeTextForBrowser(value), attributeEnd);
 					break;
 				case "defaultValue":
 				case "defaultChecked":
@@ -9426,7 +13768,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 				case "xlinkHref":
 					if ("function" === typeof value || "symbol" === typeof value || "boolean" === typeof value) break;
 					value = sanitizeURL("" + value);
-					target.push(attributeSeparator, stringToChunk("xlink:href"), attributeAssign, stringToChunk(escapeTextForBrowser(value)), attributeEnd);
+					target.push(attributeSeparator, "xlink:href", attributeAssign, escapeTextForBrowser(value), attributeEnd);
 					break;
 				case "contentEditable":
 				case "spellCheck":
@@ -9436,7 +13778,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 				case "externalResourcesRequired":
 				case "focusable":
 				case "preserveAlpha":
-					"function" !== typeof value && "symbol" !== typeof value && target.push(attributeSeparator, stringToChunk(name), attributeAssign, stringToChunk(escapeTextForBrowser(value)), attributeEnd);
+					"function" !== typeof value && "symbol" !== typeof value && target.push(attributeSeparator, name, attributeAssign, escapeTextForBrowser(value), attributeEnd);
 					break;
 				case "inert":
 				case "allowFullScreen":
@@ -9461,21 +13803,21 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 				case "scoped":
 				case "seamless":
 				case "itemScope":
-					value && "function" !== typeof value && "symbol" !== typeof value && target.push(attributeSeparator, stringToChunk(name), attributeEmptyString);
+					value && "function" !== typeof value && "symbol" !== typeof value && target.push(attributeSeparator, name, attributeEmptyString);
 					break;
 				case "capture":
 				case "download":
-					!0 === value ? target.push(attributeSeparator, stringToChunk(name), attributeEmptyString) : !1 !== value && "function" !== typeof value && "symbol" !== typeof value && target.push(attributeSeparator, stringToChunk(name), attributeAssign, stringToChunk(escapeTextForBrowser(value)), attributeEnd);
+					!0 === value ? target.push(attributeSeparator, name, attributeEmptyString) : !1 !== value && "function" !== typeof value && "symbol" !== typeof value && target.push(attributeSeparator, name, attributeAssign, escapeTextForBrowser(value), attributeEnd);
 					break;
 				case "cols":
 				case "rows":
 				case "size":
 				case "span":
-					"function" !== typeof value && "symbol" !== typeof value && !isNaN(value) && 1 <= value && target.push(attributeSeparator, stringToChunk(name), attributeAssign, stringToChunk(escapeTextForBrowser(value)), attributeEnd);
+					"function" !== typeof value && "symbol" !== typeof value && !isNaN(value) && 1 <= value && target.push(attributeSeparator, name, attributeAssign, escapeTextForBrowser(value), attributeEnd);
 					break;
 				case "rowSpan":
 				case "start":
-					"function" === typeof value || "symbol" === typeof value || isNaN(value) || target.push(attributeSeparator, stringToChunk(name), attributeAssign, stringToChunk(escapeTextForBrowser(value)), attributeEnd);
+					"function" === typeof value || "symbol" === typeof value || isNaN(value) || target.push(attributeSeparator, name, attributeAssign, escapeTextForBrowser(value), attributeEnd);
 					break;
 				case "xlinkActuate":
 					pushStringAttribute(target, "xlink:actuate", value);
@@ -9513,7 +13855,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 								var prefix$8 = name.toLowerCase().slice(0, 5);
 								if ("data-" !== prefix$8 && "aria-" !== prefix$8) return;
 						}
-						target.push(attributeSeparator, stringToChunk(name), attributeAssign, stringToChunk(escapeTextForBrowser(value)), attributeEnd);
+						target.push(attributeSeparator, name, attributeAssign, escapeTextForBrowser(value), attributeEnd);
 					}
 				}
 			}
@@ -9525,7 +13867,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 				if (null != children) throw Error("Can only set one of `children` or `props.dangerouslySetInnerHTML`.");
 				if ("object" !== typeof innerHTML || !("__html" in innerHTML)) throw Error("`props.dangerouslySetInnerHTML` must be in the form `{__html: ...}`. Please visit https://react.dev/link/dangerously-set-inner-html for more information.");
 				innerHTML = innerHTML.__html;
-				null !== innerHTML && void 0 !== innerHTML && target.push(stringToChunk("" + innerHTML));
+				null !== innerHTML && void 0 !== innerHTML && target.push("" + innerHTML);
 			}
 		}
 		function flattenOptionChildren(children) {
@@ -9593,7 +13935,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 			}
 			target.push(endOfStartTag);
 			props = Array.isArray(children) ? 2 > children.length ? children[0] : null : children;
-			"function" !== typeof props && "symbol" !== typeof props && null !== props && void 0 !== props && target.push(stringToChunk(escapeTextForBrowser("" + props)));
+			"function" !== typeof props && "symbol" !== typeof props && null !== props && void 0 !== props && target.push(escapeTextForBrowser("" + props));
 			pushInnerHTML(target, innerHTML, children);
 			target.push(endChunkForTag("title"));
 			return null;
@@ -9618,7 +13960,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 			}
 			target.push(endOfStartTag);
 			pushInnerHTML(target, innerHTML, children);
-			"string" === typeof children && target.push(stringToChunk(("" + children).replace(scriptRegex, scriptReplacer)));
+			"string" === typeof children && target.push(("" + children).replace(scriptRegex, scriptReplacer));
 			target.push(endChunkForTag("script"));
 			return null;
 		}
@@ -9658,7 +14000,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 			}
 			target.push(endOfStartTag);
 			pushInnerHTML(target, innerHTML, tag);
-			return "string" === typeof tag ? (target.push(stringToChunk(escapeTextForBrowser(tag))), null) : tag;
+			return "string" === typeof tag ? (target.push(escapeTextForBrowser(tag)), null) : tag;
 		}
 		var leadingNewline = stringToPrecomputedChunk("\n");
 		var VALID_TAG_REGEX = /^[a-zA-Z][a-zA-Z:_\.\-\d]*$/;
@@ -9700,7 +14042,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 					target$jscomp$0.push(endOfStartTag);
 					pushInnerHTML(target$jscomp$0, innerHTML, children);
 					if ("string" === typeof children) {
-						target$jscomp$0.push(stringToChunk(escapeTextForBrowser(children)));
+						target$jscomp$0.push(escapeTextForBrowser(children));
 						var JSCompiler_inline_result = null;
 					} else JSCompiler_inline_result = children;
 					return JSCompiler_inline_result;
@@ -9789,7 +14131,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 						value$jscomp$0 = "" + children$jscomp$2;
 					}
 					"string" === typeof value$jscomp$0 && "\n" === value$jscomp$0[0] && target$jscomp$0.push(leadingNewline);
-					null !== value$jscomp$0 && target$jscomp$0.push(stringToChunk(escapeTextForBrowser("" + value$jscomp$0)));
+					null !== value$jscomp$0 && target$jscomp$0.push(escapeTextForBrowser("" + value$jscomp$0));
 					return null;
 				case "input":
 					target$jscomp$0.push(startChunkForTag("input"));
@@ -9870,7 +14212,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 					formData$jscomp$0?.forEach(pushAdditionalFormField, target$jscomp$0);
 					pushInnerHTML(target$jscomp$0, innerHTML$jscomp$2, children$jscomp$3);
 					if ("string" === typeof children$jscomp$3) {
-						target$jscomp$0.push(stringToChunk(escapeTextForBrowser(children$jscomp$3)));
+						target$jscomp$0.push(escapeTextForBrowser(children$jscomp$3));
 						var JSCompiler_inline_result$jscomp$0 = null;
 					} else JSCompiler_inline_result$jscomp$0 = children$jscomp$3;
 					return JSCompiler_inline_result$jscomp$0;
@@ -9904,7 +14246,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 					var formData$jscomp$1 = null, formActionName = null;
 					if ("function" === typeof formAction$jscomp$1) {
 						var customFields = getCustomFormFields(resumableState, formAction$jscomp$1);
-						null !== customFields ? (formAction$jscomp$1 = customFields.action || "", formEncType$jscomp$1 = customFields.encType, formMethod$jscomp$1 = customFields.method, formTarget$jscomp$1 = customFields.target, formData$jscomp$1 = customFields.data, formActionName = customFields.name) : (target$jscomp$0.push(attributeSeparator, stringToChunk("action"), attributeAssign, actionJavaScriptURL, attributeEnd), formTarget$jscomp$1 = formMethod$jscomp$1 = formEncType$jscomp$1 = formAction$jscomp$1 = null, injectFormReplayingRuntime(resumableState, renderState));
+						null !== customFields ? (formAction$jscomp$1 = customFields.action || "", formEncType$jscomp$1 = customFields.encType, formMethod$jscomp$1 = customFields.method, formTarget$jscomp$1 = customFields.target, formData$jscomp$1 = customFields.data, formActionName = customFields.name) : (target$jscomp$0.push(attributeSeparator, "action", attributeAssign, actionJavaScriptURL, attributeEnd), formTarget$jscomp$1 = formMethod$jscomp$1 = formEncType$jscomp$1 = formAction$jscomp$1 = null, injectFormReplayingRuntime(resumableState, renderState));
 					}
 					null != formAction$jscomp$1 && pushAttribute(target$jscomp$0, "action", formAction$jscomp$1);
 					null != formEncType$jscomp$1 && pushAttribute(target$jscomp$0, "encType", formEncType$jscomp$1);
@@ -9914,7 +14256,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 					null !== formActionName && (target$jscomp$0.push(startHiddenInputChunk), pushStringAttribute(target$jscomp$0, "name", formActionName), target$jscomp$0.push(endOfStartTagSelfClosing), formData$jscomp$1?.forEach(pushAdditionalFormField, target$jscomp$0));
 					pushInnerHTML(target$jscomp$0, innerHTML$jscomp$3, children$jscomp$4);
 					if ("string" === typeof children$jscomp$4) {
-						target$jscomp$0.push(stringToChunk(escapeTextForBrowser(children$jscomp$4)));
+						target$jscomp$0.push(escapeTextForBrowser(children$jscomp$4));
 						var JSCompiler_inline_result$jscomp$1 = null;
 					} else JSCompiler_inline_result$jscomp$1 = children$jscomp$4;
 					return JSCompiler_inline_result$jscomp$1;
@@ -9945,7 +14287,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 							case "data":
 								var sanitizedValue = sanitizeURL("" + propValue$jscomp$7);
 								if ("" === sanitizedValue) break;
-								target$jscomp$0.push(attributeSeparator, stringToChunk("data"), attributeAssign, stringToChunk(escapeTextForBrowser(sanitizedValue)), attributeEnd);
+								target$jscomp$0.push(attributeSeparator, "data", attributeAssign, escapeTextForBrowser(sanitizedValue), attributeEnd);
 								break;
 							default: pushAttribute(target$jscomp$0, propKey$jscomp$7, propValue$jscomp$7);
 						}
@@ -9953,7 +14295,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 					target$jscomp$0.push(endOfStartTag);
 					pushInnerHTML(target$jscomp$0, innerHTML$jscomp$4, children$jscomp$5);
 					if ("string" === typeof children$jscomp$5) {
-						target$jscomp$0.push(stringToChunk(escapeTextForBrowser(children$jscomp$5)));
+						target$jscomp$0.push(escapeTextForBrowser(children$jscomp$5));
 						var JSCompiler_inline_result$jscomp$2 = null;
 					} else JSCompiler_inline_result$jscomp$2 = children$jscomp$5;
 					return JSCompiler_inline_result$jscomp$2;
@@ -9973,7 +14315,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 						if (null !== resourceState) {
 							resumableState.styleResources[href] = null;
 							styleQueue || (styleQueue = {
-								precedence: stringToChunk(escapeTextForBrowser(precedence)),
+								precedence: escapeTextForBrowser(precedence),
 								rules: [],
 								hrefs: [],
 								sheets: /* @__PURE__ */ new Map()
@@ -10046,7 +14388,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 						}
 						target$jscomp$0.push(endOfStartTag);
 						var child = Array.isArray(children$jscomp$6) ? 2 > children$jscomp$6.length ? children$jscomp$6[0] : null : children$jscomp$6;
-						"function" !== typeof child && "symbol" !== typeof child && null !== child && void 0 !== child && target$jscomp$0.push(stringToChunk(("" + child).replace(styleRegex, styleReplacer)));
+						"function" !== typeof child && "symbol" !== typeof child && null !== child && void 0 !== child && target$jscomp$0.push(("" + child).replace(styleRegex, styleReplacer));
 						pushInnerHTML(target$jscomp$0, innerHTML$jscomp$5, children$jscomp$6);
 						target$jscomp$0.push(endChunkForTag("style"));
 						var JSCompiler_inline_result$jscomp$6 = null;
@@ -10055,14 +14397,14 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 						if (null !== (resumableState.styleResources.hasOwnProperty(href$jscomp$0) ? resumableState.styleResources[href$jscomp$0] : void 0)) {
 							resumableState.styleResources[href$jscomp$0] = null;
 							styleQueue$jscomp$0 || (styleQueue$jscomp$0 = {
-								precedence: stringToChunk(escapeTextForBrowser(precedence$jscomp$0)),
+								precedence: escapeTextForBrowser(precedence$jscomp$0),
 								rules: [],
 								hrefs: [],
 								sheets: /* @__PURE__ */ new Map()
 							}, renderState.styles.set(precedence$jscomp$0, styleQueue$jscomp$0));
 							var nonceStyle = renderState.nonce.style;
 							if (!nonceStyle || nonceStyle === nonce) {
-								styleQueue$jscomp$0.hrefs.push(stringToChunk(escapeTextForBrowser(href$jscomp$0)));
+								styleQueue$jscomp$0.hrefs.push(escapeTextForBrowser(href$jscomp$0));
 								var target = styleQueue$jscomp$0.rules, children$jscomp$7 = null, innerHTML$jscomp$6 = null, propKey$jscomp$9;
 								for (propKey$jscomp$9 in props) if (hasOwnProperty.call(props, propKey$jscomp$9)) {
 									var propValue$jscomp$9 = props[propKey$jscomp$9];
@@ -10074,7 +14416,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 									}
 								}
 								var child$jscomp$0 = Array.isArray(children$jscomp$7) ? 2 > children$jscomp$7.length ? children$jscomp$7[0] : null : children$jscomp$7;
-								"function" !== typeof child$jscomp$0 && "symbol" !== typeof child$jscomp$0 && null !== child$jscomp$0 && void 0 !== child$jscomp$0 && target.push(stringToChunk(("" + child$jscomp$0).replace(styleRegex, styleReplacer)));
+								"function" !== typeof child$jscomp$0 && "symbol" !== typeof child$jscomp$0 && null !== child$jscomp$0 && void 0 !== child$jscomp$0 && target.push(("" + child$jscomp$0).replace(styleRegex, styleReplacer));
 								pushInnerHTML(target, innerHTML$jscomp$6, children$jscomp$7);
 							}
 						}
@@ -10109,7 +14451,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 						if (null != children$jscomp$8) throw Error("Can only set one of `children` or `props.dangerouslySetInnerHTML`.");
 						if ("object" !== typeof innerHTML$jscomp$7 || !("__html" in innerHTML$jscomp$7)) throw Error("`props.dangerouslySetInnerHTML` must be in the form `{__html: ...}`. Please visit https://react.dev/link/dangerously-set-inner-html for more information.");
 						var html = innerHTML$jscomp$7.__html;
-						null !== html && void 0 !== html && ("string" === typeof html && 0 < html.length && "\n" === html[0] ? target$jscomp$0.push(leadingNewline, stringToChunk(html)) : target$jscomp$0.push(stringToChunk("" + html)));
+						null !== html && void 0 !== html && ("string" === typeof html && 0 < html.length && "\n" === html[0] ? target$jscomp$0.push(leadingNewline, html) : target$jscomp$0.push("" + html));
 					}
 					"string" === typeof children$jscomp$8 && "\n" === children$jscomp$8[0] && target$jscomp$0.push(leadingNewline);
 					return children$jscomp$8;
@@ -10219,7 +14561,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 								default: if (isAttributeNameSafe(propKey$jscomp$11) && "function" !== typeof propValue$jscomp$11 && "symbol" !== typeof propValue$jscomp$11 && !1 !== propValue$jscomp$11) {
 									if (!0 === propValue$jscomp$11) propValue$jscomp$11 = "";
 									else if ("object" === typeof propValue$jscomp$11) continue;
-									target$jscomp$0.push(attributeSeparator, stringToChunk(attributeName), attributeAssign, stringToChunk(escapeTextForBrowser(propValue$jscomp$11)), attributeEnd);
+									target$jscomp$0.push(attributeSeparator, attributeName, attributeAssign, escapeTextForBrowser(propValue$jscomp$11), attributeEnd);
 								}
 							}
 						}
@@ -10269,7 +14611,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 			writeChunk(destination, startPendingSuspenseBoundary1);
 			if (null === id) throw Error("An ID must have been assigned before we can complete the boundary.");
 			writeChunk(destination, renderState.boundaryPrefix);
-			writeChunk(destination, stringToChunk(id.toString(16)));
+			writeChunk(destination, id.toString(16));
 			return writeChunkAndReturn(destination, startPendingSuspenseBoundary2);
 		}
 		var startSegmentHTML = stringToPrecomputedChunk("<div hidden id=\"");
@@ -10298,13 +14640,13 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 				case 0:
 				case 1:
 				case 3:
-				case 2: return writeChunk(destination, startSegmentHTML), writeChunk(destination, renderState.segmentPrefix), writeChunk(destination, stringToChunk(id.toString(16))), writeChunkAndReturn(destination, startSegmentHTML2);
-				case 4: return writeChunk(destination, startSegmentSVG), writeChunk(destination, renderState.segmentPrefix), writeChunk(destination, stringToChunk(id.toString(16))), writeChunkAndReturn(destination, startSegmentSVG2);
-				case 5: return writeChunk(destination, startSegmentMathML), writeChunk(destination, renderState.segmentPrefix), writeChunk(destination, stringToChunk(id.toString(16))), writeChunkAndReturn(destination, startSegmentMathML2);
-				case 6: return writeChunk(destination, startSegmentTable), writeChunk(destination, renderState.segmentPrefix), writeChunk(destination, stringToChunk(id.toString(16))), writeChunkAndReturn(destination, startSegmentTable2);
-				case 7: return writeChunk(destination, startSegmentTableBody), writeChunk(destination, renderState.segmentPrefix), writeChunk(destination, stringToChunk(id.toString(16))), writeChunkAndReturn(destination, startSegmentTableBody2);
-				case 8: return writeChunk(destination, startSegmentTableRow), writeChunk(destination, renderState.segmentPrefix), writeChunk(destination, stringToChunk(id.toString(16))), writeChunkAndReturn(destination, startSegmentTableRow2);
-				case 9: return writeChunk(destination, startSegmentColGroup), writeChunk(destination, renderState.segmentPrefix), writeChunk(destination, stringToChunk(id.toString(16))), writeChunkAndReturn(destination, startSegmentColGroup2);
+				case 2: return writeChunk(destination, startSegmentHTML), writeChunk(destination, renderState.segmentPrefix), writeChunk(destination, id.toString(16)), writeChunkAndReturn(destination, startSegmentHTML2);
+				case 4: return writeChunk(destination, startSegmentSVG), writeChunk(destination, renderState.segmentPrefix), writeChunk(destination, id.toString(16)), writeChunkAndReturn(destination, startSegmentSVG2);
+				case 5: return writeChunk(destination, startSegmentMathML), writeChunk(destination, renderState.segmentPrefix), writeChunk(destination, id.toString(16)), writeChunkAndReturn(destination, startSegmentMathML2);
+				case 6: return writeChunk(destination, startSegmentTable), writeChunk(destination, renderState.segmentPrefix), writeChunk(destination, id.toString(16)), writeChunkAndReturn(destination, startSegmentTable2);
+				case 7: return writeChunk(destination, startSegmentTableBody), writeChunk(destination, renderState.segmentPrefix), writeChunk(destination, id.toString(16)), writeChunkAndReturn(destination, startSegmentTableBody2);
+				case 8: return writeChunk(destination, startSegmentTableRow), writeChunk(destination, renderState.segmentPrefix), writeChunk(destination, id.toString(16)), writeChunkAndReturn(destination, startSegmentTableRow2);
+				case 9: return writeChunk(destination, startSegmentColGroup), writeChunk(destination, renderState.segmentPrefix), writeChunk(destination, id.toString(16)), writeChunkAndReturn(destination, startSegmentColGroup2);
 				default: throw Error("Unknown insertion mode. This is a bug in React.");
 			}
 		}
@@ -10330,7 +14672,6 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 		stringToPrecomputedChunk("<template data-rsi=\"\" data-sid=\"");
 		stringToPrecomputedChunk("\" data-pid=\"");
 		var completeBoundaryScriptFunctionOnly = stringToPrecomputedChunk("$RB=[];$RV=function(a){$RT=performance.now();for(var b=0;b<a.length;b+=2){var c=a[b],e=a[b+1];null!==e.parentNode&&e.parentNode.removeChild(e);var f=c.parentNode;if(f){var g=c.previousSibling,h=0;do{if(c&&8===c.nodeType){var d=c.data;if(\"/$\"===d||\"/&\"===d)if(0===h)break;else h--;else\"$\"!==d&&\"$?\"!==d&&\"$~\"!==d&&\"$!\"!==d&&\"&\"!==d||h++}d=c.nextSibling;f.removeChild(c);c=d}while(c);for(;e.firstChild;)f.insertBefore(e.firstChild,c);g.data=\"$\";g._reactRetry&&requestAnimationFrame(g._reactRetry)}}a.length=0};\n$RC=function(a,b){if(b=document.getElementById(b))(a=document.getElementById(a))?(a.previousSibling.data=\"$~\",$RB.push(a,b),2===$RB.length&&(\"number\"!==typeof $RT?requestAnimationFrame($RV.bind(null,$RB)):(a=performance.now(),setTimeout($RV.bind(null,$RB),2300>a&&2E3<a?2300-a:$RT+300-a)))):b.parentNode.removeChild(b)};");
-		stringToChunk("$RV=function(A,g){function k(a,b){var e=a.getAttribute(b);e&&(b=a.style,l.push(a,b.viewTransitionName,b.viewTransitionClass),\"auto\"!==e&&(b.viewTransitionClass=e),(a=a.getAttribute(\"vt-name\"))||(a=\"_T_\"+K++ +\"_\"),b.viewTransitionName=a,B=!0)}var B=!1,K=0,l=[];try{var f=document.__reactViewTransition;if(f){f.finished.finally($RV.bind(null,g));return}var m=new Map;for(f=1;f<g.length;f+=2)for(var h=g[f].querySelectorAll(\"[vt-share]\"),d=0;d<h.length;d++){var c=h[d];m.set(c.getAttribute(\"vt-name\"),c)}var u=[];for(h=0;h<g.length;h+=2){var C=g[h],x=C.parentNode;if(x){var v=x.getBoundingClientRect();if(v.left||v.top||v.width||v.height){c=C;for(f=0;c;){if(8===c.nodeType){var r=c.data;if(\"/$\"===r)if(0===f)break;else f--;else\"$\"!==r&&\"$?\"!==r&&\"$~\"!==r&&\"$!\"!==r||f++}else if(1===c.nodeType){d=c;var D=d.getAttribute(\"vt-name\"),y=m.get(D);k(d,y?\"vt-share\":\"vt-exit\");y&&(k(y,\"vt-share\"),m.set(D,null));var E=d.querySelectorAll(\"[vt-share]\");for(d=0;d<E.length;d++){var F=E[d],G=F.getAttribute(\"vt-name\"),\nH=m.get(G);H&&(k(F,\"vt-share\"),k(H,\"vt-share\"),m.set(G,null))}}c=c.nextSibling}for(var I=g[h+1],t=I.firstElementChild;t;)null!==m.get(t.getAttribute(\"vt-name\"))&&k(t,\"vt-enter\"),t=t.nextElementSibling;c=x;do for(var n=c.firstElementChild;n;){var J=n.getAttribute(\"vt-update\");J&&\"none\"!==J&&!l.includes(n)&&k(n,\"vt-update\");n=n.nextElementSibling}while((c=c.parentNode)&&1===c.nodeType&&\"none\"!==c.getAttribute(\"vt-update\"));u.push.apply(u,I.querySelectorAll('img[src]:not([loading=\"lazy\"])'))}}}if(B){var z=\ndocument.__reactViewTransition=document.startViewTransition({update:function(){A(g);for(var a=[document.documentElement.clientHeight,document.fonts.ready],b={},e=0;e<u.length;b={g:b.g},e++)if(b.g=u[e],!b.g.complete){var p=b.g.getBoundingClientRect();0<p.bottom&&0<p.right&&p.top<window.innerHeight&&p.left<window.innerWidth&&(p=new Promise(function(w){return function(q){w.g.addEventListener(\"load\",q);w.g.addEventListener(\"error\",q)}}(b)),a.push(p))}return Promise.race([Promise.all(a),new Promise(function(w){var q=\nperformance.now();setTimeout(w,2300>q&&2E3<q?2300-q:500)})])},types:[]});z.ready.finally(function(){for(var a=l.length-3;0<=a;a-=3){var b=l[a],e=b.style;e.viewTransitionName=l[a+1];e.viewTransitionClass=l[a+1];\"\"===b.getAttribute(\"style\")&&b.removeAttribute(\"style\")}});z.finished.finally(function(){document.__reactViewTransition===z&&(document.__reactViewTransition=null)});$RB=[];return}}catch(a){}A(g)}.bind(null,$RV);");
 		var completeBoundaryScript1Partial = stringToPrecomputedChunk("$RC(\"");
 		var completeBoundaryWithStylesScript1FullPartial = stringToPrecomputedChunk("$RM=new Map;$RR=function(n,w,p){function u(q){this._p=null;q()}for(var r=new Map,t=document,h,b,e=t.querySelectorAll(\"link[data-precedence],style[data-precedence]\"),v=[],k=0;b=e[k++];)\"not all\"===b.getAttribute(\"media\")?v.push(b):(\"LINK\"===b.tagName&&$RM.set(b.getAttribute(\"href\"),b),r.set(b.dataset.precedence,h=b));e=0;b=[];var l,a;for(k=!0;;){if(k){var f=p[e++];if(!f){k=!1;e=0;continue}var c=!1,m=0;var d=f[m++];if(a=$RM.get(d)){var g=a._p;c=!0}else{a=t.createElement(\"link\");a.href=d;a.rel=\n\"stylesheet\";for(a.dataset.precedence=l=f[m++];g=f[m++];)a.setAttribute(g,f[m++]);g=a._p=new Promise(function(q,x){a.onload=u.bind(a,q);a.onerror=u.bind(a,x)});$RM.set(d,a)}d=a.getAttribute(\"media\");!g||d&&!matchMedia(d).matches||b.push(g);if(c)continue}else{a=v[e++];if(!a)break;l=a.getAttribute(\"data-precedence\");a.removeAttribute(\"media\")}c=r.get(l)||h;c===h&&(h=a);r.set(l,a);c?c.parentNode.insertBefore(a,c.nextSibling):(c=t.head,c.insertBefore(a,c.firstChild))}if(p=document.getElementById(n))p.previousSibling.data=\n\"$~\";Promise.all(b).then($RC.bind(null,n,w),$RX.bind(null,n,\"CSS failed to load\"))};$RR(\"");
 		var completeBoundaryWithStylesScript1Partial = stringToPrecomputedChunk("$RR(\"");
@@ -10476,7 +14817,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 		stringToPrecomputedChunk("\" blocking=\"render\"/>");
 		var completedShellIdAttributeStart = stringToPrecomputedChunk(" id=\"");
 		function pushCompletedShellIdAttribute(target, resumableState) {
-			0 === (resumableState.instructions & 32) && (resumableState.instructions |= 32, target.push(completedShellIdAttributeStart, stringToChunk(escapeTextForBrowser("_" + resumableState.idPrefix + "R_")), attributeEnd));
+			0 === (resumableState.instructions & 32) && (resumableState.instructions |= 32, target.push(completedShellIdAttributeStart, escapeTextForBrowser("_" + resumableState.idPrefix + "R_"), attributeEnd));
 		}
 		var arrayFirstOpenBracket = stringToPrecomputedChunk("[");
 		var arraySubsequentOpenBracket = stringToPrecomputedChunk(",[");
@@ -10486,14 +14827,14 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 			writeChunk(destination, arrayFirstOpenBracket);
 			var nextArrayOpenBrackChunk = arrayFirstOpenBracket;
 			hoistableState.stylesheets.forEach(function(resource) {
-				if (2 !== resource.state) if (3 === resource.state) writeChunk(destination, nextArrayOpenBrackChunk), writeChunk(destination, stringToChunk(escapeJSObjectForInstructionScripts("" + resource.props.href))), writeChunk(destination, arrayCloseBracket), nextArrayOpenBrackChunk = arraySubsequentOpenBracket;
+				if (2 !== resource.state) if (3 === resource.state) writeChunk(destination, nextArrayOpenBrackChunk), writeChunk(destination, escapeJSObjectForInstructionScripts("" + resource.props.href)), writeChunk(destination, arrayCloseBracket), nextArrayOpenBrackChunk = arraySubsequentOpenBracket;
 				else {
 					writeChunk(destination, nextArrayOpenBrackChunk);
 					var precedence = resource.props["data-precedence"], props = resource.props;
-					writeChunk(destination, stringToChunk(escapeJSObjectForInstructionScripts(sanitizeURL("" + resource.props.href))));
+					writeChunk(destination, escapeJSObjectForInstructionScripts(sanitizeURL("" + resource.props.href)));
 					precedence = "" + precedence;
 					writeChunk(destination, arrayInterstitial);
-					writeChunk(destination, stringToChunk(escapeJSObjectForInstructionScripts(precedence)));
+					writeChunk(destination, escapeJSObjectForInstructionScripts(precedence));
 					for (var propKey in props) if (hasOwnProperty.call(props, propKey) && (precedence = props[propKey], null != precedence)) switch (propKey) {
 						case "href":
 						case "rel":
@@ -10541,9 +14882,9 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 					name = "" + value;
 			}
 			writeChunk(destination, arrayInterstitial);
-			writeChunk(destination, stringToChunk(escapeJSObjectForInstructionScripts(attributeName)));
+			writeChunk(destination, escapeJSObjectForInstructionScripts(attributeName));
 			writeChunk(destination, arrayInterstitial);
-			writeChunk(destination, stringToChunk(escapeJSObjectForInstructionScripts(name)));
+			writeChunk(destination, escapeJSObjectForInstructionScripts(name));
 		}
 		function createHoistableState() {
 			return {
@@ -10705,7 +15046,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 					precedence = precedence || "default";
 					var styleQueue = renderState.styles.get(precedence), resourceState = resumableState.styleResources.hasOwnProperty(href) ? resumableState.styleResources[href] : void 0;
 					null !== resourceState && (resumableState.styleResources[href] = null, styleQueue || (styleQueue = {
-						precedence: stringToChunk(escapeTextForBrowser(precedence)),
+						precedence: escapeTextForBrowser(precedence),
 						rules: [],
 						hrefs: [],
 						sheets: /* @__PURE__ */ new Map()
@@ -10795,8 +15136,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 			return 0 < hoistableState.stylesheets.size || hoistableState.suspenseyImages;
 		}
 		var bind = Function.prototype.bind;
-		var supportsRequestStorage = "function" === typeof AsyncLocalStorage;
-		var requestStorage = supportsRequestStorage ? new AsyncLocalStorage() : null;
+		var requestStorage = new async_hooks.AsyncLocalStorage();
 		var REACT_CLIENT_REFERENCE = Symbol.for("react.client.reference");
 		function getComponentNameFromType(type) {
 			if (null == type) return null;
@@ -11072,6 +15412,17 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 		function unsupportedSetOptimisticState() {
 			throw Error("Cannot update optimistic state while rendering.");
 		}
+		function createPostbackActionStateKey(permalink, componentKeyPath, hookIndex) {
+			if (void 0 !== permalink) return "p" + permalink;
+			permalink = JSON.stringify([
+				componentKeyPath,
+				null,
+				hookIndex
+			]);
+			componentKeyPath = crypto.createHash("md5");
+			componentKeyPath.update(permalink);
+			return "k" + componentKeyPath.digest("hex");
+		}
 		function useActionState(action, initialState, permalink) {
 			resolveCurrentlyRenderingComponent();
 			var actionStateHookIndex = actionStateCounter++, request = currentlyRenderingRequest;
@@ -11081,11 +15432,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 				var isSignatureEqual = action.$$IS_SIGNATURE_EQUAL;
 				if (null !== request && "function" === typeof isSignatureEqual) {
 					var postbackKey = request[1];
-					isSignatureEqual.call(action, request[2], request[3]) && (nextPostbackStateKey = void 0 !== permalink ? "p" + permalink : "k" + murmurhash3_32_gc(JSON.stringify([
-						componentKeyPath,
-						null,
-						actionStateHookIndex
-					]), 0), postbackKey === nextPostbackStateKey && (actionStateMatchingIndex = actionStateHookIndex, initialState = request[0]));
+					isSignatureEqual.call(action, request[2], request[3]) && (nextPostbackStateKey = createPostbackActionStateKey(permalink, componentKeyPath, actionStateHookIndex), postbackKey === nextPostbackStateKey && (actionStateMatchingIndex = actionStateHookIndex, initialState = request[0]));
 				}
 				var boundAction = action.bind(null, initialState);
 				action = function(payload) {
@@ -11095,11 +15442,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 					prefix = boundAction.$$FORM_ACTION(prefix);
 					void 0 !== permalink && (permalink += "", prefix.action = permalink);
 					var formData = prefix.data;
-					formData && (null === nextPostbackStateKey && (nextPostbackStateKey = void 0 !== permalink ? "p" + permalink : "k" + murmurhash3_32_gc(JSON.stringify([
-						componentKeyPath,
-						null,
-						actionStateHookIndex
-					]), 0)), formData.append("$ACTION_KEY", nextPostbackStateKey));
+					formData && (null === nextPostbackStateKey && (nextPostbackStateKey = createPostbackActionStateKey(permalink, componentKeyPath, actionStateHookIndex)), formData.append("$ACTION_KEY", nextPostbackStateKey));
 					return prefix;
 				});
 				return [
@@ -11423,19 +15766,16 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 		var currentRequest = null;
 		function resolveRequest() {
 			if (currentRequest) return currentRequest;
-			if (supportsRequestStorage) {
-				var store = requestStorage.getStore();
-				if (store) return store;
-			}
-			return null;
+			var store = requestStorage.getStore();
+			return store ? store : null;
 		}
 		function pingTask(request, task) {
 			request.pingedTasks.push(task);
 			1 === request.pingedTasks.length && (request.flushScheduled = null !== request.destination, null !== request.trackedPostpones || 10 === request.status ? scheduleMicrotask(function() {
 				return performWork(request);
-			}) : setTimeout(function() {
+			}) : setImmediate(function() {
 				return performWork(request);
-			}, 0));
+			}));
 		}
 		function createSuspenseBoundary(request, row, fallbackAbortableTasks, contentPreamble, fallbackPreamble) {
 			fallbackAbortableTasks = {
@@ -11573,7 +15913,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 			var onShellError = request.onShellError, onFatalError = request.onFatalError;
 			onShellError(error);
 			onFatalError(error);
-			null !== request.destination ? (request.status = 14, closeWithError(request.destination, error)) : (request.status = 13, request.fatalError = error);
+			null !== request.destination ? (request.status = 14, request.destination.destroy(error)) : (request.status = 13, request.fatalError = error);
 		}
 		function finishSuspenseListRow(request, row) {
 			unblockSuspenseListRow(request, row.next, row.hoistables);
@@ -12458,7 +16798,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 		function finishedSegment(request, boundary, segment) {
 			if (null !== byteLengthOfChunk) {
 				segment = segment.chunks;
-				for (var segmentByteSize = 0, i = 0; i < segment.length; i++) segmentByteSize += segment[i].byteLength;
+				for (var segmentByteSize = 0, i = 0; i < segment.length; i++) segmentByteSize += byteLengthOfChunk(segment[i]);
 				null === boundary ? request.byteSize += segmentByteSize : boundary.byteSize += segmentByteSize;
 			}
 		}
@@ -12621,7 +16961,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 			segment.parentFlushed = !0;
 			switch (segment.status) {
 				case 0: segment.id = request.nextSegmentId++;
-				case 5: return hoistableState = segment.id, segment.lastPushedText = !1, segment.textEmbedded = !1, request = request.renderState, writeChunk(destination, placeholder1), writeChunk(destination, request.placeholderPrefix), request = stringToChunk(hoistableState.toString(16)), writeChunk(destination, request), writeChunkAndReturn(destination, placeholder2);
+				case 5: return hoistableState = segment.id, segment.lastPushedText = !1, segment.textEmbedded = !1, request = request.renderState, writeChunk(destination, placeholder1), writeChunk(destination, request.placeholderPrefix), request = hoistableState.toString(16), writeChunk(destination, request), writeChunkAndReturn(destination, placeholder2);
 				case 1:
 					segment.status = 2;
 					var r = !0, chunks = segment.chunks, chunkIdx = 0;
@@ -12648,7 +16988,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 				boundary = boundary.errorDigest;
 				writeChunkAndReturn(destination, startClientRenderedSuspenseBoundary);
 				writeChunk(destination, clientRenderedSuspenseBoundaryError1);
-				boundary && (writeChunk(destination, clientRenderedSuspenseBoundaryError1A), writeChunk(destination, stringToChunk(escapeTextForBrowser(boundary))), writeChunk(destination, clientRenderedSuspenseBoundaryErrorAttrInterstitial));
+				boundary && (writeChunk(destination, clientRenderedSuspenseBoundaryError1A), writeChunk(destination, escapeTextForBrowser(boundary)), writeChunk(destination, clientRenderedSuspenseBoundaryErrorAttrInterstitial));
 				writeChunkAndReturn(destination, clientRenderedSuspenseBoundaryError2);
 				flushSubtree(request, destination, segment, hoistableState);
 			} else if (1 !== boundary.status) 0 === boundary.status && (boundary.rootSegmentID = request.nextSegmentId++), 0 < boundary.completedSegments.length && request.partialBoundaries.push(boundary), writeStartPendingSuspenseBoundary(destination, request.renderState, boundary.rootSegmentID), hoistableState && hoistHoistables(hoistableState, boundary.fallbackState), flushSubtree(request, destination, segment, hoistableState);
@@ -12686,7 +17026,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 			writeChunk(destination, request.startInlineScript);
 			writeChunk(destination, endOfStartTag);
 			requiresStyleInsertion ? (0 === (completedSegments.instructions & 4) && (completedSegments.instructions |= 4, writeChunk(destination, clientRenderScriptFunctionOnly)), 0 === (completedSegments.instructions & 2) && (completedSegments.instructions |= 2, writeChunk(destination, completeBoundaryScriptFunctionOnly)), 0 === (completedSegments.instructions & 8) ? (completedSegments.instructions |= 8, writeChunk(destination, completeBoundaryWithStylesScript1FullPartial)) : writeChunk(destination, completeBoundaryWithStylesScript1Partial)) : (0 === (completedSegments.instructions & 2) && (completedSegments.instructions |= 2, writeChunk(destination, completeBoundaryScriptFunctionOnly)), writeChunk(destination, completeBoundaryScript1Partial));
-			completedSegments = stringToChunk(i.toString(16));
+			completedSegments = i.toString(16);
 			writeChunk(destination, request.boundaryPrefix);
 			writeChunk(destination, completedSegments);
 			writeChunk(destination, completeBoundaryScript2);
@@ -12711,7 +17051,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 			writeChunk(destination, endOfStartTag);
 			0 === (boundary.instructions & 1) ? (boundary.instructions |= 1, writeChunk(destination, completeSegmentScript1Full)) : writeChunk(destination, completeSegmentScript1Partial);
 			writeChunk(destination, request.segmentPrefix);
-			segmentID = stringToChunk(segmentID.toString(16));
+			segmentID = segmentID.toString(16);
 			writeChunk(destination, segmentID);
 			writeChunk(destination, completeSegmentScript2);
 			writeChunk(destination, request.placeholderPrefix);
@@ -12723,6 +17063,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 		function flushCompletedQueues(request, destination) {
 			currentView = /* @__PURE__ */ new Uint8Array(2048);
 			writtenBytes = 0;
+			destinationHasCapacity$1 = !0;
 			try {
 				if (!(0 < request.pendingRootTasks)) {
 					var i, completedRootSegment = request.completedRootSegment;
@@ -12783,7 +17124,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 									resumableState$jscomp$0.instructions |= 32;
 									var shellId = "_" + resumableState$jscomp$0.idPrefix + "R_";
 									writeChunk(destination, completedShellIdAttributeStart);
-									writeChunk(destination, stringToChunk(escapeTextForBrowser(shellId)));
+									writeChunk(destination, escapeTextForBrowser(shellId));
 									writeChunk(destination, attributeEnd);
 								}
 								writeChunk(destination, endOfStartTag);
@@ -12821,9 +17162,9 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 						writeChunk(renderState$jscomp$1, endOfStartTag);
 						0 === (resumableState$jscomp$1.instructions & 4) ? (resumableState$jscomp$1.instructions |= 4, writeChunk(renderState$jscomp$1, clientRenderScript1Full)) : writeChunk(renderState$jscomp$1, clientRenderScript1Partial);
 						writeChunk(renderState$jscomp$1, renderState$jscomp$2.boundaryPrefix);
-						writeChunk(renderState$jscomp$1, stringToChunk(id.toString(16)));
+						writeChunk(renderState$jscomp$1, id.toString(16));
 						writeChunk(renderState$jscomp$1, clientRenderScript1A);
-						errorDigest && (writeChunk(renderState$jscomp$1, clientRenderErrorScriptArgInterstitial), writeChunk(renderState$jscomp$1, stringToChunk(escapeJSStringsForInstructionScripts(errorDigest || ""))));
+						errorDigest && (writeChunk(renderState$jscomp$1, clientRenderErrorScriptArgInterstitial), writeChunk(renderState$jscomp$1, escapeJSStringsForInstructionScripts(errorDigest || "")));
 						var JSCompiler_inline_result = writeChunkAndReturn(renderState$jscomp$1, clientRenderScriptEnd);
 						if (!JSCompiler_inline_result) {
 							request.destination = null;
@@ -12844,7 +17185,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 					completeWriting(destination);
 					currentView = /* @__PURE__ */ new Uint8Array(2048);
 					writtenBytes = 0;
-					flushingPartialBoundaries = !0;
+					flushingPartialBoundaries = destinationHasCapacity$1 = !0;
 					var partialBoundaries = request.partialBoundaries;
 					for (i = 0; i < partialBoundaries.length; i++) {
 						var boundary$70 = partialBoundaries[i];
@@ -12883,32 +17224,30 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 					largeBoundaries.splice(0, i);
 				}
 			} finally {
-				flushingPartialBoundaries = !1, 0 === request.allPendingTasks && 0 === request.clientRenderedBoundaries.length && 0 === request.completedBoundaries.length ? (request.flushScheduled = !1, i = request.resumableState, i.hasBody && writeChunk(destination, endChunkForTag("body")), i.hasHtml && writeChunk(destination, endChunkForTag("html")), completeWriting(destination), request.status = 14, destination.close(), request.destination = null) : completeWriting(destination);
+				flushingPartialBoundaries = !1, 0 === request.allPendingTasks && 0 === request.clientRenderedBoundaries.length && 0 === request.completedBoundaries.length ? (request.flushScheduled = !1, i = request.resumableState, i.hasBody && writeChunk(destination, endChunkForTag("body")), i.hasHtml && writeChunk(destination, endChunkForTag("html")), completeWriting(destination), flushBuffered(destination), request.status = 14, destination.end(), request.destination = null) : (completeWriting(destination), flushBuffered(destination));
 			}
 		}
 		function startWork(request) {
 			request.flushScheduled = null !== request.destination;
-			supportsRequestStorage ? scheduleMicrotask(function() {
+			scheduleMicrotask(function() {
 				return requestStorage.run(request, performWork, request);
-			}) : scheduleMicrotask(function() {
-				return performWork(request);
 			});
-			setTimeout(function() {
+			setImmediate(function() {
 				10 === request.status && (request.status = 11);
-				null === request.trackedPostpones && (supportsRequestStorage ? requestStorage.run(request, enqueueEarlyPreloadsAfterInitialWork, request) : enqueueEarlyPreloadsAfterInitialWork(request));
-			}, 0);
+				null === request.trackedPostpones && requestStorage.run(request, enqueueEarlyPreloadsAfterInitialWork, request);
+			});
 		}
 		function enqueueEarlyPreloadsAfterInitialWork(request) {
 			safelyEmitEarlyPreloads(request, 0 === request.pendingRootTasks);
 		}
 		function enqueueFlush(request) {
-			!1 === request.flushScheduled && 0 === request.pingedTasks.length && null !== request.destination && (request.flushScheduled = !0, setTimeout(function() {
+			!1 === request.flushScheduled && 0 === request.pingedTasks.length && null !== request.destination && (request.flushScheduled = !0, setImmediate(function() {
 				var destination = request.destination;
 				destination ? flushCompletedQueues(request, destination) : request.flushScheduled = !1;
-			}, 0));
+			}));
 		}
 		function startFlowing(request, destination) {
-			if (13 === request.status) request.status = 14, closeWithError(destination, request.fatalError);
+			if (13 === request.status) request.status = 14, destination.destroy(request.fatalError);
 			else if (14 !== request.status && null === request.destination) {
 				request.destination = destination;
 				try {
@@ -12990,7 +17329,68 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 			if ("19.2.8" !== isomorphicReactPackageVersion) throw Error("Incompatible React versions: The \"react\" and \"react-dom\" packages must have the exact same version. Instead got:\n  - react:      " + (isomorphicReactPackageVersion + "\n  - react-dom:  19.2.8\nLearn more: https://react.dev/warnings/version-mismatch"));
 		}
 		ensureCorrectIsomorphicReactVersion();
+		function createDrainHandler(destination, request) {
+			return function() {
+				return startFlowing(request, destination);
+			};
+		}
+		function createCancelHandler(request, reason) {
+			return function() {
+				request.destination = null;
+				abort(request, Error(reason));
+			};
+		}
+		function createRequestImpl(children, options) {
+			var resumableState = createResumableState(options ? options.identifierPrefix : void 0, options ? options.unstable_externalRuntimeSrc : void 0, options ? options.bootstrapScriptContent : void 0, options ? options.bootstrapScripts : void 0, options ? options.bootstrapModules : void 0);
+			return createRequest(children, resumableState, createRenderState(resumableState, options ? options.nonce : void 0, options ? options.unstable_externalRuntimeSrc : void 0, options ? options.importMap : void 0, options ? options.onHeaders : void 0, options ? options.maxHeadersLength : void 0), createRootFormatContext(options ? options.namespaceURI : void 0), options ? options.progressiveChunkSize : void 0, options ? options.onError : void 0, options ? options.onAllReady : void 0, options ? options.onShellReady : void 0, options ? options.onShellError : void 0, void 0, options ? options.onPostpone : void 0, options ? options.formState : void 0);
+		}
+		function createFakeWritableFromReadableStreamController$1(controller) {
+			return {
+				write: function(chunk) {
+					"string" === typeof chunk && (chunk = textEncoder.encode(chunk));
+					controller.enqueue(chunk);
+					return !0;
+				},
+				end: function() {
+					controller.close();
+				},
+				destroy: function(error) {
+					"function" === typeof controller.error ? controller.error(error) : controller.close();
+				}
+			};
+		}
+		function resumeRequestImpl(children, postponedState, options) {
+			return resumeRequest(children, postponedState, createRenderState(postponedState.resumableState, options ? options.nonce : void 0, void 0, void 0, void 0, void 0), options ? options.onError : void 0, options ? options.onAllReady : void 0, options ? options.onShellReady : void 0, options ? options.onShellError : void 0, void 0, options ? options.onPostpone : void 0);
+		}
 		ensureCorrectIsomorphicReactVersion();
+		function createFakeWritableFromReadableStreamController(controller) {
+			return {
+				write: function(chunk) {
+					"string" === typeof chunk && (chunk = textEncoder.encode(chunk));
+					controller.enqueue(chunk);
+					return !0;
+				},
+				end: function() {
+					controller.close();
+				},
+				destroy: function(error) {
+					"function" === typeof controller.error ? controller.error(error) : controller.close();
+				}
+			};
+		}
+		function createFakeWritableFromReadable(readable) {
+			return {
+				write: function(chunk) {
+					return readable.push(chunk);
+				},
+				end: function() {
+					readable.push(null);
+				},
+				destroy: function(error) {
+					readable.destroy(error);
+				}
+			};
+		}
 		exports.prerender = function(children, options) {
 			return new Promise(function(resolve, reject) {
 				var onHeaders = options ? options.onHeaders : void 0, onHeadersImpl;
@@ -12998,10 +17398,13 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 					onHeaders(new Headers(headersDescriptor));
 				});
 				var resources = createResumableState(options ? options.identifierPrefix : void 0, options ? options.unstable_externalRuntimeSrc : void 0, options ? options.bootstrapScriptContent : void 0, options ? options.bootstrapScripts : void 0, options ? options.bootstrapModules : void 0), request = createPrerenderRequest(children, resources, createRenderState(resources, void 0, options ? options.unstable_externalRuntimeSrc : void 0, options ? options.importMap : void 0, onHeadersImpl, options ? options.maxHeadersLength : void 0), createRootFormatContext(options ? options.namespaceURI : void 0), options ? options.progressiveChunkSize : void 0, options ? options.onError : void 0, function() {
-					var stream = new ReadableStream({
+					var writable, stream = new ReadableStream({
 						type: "bytes",
-						pull: function(controller) {
-							startFlowing(request, controller);
+						start: function(controller) {
+							writable = createFakeWritableFromReadableStreamController(controller);
+						},
+						pull: function() {
+							startFlowing(request, writable);
 						},
 						cancel: function(reason) {
 							request.destination = null;
@@ -13028,6 +17431,51 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 				startWork(request);
 			});
 		};
+		exports.prerenderToNodeStream = function(children, options) {
+			return new Promise(function(resolve, reject) {
+				var resumableState = createResumableState(options ? options.identifierPrefix : void 0, options ? options.unstable_externalRuntimeSrc : void 0, options ? options.bootstrapScriptContent : void 0, options ? options.bootstrapScripts : void 0, options ? options.bootstrapModules : void 0), request = createPrerenderRequest(children, resumableState, createRenderState(resumableState, void 0, options ? options.unstable_externalRuntimeSrc : void 0, options ? options.importMap : void 0, options ? options.onHeaders : void 0, options ? options.maxHeadersLength : void 0), createRootFormatContext(options ? options.namespaceURI : void 0), options ? options.progressiveChunkSize : void 0, options ? options.onError : void 0, function() {
+					var readable = new stream.Readable({ read: function() {
+						startFlowing(request, writable);
+					} }), writable = createFakeWritableFromReadable(readable);
+					readable = {
+						postponed: getPostponedState(request),
+						prelude: readable
+					};
+					resolve(readable);
+				}, void 0, void 0, reject, options ? options.onPostpone : void 0);
+				if (options && options.signal) {
+					var signal = options.signal;
+					if (signal.aborted) abort(request, signal.reason);
+					else {
+						var listener = function() {
+							abort(request, signal.reason);
+							signal.removeEventListener("abort", listener);
+						};
+						signal.addEventListener("abort", listener);
+					}
+				}
+				startWork(request);
+			});
+		};
+		exports.renderToPipeableStream = function(children, options) {
+			var request = createRequestImpl(children, options), hasStartedFlowing = !1;
+			startWork(request);
+			return {
+				pipe: function(destination) {
+					if (hasStartedFlowing) throw Error("React currently only supports piping to one writable stream.");
+					hasStartedFlowing = !0;
+					safelyEmitEarlyPreloads(request, null === request.trackedPostpones ? 0 === request.pendingRootTasks : null === request.completedRootSegment ? 0 === request.pendingRootTasks : 5 !== request.completedRootSegment.status);
+					startFlowing(request, destination);
+					destination.on("drain", createDrainHandler(destination, request));
+					destination.on("error", createCancelHandler(request, "The destination stream errored while writing data."));
+					destination.on("close", createCancelHandler(request, "The destination stream closed early."));
+					return destination;
+				},
+				abort: function(reason) {
+					abort(request, reason);
+				}
+			};
+		};
 		exports.renderToReadableStream = function(children, options) {
 			return new Promise(function(resolve, reject) {
 				var onFatalError, onAllReady, allReady = new Promise(function(res, rej) {
@@ -13038,10 +17486,13 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 					onHeaders(new Headers(headersDescriptor));
 				});
 				var resumableState = createResumableState(options ? options.identifierPrefix : void 0, options ? options.unstable_externalRuntimeSrc : void 0, options ? options.bootstrapScriptContent : void 0, options ? options.bootstrapScripts : void 0, options ? options.bootstrapModules : void 0), request = createRequest(children, resumableState, createRenderState(resumableState, options ? options.nonce : void 0, options ? options.unstable_externalRuntimeSrc : void 0, options ? options.importMap : void 0, onHeadersImpl, options ? options.maxHeadersLength : void 0), createRootFormatContext(options ? options.namespaceURI : void 0), options ? options.progressiveChunkSize : void 0, options ? options.onError : void 0, onAllReady, function() {
-					var stream = new ReadableStream({
+					var writable, stream = new ReadableStream({
 						type: "bytes",
-						pull: function(controller) {
-							startFlowing(request, controller);
+						start: function(controller) {
+							writable = createFakeWritableFromReadableStreamController$1(controller);
+						},
+						pull: function() {
+							startFlowing(request, writable);
 						},
 						cancel: function(reason) {
 							request.destination = null;
@@ -13074,10 +17525,13 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 					onAllReady = res;
 					onFatalError = rej;
 				}), request = resumeRequest(children, postponedState, createRenderState(postponedState.resumableState, options ? options.nonce : void 0, void 0, void 0, void 0, void 0), options ? options.onError : void 0, onAllReady, function() {
-					var stream = new ReadableStream({
+					var writable, stream = new ReadableStream({
 						type: "bytes",
-						pull: function(controller) {
-							startFlowing(request, controller);
+						start: function(controller) {
+							writable = createFakeWritableFromReadableStreamController$1(controller);
+						},
+						pull: function() {
+							startFlowing(request, writable);
 						},
 						cancel: function(reason) {
 							request.destination = null;
@@ -13107,10 +17561,13 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 		exports.resumeAndPrerender = function(children, postponedState, options) {
 			return new Promise(function(resolve, reject) {
 				var request = resumeAndPrerenderRequest(children, postponedState, createRenderState(postponedState.resumableState, void 0, void 0, void 0, void 0, void 0), options ? options.onError : void 0, function() {
-					var stream = new ReadableStream({
+					var writable, stream = new ReadableStream({
 						type: "bytes",
-						pull: function(controller) {
-							startFlowing(request, controller);
+						start: function(controller) {
+							writable = createFakeWritableFromReadableStreamController(controller);
+						},
+						pull: function() {
+							startFlowing(request, writable);
 						},
 						cancel: function(reason) {
 							request.destination = null;
@@ -13137,3907 +17594,62 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 				startWork(request);
 			});
 		};
-		exports.version = "19.2.8";
-	}));
-	require_react_dom_server_legacy_browser_production = /* @__PURE__ */ __commonJSMin(((exports) => {
-		var React = require_react();
-		var ReactDOM = require_react_dom();
-		function formatProdErrorMessage(code) {
-			var url = "https://react.dev/errors/" + code;
-			if (1 < arguments.length) {
-				url += "?args[]=" + encodeURIComponent(arguments[1]);
-				for (var i = 2; i < arguments.length; i++) url += "&args[]=" + encodeURIComponent(arguments[i]);
-			}
-			return "Minified React error #" + code + "; visit " + url + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
-		}
-		var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
-		var REACT_PORTAL_TYPE = Symbol.for("react.portal");
-		var REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
-		var REACT_STRICT_MODE_TYPE = Symbol.for("react.strict_mode");
-		var REACT_PROFILER_TYPE = Symbol.for("react.profiler");
-		var REACT_CONSUMER_TYPE = Symbol.for("react.consumer");
-		var REACT_CONTEXT_TYPE = Symbol.for("react.context");
-		var REACT_FORWARD_REF_TYPE = Symbol.for("react.forward_ref");
-		var REACT_SUSPENSE_TYPE = Symbol.for("react.suspense");
-		var REACT_SUSPENSE_LIST_TYPE = Symbol.for("react.suspense_list");
-		var REACT_MEMO_TYPE = Symbol.for("react.memo");
-		var REACT_LAZY_TYPE = Symbol.for("react.lazy");
-		var REACT_SCOPE_TYPE = Symbol.for("react.scope");
-		var REACT_ACTIVITY_TYPE = Symbol.for("react.activity");
-		var REACT_LEGACY_HIDDEN_TYPE = Symbol.for("react.legacy_hidden");
-		var REACT_MEMO_CACHE_SENTINEL = Symbol.for("react.memo_cache_sentinel");
-		var REACT_VIEW_TRANSITION_TYPE = Symbol.for("react.view_transition");
-		var MAYBE_ITERATOR_SYMBOL = Symbol.iterator;
-		function getIteratorFn(maybeIterable) {
-			if (null === maybeIterable || "object" !== typeof maybeIterable) return null;
-			maybeIterable = MAYBE_ITERATOR_SYMBOL && maybeIterable[MAYBE_ITERATOR_SYMBOL] || maybeIterable["@@iterator"];
-			return "function" === typeof maybeIterable ? maybeIterable : null;
-		}
-		var isArrayImpl = Array.isArray;
-		function murmurhash3_32_gc(key, seed) {
-			var remainder = key.length & 3;
-			var bytes = key.length - remainder;
-			var h1 = seed;
-			for (seed = 0; seed < bytes;) {
-				var k1 = key.charCodeAt(seed) & 255 | (key.charCodeAt(++seed) & 255) << 8 | (key.charCodeAt(++seed) & 255) << 16 | (key.charCodeAt(++seed) & 255) << 24;
-				++seed;
-				k1 = 3432918353 * (k1 & 65535) + ((3432918353 * (k1 >>> 16) & 65535) << 16) & 4294967295;
-				k1 = k1 << 15 | k1 >>> 17;
-				k1 = 461845907 * (k1 & 65535) + ((461845907 * (k1 >>> 16) & 65535) << 16) & 4294967295;
-				h1 ^= k1;
-				h1 = h1 << 13 | h1 >>> 19;
-				h1 = 5 * (h1 & 65535) + ((5 * (h1 >>> 16) & 65535) << 16) & 4294967295;
-				h1 = (h1 & 65535) + 27492 + (((h1 >>> 16) + 58964 & 65535) << 16);
-			}
-			k1 = 0;
-			switch (remainder) {
-				case 3: k1 ^= (key.charCodeAt(seed + 2) & 255) << 16;
-				case 2: k1 ^= (key.charCodeAt(seed + 1) & 255) << 8;
-				case 1: k1 ^= key.charCodeAt(seed) & 255, k1 = 3432918353 * (k1 & 65535) + ((3432918353 * (k1 >>> 16) & 65535) << 16) & 4294967295, k1 = k1 << 15 | k1 >>> 17, h1 ^= 461845907 * (k1 & 65535) + ((461845907 * (k1 >>> 16) & 65535) << 16) & 4294967295;
-			}
-			h1 ^= key.length;
-			h1 ^= h1 >>> 16;
-			h1 = 2246822507 * (h1 & 65535) + ((2246822507 * (h1 >>> 16) & 65535) << 16) & 4294967295;
-			h1 ^= h1 >>> 13;
-			h1 = 3266489909 * (h1 & 65535) + ((3266489909 * (h1 >>> 16) & 65535) << 16) & 4294967295;
-			return (h1 ^ h1 >>> 16) >>> 0;
-		}
-		var assign = Object.assign;
-		var hasOwnProperty = Object.prototype.hasOwnProperty;
-		var VALID_ATTRIBUTE_NAME_REGEX = RegExp("^[:A-Z_a-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD][:A-Z_a-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD\\-.0-9\\u00B7\\u0300-\\u036F\\u203F-\\u2040]*$");
-		var illegalAttributeNameCache = {};
-		var validatedAttributeNameCache = {};
-		function isAttributeNameSafe(attributeName) {
-			if (hasOwnProperty.call(validatedAttributeNameCache, attributeName)) return !0;
-			if (hasOwnProperty.call(illegalAttributeNameCache, attributeName)) return !1;
-			if (VALID_ATTRIBUTE_NAME_REGEX.test(attributeName)) return validatedAttributeNameCache[attributeName] = !0;
-			illegalAttributeNameCache[attributeName] = !0;
-			return !1;
-		}
-		var unitlessNumbers = new Set("animationIterationCount aspectRatio borderImageOutset borderImageSlice borderImageWidth boxFlex boxFlexGroup boxOrdinalGroup columnCount columns flex flexGrow flexPositive flexShrink flexNegative flexOrder gridArea gridRow gridRowEnd gridRowSpan gridRowStart gridColumn gridColumnEnd gridColumnSpan gridColumnStart fontWeight lineClamp lineHeight opacity order orphans scale tabSize widows zIndex zoom fillOpacity floodOpacity stopOpacity strokeDasharray strokeDashoffset strokeMiterlimit strokeOpacity strokeWidth MozAnimationIterationCount MozBoxFlex MozBoxFlexGroup MozLineClamp msAnimationIterationCount msFlex msZoom msFlexGrow msFlexNegative msFlexOrder msFlexPositive msFlexShrink msGridColumn msGridColumnSpan msGridRow msGridRowSpan WebkitAnimationIterationCount WebkitBoxFlex WebKitBoxFlexGroup WebkitBoxOrdinalGroup WebkitColumnCount WebkitColumns WebkitFlex WebkitFlexGrow WebkitFlexPositive WebkitFlexShrink WebkitLineClamp".split(" "));
-		var aliases = /* @__PURE__ */ new Map([
-			["acceptCharset", "accept-charset"],
-			["htmlFor", "for"],
-			["httpEquiv", "http-equiv"],
-			["crossOrigin", "crossorigin"],
-			["accentHeight", "accent-height"],
-			["alignmentBaseline", "alignment-baseline"],
-			["arabicForm", "arabic-form"],
-			["baselineShift", "baseline-shift"],
-			["capHeight", "cap-height"],
-			["clipPath", "clip-path"],
-			["clipRule", "clip-rule"],
-			["colorInterpolation", "color-interpolation"],
-			["colorInterpolationFilters", "color-interpolation-filters"],
-			["colorProfile", "color-profile"],
-			["colorRendering", "color-rendering"],
-			["dominantBaseline", "dominant-baseline"],
-			["enableBackground", "enable-background"],
-			["fillOpacity", "fill-opacity"],
-			["fillRule", "fill-rule"],
-			["floodColor", "flood-color"],
-			["floodOpacity", "flood-opacity"],
-			["fontFamily", "font-family"],
-			["fontSize", "font-size"],
-			["fontSizeAdjust", "font-size-adjust"],
-			["fontStretch", "font-stretch"],
-			["fontStyle", "font-style"],
-			["fontVariant", "font-variant"],
-			["fontWeight", "font-weight"],
-			["glyphName", "glyph-name"],
-			["glyphOrientationHorizontal", "glyph-orientation-horizontal"],
-			["glyphOrientationVertical", "glyph-orientation-vertical"],
-			["horizAdvX", "horiz-adv-x"],
-			["horizOriginX", "horiz-origin-x"],
-			["imageRendering", "image-rendering"],
-			["letterSpacing", "letter-spacing"],
-			["lightingColor", "lighting-color"],
-			["markerEnd", "marker-end"],
-			["markerMid", "marker-mid"],
-			["markerStart", "marker-start"],
-			["overlinePosition", "overline-position"],
-			["overlineThickness", "overline-thickness"],
-			["paintOrder", "paint-order"],
-			["panose-1", "panose-1"],
-			["pointerEvents", "pointer-events"],
-			["renderingIntent", "rendering-intent"],
-			["shapeRendering", "shape-rendering"],
-			["stopColor", "stop-color"],
-			["stopOpacity", "stop-opacity"],
-			["strikethroughPosition", "strikethrough-position"],
-			["strikethroughThickness", "strikethrough-thickness"],
-			["strokeDasharray", "stroke-dasharray"],
-			["strokeDashoffset", "stroke-dashoffset"],
-			["strokeLinecap", "stroke-linecap"],
-			["strokeLinejoin", "stroke-linejoin"],
-			["strokeMiterlimit", "stroke-miterlimit"],
-			["strokeOpacity", "stroke-opacity"],
-			["strokeWidth", "stroke-width"],
-			["textAnchor", "text-anchor"],
-			["textDecoration", "text-decoration"],
-			["textRendering", "text-rendering"],
-			["transformOrigin", "transform-origin"],
-			["underlinePosition", "underline-position"],
-			["underlineThickness", "underline-thickness"],
-			["unicodeBidi", "unicode-bidi"],
-			["unicodeRange", "unicode-range"],
-			["unitsPerEm", "units-per-em"],
-			["vAlphabetic", "v-alphabetic"],
-			["vHanging", "v-hanging"],
-			["vIdeographic", "v-ideographic"],
-			["vMathematical", "v-mathematical"],
-			["vectorEffect", "vector-effect"],
-			["vertAdvY", "vert-adv-y"],
-			["vertOriginX", "vert-origin-x"],
-			["vertOriginY", "vert-origin-y"],
-			["wordSpacing", "word-spacing"],
-			["writingMode", "writing-mode"],
-			["xmlnsXlink", "xmlns:xlink"],
-			["xHeight", "x-height"]
-		]);
-		var matchHtmlRegExp = /["'&<>]/;
-		function escapeTextForBrowser(text) {
-			if ("boolean" === typeof text || "number" === typeof text || "bigint" === typeof text) return "" + text;
-			text = "" + text;
-			var match = matchHtmlRegExp.exec(text);
-			if (match) {
-				var html = "", index, lastIndex = 0;
-				for (index = match.index; index < text.length; index++) {
-					switch (text.charCodeAt(index)) {
-						case 34:
-							match = "&quot;";
-							break;
-						case 38:
-							match = "&amp;";
-							break;
-						case 39:
-							match = "&#x27;";
-							break;
-						case 60:
-							match = "&lt;";
-							break;
-						case 62:
-							match = "&gt;";
-							break;
-						default: continue;
-					}
-					lastIndex !== index && (html += text.slice(lastIndex, index));
-					lastIndex = index + 1;
-					html += match;
-				}
-				text = lastIndex !== index ? html + text.slice(lastIndex, index) : html;
-			}
-			return text;
-		}
-		var uppercasePattern = /([A-Z])/g;
-		var msPattern = /^ms-/;
-		var isJavaScriptProtocol = /^[\u0000-\u001F ]*j[\r\n\t]*a[\r\n\t]*v[\r\n\t]*a[\r\n\t]*s[\r\n\t]*c[\r\n\t]*r[\r\n\t]*i[\r\n\t]*p[\r\n\t]*t[\r\n\t]*:/i;
-		function sanitizeURL(url) {
-			return isJavaScriptProtocol.test("" + url) ? "javascript:throw new Error('React has blocked a javascript: URL as a security precaution.')" : url;
-		}
-		var ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
-		var ReactDOMSharedInternals = ReactDOM.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
-		var sharedNotPendingObject = {
-			pending: !1,
-			data: null,
-			method: null,
-			action: null
-		};
-		var previousDispatcher = ReactDOMSharedInternals.d;
-		ReactDOMSharedInternals.d = {
-			f: previousDispatcher.f,
-			r: previousDispatcher.r,
-			D: prefetchDNS,
-			C: preconnect,
-			L: preload,
-			m: preloadModule,
-			X: preinitScript,
-			S: preinitStyle,
-			M: preinitModuleScript
-		};
-		var PRELOAD_NO_CREDS = [];
-		var currentlyFlushingRenderState = null;
-		var scriptRegex = /(<\/|<)(s)(cript)/gi;
-		function scriptReplacer(match, prefix, s, suffix) {
-			return "" + prefix + ("s" === s ? "\\u0073" : "\\u0053") + suffix;
-		}
-		function createResumableState(identifierPrefix, externalRuntimeConfig, bootstrapScriptContent, bootstrapScripts, bootstrapModules) {
-			return {
-				idPrefix: void 0 === identifierPrefix ? "" : identifierPrefix,
-				nextFormID: 0,
-				streamingFormat: 0,
-				bootstrapScriptContent,
-				bootstrapScripts,
-				bootstrapModules,
-				instructions: 0,
-				hasBody: !1,
-				hasHtml: !1,
-				unknownResources: {},
-				dnsResources: {},
-				connectResources: {
-					default: {},
-					anonymous: {},
-					credentials: {}
-				},
-				imageResources: {},
-				styleResources: {},
-				scriptResources: {},
-				moduleUnknownResources: {},
-				moduleScriptResources: {}
-			};
-		}
-		function createFormatContext(insertionMode, selectedValue, tagScope, viewTransition) {
-			return {
-				insertionMode,
-				selectedValue,
-				tagScope,
-				viewTransition
-			};
-		}
-		function getChildFormatContext(parentContext, type, props) {
-			var subtreeScope = parentContext.tagScope & -25;
-			switch (type) {
-				case "noscript": return createFormatContext(2, null, subtreeScope | 1, null);
-				case "select": return createFormatContext(2, null != props.value ? props.value : props.defaultValue, subtreeScope, null);
-				case "svg": return createFormatContext(4, null, subtreeScope, null);
-				case "picture": return createFormatContext(2, null, subtreeScope | 2, null);
-				case "math": return createFormatContext(5, null, subtreeScope, null);
-				case "foreignObject": return createFormatContext(2, null, subtreeScope, null);
-				case "table": return createFormatContext(6, null, subtreeScope, null);
-				case "thead":
-				case "tbody":
-				case "tfoot": return createFormatContext(7, null, subtreeScope, null);
-				case "colgroup": return createFormatContext(9, null, subtreeScope, null);
-				case "tr": return createFormatContext(8, null, subtreeScope, null);
-				case "head":
-					if (2 > parentContext.insertionMode) return createFormatContext(3, null, subtreeScope, null);
-					break;
-				case "html": if (0 === parentContext.insertionMode) return createFormatContext(1, null, subtreeScope, null);
-			}
-			return 6 <= parentContext.insertionMode || 2 > parentContext.insertionMode ? createFormatContext(2, null, subtreeScope, null) : parentContext.tagScope !== subtreeScope ? createFormatContext(parentContext.insertionMode, parentContext.selectedValue, subtreeScope, null) : parentContext;
-		}
-		function getSuspenseViewTransition(parentViewTransition) {
-			return null === parentViewTransition ? null : {
-				update: parentViewTransition.update,
-				enter: "none",
-				exit: "none",
-				share: parentViewTransition.update,
-				name: parentViewTransition.autoName,
-				autoName: parentViewTransition.autoName,
-				nameIdx: 0
-			};
-		}
-		function getSuspenseFallbackFormatContext(resumableState, parentContext) {
-			parentContext.tagScope & 32 && (resumableState.instructions |= 128);
-			return createFormatContext(parentContext.insertionMode, parentContext.selectedValue, parentContext.tagScope | 12, getSuspenseViewTransition(parentContext.viewTransition));
-		}
-		function getSuspenseContentFormatContext(resumableState, parentContext) {
-			resumableState = getSuspenseViewTransition(parentContext.viewTransition);
-			var subtreeScope = parentContext.tagScope | 16;
-			null !== resumableState && "none" !== resumableState.share && (subtreeScope |= 64);
-			return createFormatContext(parentContext.insertionMode, parentContext.selectedValue, subtreeScope, resumableState);
-		}
-		var styleNameCache = /* @__PURE__ */ new Map();
-		function pushStyleAttribute(target, style) {
-			if ("object" !== typeof style) throw Error(formatProdErrorMessage(62));
-			var isFirst = !0, styleName;
-			for (styleName in style) if (hasOwnProperty.call(style, styleName)) {
-				var styleValue = style[styleName];
-				if (null != styleValue && "boolean" !== typeof styleValue && "" !== styleValue) {
-					if (0 === styleName.indexOf("--")) {
-						var nameChunk = escapeTextForBrowser(styleName);
-						styleValue = escapeTextForBrowser(("" + styleValue).trim());
-					} else nameChunk = styleNameCache.get(styleName), void 0 === nameChunk && (nameChunk = escapeTextForBrowser(styleName.replace(uppercasePattern, "-$1").toLowerCase().replace(msPattern, "-ms-")), styleNameCache.set(styleName, nameChunk)), styleValue = "number" === typeof styleValue ? 0 === styleValue || unitlessNumbers.has(styleName) ? "" + styleValue : styleValue + "px" : escapeTextForBrowser(("" + styleValue).trim());
-					isFirst ? (isFirst = !1, target.push(" style=\"", nameChunk, ":", styleValue)) : target.push(";", nameChunk, ":", styleValue);
-				}
-			}
-			isFirst || target.push("\"");
-		}
-		function pushBooleanAttribute(target, name, value) {
-			value && "function" !== typeof value && "symbol" !== typeof value && target.push(" ", name, "=\"\"");
-		}
-		function pushStringAttribute(target, name, value) {
-			"function" !== typeof value && "symbol" !== typeof value && "boolean" !== typeof value && target.push(" ", name, "=\"", escapeTextForBrowser(value), "\"");
-		}
-		var actionJavaScriptURL = escapeTextForBrowser("javascript:throw new Error('React form unexpectedly submitted.')");
-		function pushAdditionalFormField(value, key) {
-			this.push("<input type=\"hidden\"");
-			validateAdditionalFormField(value);
-			pushStringAttribute(this, "name", key);
-			pushStringAttribute(this, "value", value);
-			this.push("/>");
-		}
-		function validateAdditionalFormField(value) {
-			if ("string" !== typeof value) throw Error(formatProdErrorMessage(480));
-		}
-		function getCustomFormFields(resumableState, formAction) {
-			if ("function" === typeof formAction.$$FORM_ACTION) {
-				var id = resumableState.nextFormID++;
-				resumableState = resumableState.idPrefix + id;
-				try {
-					var customFields = formAction.$$FORM_ACTION(resumableState);
-					if (customFields) customFields.data?.forEach(validateAdditionalFormField);
-					return customFields;
-				} catch (x) {
-					if ("object" === typeof x && null !== x && "function" === typeof x.then) throw x;
-				}
-			}
-			return null;
-		}
-		function pushFormActionAttribute(target, resumableState, renderState, formAction, formEncType, formMethod, formTarget, name) {
-			var formData = null;
-			if ("function" === typeof formAction) {
-				var customFields = getCustomFormFields(resumableState, formAction);
-				null !== customFields ? (name = customFields.name, formAction = customFields.action || "", formEncType = customFields.encType, formMethod = customFields.method, formTarget = customFields.target, formData = customFields.data) : (target.push(" ", "formAction", "=\"", actionJavaScriptURL, "\""), formTarget = formMethod = formEncType = formAction = name = null, injectFormReplayingRuntime(resumableState, renderState));
-			}
-			null != name && pushAttribute(target, "name", name);
-			null != formAction && pushAttribute(target, "formAction", formAction);
-			null != formEncType && pushAttribute(target, "formEncType", formEncType);
-			null != formMethod && pushAttribute(target, "formMethod", formMethod);
-			null != formTarget && pushAttribute(target, "formTarget", formTarget);
-			return formData;
-		}
-		function pushAttribute(target, name, value) {
-			switch (name) {
-				case "className":
-					pushStringAttribute(target, "class", value);
-					break;
-				case "tabIndex":
-					pushStringAttribute(target, "tabindex", value);
-					break;
-				case "dir":
-				case "role":
-				case "viewBox":
-				case "width":
-				case "height":
-					pushStringAttribute(target, name, value);
-					break;
-				case "style":
-					pushStyleAttribute(target, value);
-					break;
-				case "src":
-				case "href": if ("" === value) break;
-				case "action":
-				case "formAction":
-					if (null == value || "function" === typeof value || "symbol" === typeof value || "boolean" === typeof value) break;
-					value = sanitizeURL("" + value);
-					target.push(" ", name, "=\"", escapeTextForBrowser(value), "\"");
-					break;
-				case "defaultValue":
-				case "defaultChecked":
-				case "innerHTML":
-				case "suppressContentEditableWarning":
-				case "suppressHydrationWarning":
-				case "ref": break;
-				case "autoFocus":
-				case "multiple":
-				case "muted":
-					pushBooleanAttribute(target, name.toLowerCase(), value);
-					break;
-				case "xlinkHref":
-					if ("function" === typeof value || "symbol" === typeof value || "boolean" === typeof value) break;
-					value = sanitizeURL("" + value);
-					target.push(" ", "xlink:href", "=\"", escapeTextForBrowser(value), "\"");
-					break;
-				case "contentEditable":
-				case "spellCheck":
-				case "draggable":
-				case "value":
-				case "autoReverse":
-				case "externalResourcesRequired":
-				case "focusable":
-				case "preserveAlpha":
-					"function" !== typeof value && "symbol" !== typeof value && target.push(" ", name, "=\"", escapeTextForBrowser(value), "\"");
-					break;
-				case "inert":
-				case "allowFullScreen":
-				case "async":
-				case "autoPlay":
-				case "controls":
-				case "default":
-				case "defer":
-				case "disabled":
-				case "disablePictureInPicture":
-				case "disableRemotePlayback":
-				case "formNoValidate":
-				case "hidden":
-				case "loop":
-				case "noModule":
-				case "noValidate":
-				case "open":
-				case "playsInline":
-				case "readOnly":
-				case "required":
-				case "reversed":
-				case "scoped":
-				case "seamless":
-				case "itemScope":
-					value && "function" !== typeof value && "symbol" !== typeof value && target.push(" ", name, "=\"\"");
-					break;
-				case "capture":
-				case "download":
-					!0 === value ? target.push(" ", name, "=\"\"") : !1 !== value && "function" !== typeof value && "symbol" !== typeof value && target.push(" ", name, "=\"", escapeTextForBrowser(value), "\"");
-					break;
-				case "cols":
-				case "rows":
-				case "size":
-				case "span":
-					"function" !== typeof value && "symbol" !== typeof value && !isNaN(value) && 1 <= value && target.push(" ", name, "=\"", escapeTextForBrowser(value), "\"");
-					break;
-				case "rowSpan":
-				case "start":
-					"function" === typeof value || "symbol" === typeof value || isNaN(value) || target.push(" ", name, "=\"", escapeTextForBrowser(value), "\"");
-					break;
-				case "xlinkActuate":
-					pushStringAttribute(target, "xlink:actuate", value);
-					break;
-				case "xlinkArcrole":
-					pushStringAttribute(target, "xlink:arcrole", value);
-					break;
-				case "xlinkRole":
-					pushStringAttribute(target, "xlink:role", value);
-					break;
-				case "xlinkShow":
-					pushStringAttribute(target, "xlink:show", value);
-					break;
-				case "xlinkTitle":
-					pushStringAttribute(target, "xlink:title", value);
-					break;
-				case "xlinkType":
-					pushStringAttribute(target, "xlink:type", value);
-					break;
-				case "xmlBase":
-					pushStringAttribute(target, "xml:base", value);
-					break;
-				case "xmlLang":
-					pushStringAttribute(target, "xml:lang", value);
-					break;
-				case "xmlSpace":
-					pushStringAttribute(target, "xml:space", value);
-					break;
-				default: if (!(2 < name.length) || "o" !== name[0] && "O" !== name[0] || "n" !== name[1] && "N" !== name[1]) {
-					if (name = aliases.get(name) || name, isAttributeNameSafe(name)) {
-						switch (typeof value) {
-							case "function":
-							case "symbol": return;
-							case "boolean":
-								var prefix$8 = name.toLowerCase().slice(0, 5);
-								if ("data-" !== prefix$8 && "aria-" !== prefix$8) return;
-						}
-						target.push(" ", name, "=\"", escapeTextForBrowser(value), "\"");
-					}
-				}
-			}
-		}
-		function pushInnerHTML(target, innerHTML, children) {
-			if (null != innerHTML) {
-				if (null != children) throw Error(formatProdErrorMessage(60));
-				if ("object" !== typeof innerHTML || !("__html" in innerHTML)) throw Error(formatProdErrorMessage(61));
-				innerHTML = innerHTML.__html;
-				null !== innerHTML && void 0 !== innerHTML && target.push("" + innerHTML);
-			}
-		}
-		function flattenOptionChildren(children) {
-			var content = "";
-			React.Children.forEach(children, function(child) {
-				null != child && (content += child);
-			});
-			return content;
-		}
-		function injectFormReplayingRuntime(resumableState, renderState) {
-			if (0 === (resumableState.instructions & 16)) {
-				resumableState.instructions |= 16;
-				var preamble = renderState.preamble, bootstrapChunks = renderState.bootstrapChunks;
-				(preamble.htmlChunks || preamble.headChunks) && 0 === bootstrapChunks.length ? (bootstrapChunks.push(renderState.startInlineScript), pushCompletedShellIdAttribute(bootstrapChunks, resumableState), bootstrapChunks.push(">", "addEventListener(\"submit\",function(a){if(!a.defaultPrevented){var c=a.target,d=a.submitter,e=c.action,b=d;if(d){var f=d.getAttribute(\"formAction\");null!=f&&(e=f,b=null)}\"javascript:throw new Error('React form unexpectedly submitted.')\"===e&&(a.preventDefault(),b?(a=document.createElement(\"input\"),a.name=b.name,a.value=b.value,b.parentNode.insertBefore(a,b),b=new FormData(c),a.parentNode.removeChild(a)):b=new FormData(c),a=c.ownerDocument||c,(a.$$reactFormReplay=a.$$reactFormReplay||[]).push(c,d,b))}});", "<\/script>")) : bootstrapChunks.unshift(renderState.startInlineScript, ">", "addEventListener(\"submit\",function(a){if(!a.defaultPrevented){var c=a.target,d=a.submitter,e=c.action,b=d;if(d){var f=d.getAttribute(\"formAction\");null!=f&&(e=f,b=null)}\"javascript:throw new Error('React form unexpectedly submitted.')\"===e&&(a.preventDefault(),b?(a=document.createElement(\"input\"),a.name=b.name,a.value=b.value,b.parentNode.insertBefore(a,b),b=new FormData(c),a.parentNode.removeChild(a)):b=new FormData(c),a=c.ownerDocument||c,(a.$$reactFormReplay=a.$$reactFormReplay||[]).push(c,d,b))}});", "<\/script>");
-			}
-		}
-		function pushLinkImpl(target, props) {
-			target.push(startChunkForTag("link"));
-			for (var propKey in props) if (hasOwnProperty.call(props, propKey)) {
-				var propValue = props[propKey];
-				if (null != propValue) switch (propKey) {
-					case "children":
-					case "dangerouslySetInnerHTML": throw Error(formatProdErrorMessage(399, "link"));
-					default: pushAttribute(target, propKey, propValue);
-				}
-			}
-			target.push("/>");
-			return null;
-		}
-		var styleRegex = /(<\/|<)(s)(tyle)/gi;
-		function styleReplacer(match, prefix, s, suffix) {
-			return "" + prefix + ("s" === s ? "\\73 " : "\\53 ") + suffix;
-		}
-		function pushSelfClosing(target, props, tag) {
-			target.push(startChunkForTag(tag));
-			for (var propKey in props) if (hasOwnProperty.call(props, propKey)) {
-				var propValue = props[propKey];
-				if (null != propValue) switch (propKey) {
-					case "children":
-					case "dangerouslySetInnerHTML": throw Error(formatProdErrorMessage(399, tag));
-					default: pushAttribute(target, propKey, propValue);
-				}
-			}
-			target.push("/>");
-			return null;
-		}
-		function pushTitleImpl(target, props) {
-			target.push(startChunkForTag("title"));
-			var children = null, innerHTML = null, propKey;
-			for (propKey in props) if (hasOwnProperty.call(props, propKey)) {
-				var propValue = props[propKey];
-				if (null != propValue) switch (propKey) {
-					case "children":
-						children = propValue;
-						break;
-					case "dangerouslySetInnerHTML":
-						innerHTML = propValue;
-						break;
-					default: pushAttribute(target, propKey, propValue);
-				}
-			}
-			target.push(">");
-			props = Array.isArray(children) ? 2 > children.length ? children[0] : null : children;
-			"function" !== typeof props && "symbol" !== typeof props && null !== props && void 0 !== props && target.push(escapeTextForBrowser("" + props));
-			pushInnerHTML(target, innerHTML, children);
-			target.push(endChunkForTag("title"));
-			return null;
-		}
-		function pushScriptImpl(target, props) {
-			target.push(startChunkForTag("script"));
-			var children = null, innerHTML = null, propKey;
-			for (propKey in props) if (hasOwnProperty.call(props, propKey)) {
-				var propValue = props[propKey];
-				if (null != propValue) switch (propKey) {
-					case "children":
-						children = propValue;
-						break;
-					case "dangerouslySetInnerHTML":
-						innerHTML = propValue;
-						break;
-					default: pushAttribute(target, propKey, propValue);
-				}
-			}
-			target.push(">");
-			pushInnerHTML(target, innerHTML, children);
-			"string" === typeof children && target.push(("" + children).replace(scriptRegex, scriptReplacer));
-			target.push(endChunkForTag("script"));
-			return null;
-		}
-		function pushStartSingletonElement(target, props, tag) {
-			target.push(startChunkForTag(tag));
-			var innerHTML = tag = null, propKey;
-			for (propKey in props) if (hasOwnProperty.call(props, propKey)) {
-				var propValue = props[propKey];
-				if (null != propValue) switch (propKey) {
-					case "children":
-						tag = propValue;
-						break;
-					case "dangerouslySetInnerHTML":
-						innerHTML = propValue;
-						break;
-					default: pushAttribute(target, propKey, propValue);
-				}
-			}
-			target.push(">");
-			pushInnerHTML(target, innerHTML, tag);
-			return tag;
-		}
-		function pushStartGenericElement(target, props, tag) {
-			target.push(startChunkForTag(tag));
-			var innerHTML = tag = null, propKey;
-			for (propKey in props) if (hasOwnProperty.call(props, propKey)) {
-				var propValue = props[propKey];
-				if (null != propValue) switch (propKey) {
-					case "children":
-						tag = propValue;
-						break;
-					case "dangerouslySetInnerHTML":
-						innerHTML = propValue;
-						break;
-					default: pushAttribute(target, propKey, propValue);
-				}
-			}
-			target.push(">");
-			pushInnerHTML(target, innerHTML, tag);
-			return "string" === typeof tag ? (target.push(escapeTextForBrowser(tag)), null) : tag;
-		}
-		var VALID_TAG_REGEX = /^[a-zA-Z][a-zA-Z:_\.\-\d]*$/;
-		var validatedTagCache = /* @__PURE__ */ new Map();
-		function startChunkForTag(tag) {
-			var tagStartChunk = validatedTagCache.get(tag);
-			if (void 0 === tagStartChunk) {
-				if (!VALID_TAG_REGEX.test(tag)) throw Error(formatProdErrorMessage(65, tag));
-				tagStartChunk = "<" + tag;
-				validatedTagCache.set(tag, tagStartChunk);
-			}
-			return tagStartChunk;
-		}
-		function pushStartInstance(target$jscomp$0, type, props, resumableState, renderState, preambleState, hoistableState, formatContext, textEmbedded) {
-			switch (type) {
-				case "div":
-				case "span":
-				case "svg":
-				case "path": break;
-				case "a":
-					target$jscomp$0.push(startChunkForTag("a"));
-					var children = null, innerHTML = null, propKey;
-					for (propKey in props) if (hasOwnProperty.call(props, propKey)) {
-						var propValue = props[propKey];
-						if (null != propValue) switch (propKey) {
-							case "children":
-								children = propValue;
-								break;
-							case "dangerouslySetInnerHTML":
-								innerHTML = propValue;
-								break;
-							case "href":
-								"" === propValue ? pushStringAttribute(target$jscomp$0, "href", "") : pushAttribute(target$jscomp$0, propKey, propValue);
-								break;
-							default: pushAttribute(target$jscomp$0, propKey, propValue);
-						}
-					}
-					target$jscomp$0.push(">");
-					pushInnerHTML(target$jscomp$0, innerHTML, children);
-					if ("string" === typeof children) {
-						target$jscomp$0.push(escapeTextForBrowser(children));
-						var JSCompiler_inline_result = null;
-					} else JSCompiler_inline_result = children;
-					return JSCompiler_inline_result;
-				case "g":
-				case "p":
-				case "li": break;
-				case "select":
-					target$jscomp$0.push(startChunkForTag("select"));
-					var children$jscomp$0 = null, innerHTML$jscomp$0 = null, propKey$jscomp$0;
-					for (propKey$jscomp$0 in props) if (hasOwnProperty.call(props, propKey$jscomp$0)) {
-						var propValue$jscomp$0 = props[propKey$jscomp$0];
-						if (null != propValue$jscomp$0) switch (propKey$jscomp$0) {
-							case "children":
-								children$jscomp$0 = propValue$jscomp$0;
-								break;
-							case "dangerouslySetInnerHTML":
-								innerHTML$jscomp$0 = propValue$jscomp$0;
-								break;
-							case "defaultValue":
-							case "value": break;
-							default: pushAttribute(target$jscomp$0, propKey$jscomp$0, propValue$jscomp$0);
-						}
-					}
-					target$jscomp$0.push(">");
-					pushInnerHTML(target$jscomp$0, innerHTML$jscomp$0, children$jscomp$0);
-					return children$jscomp$0;
-				case "option":
-					var selectedValue = formatContext.selectedValue;
-					target$jscomp$0.push(startChunkForTag("option"));
-					var children$jscomp$1 = null, value = null, selected = null, innerHTML$jscomp$1 = null, propKey$jscomp$1;
-					for (propKey$jscomp$1 in props) if (hasOwnProperty.call(props, propKey$jscomp$1)) {
-						var propValue$jscomp$1 = props[propKey$jscomp$1];
-						if (null != propValue$jscomp$1) switch (propKey$jscomp$1) {
-							case "children":
-								children$jscomp$1 = propValue$jscomp$1;
-								break;
-							case "selected":
-								selected = propValue$jscomp$1;
-								break;
-							case "dangerouslySetInnerHTML":
-								innerHTML$jscomp$1 = propValue$jscomp$1;
-								break;
-							case "value": value = propValue$jscomp$1;
-							default: pushAttribute(target$jscomp$0, propKey$jscomp$1, propValue$jscomp$1);
-						}
-					}
-					if (null != selectedValue) {
-						var stringValue = null !== value ? "" + value : flattenOptionChildren(children$jscomp$1);
-						if (isArrayImpl(selectedValue)) {
-							for (var i = 0; i < selectedValue.length; i++) if ("" + selectedValue[i] === stringValue) {
-								target$jscomp$0.push(" selected=\"\"");
-								break;
-							}
-						} else "" + selectedValue === stringValue && target$jscomp$0.push(" selected=\"\"");
-					} else selected && target$jscomp$0.push(" selected=\"\"");
-					target$jscomp$0.push(">");
-					pushInnerHTML(target$jscomp$0, innerHTML$jscomp$1, children$jscomp$1);
-					return children$jscomp$1;
-				case "textarea":
-					target$jscomp$0.push(startChunkForTag("textarea"));
-					var value$jscomp$0 = null, defaultValue = null, children$jscomp$2 = null, propKey$jscomp$2;
-					for (propKey$jscomp$2 in props) if (hasOwnProperty.call(props, propKey$jscomp$2)) {
-						var propValue$jscomp$2 = props[propKey$jscomp$2];
-						if (null != propValue$jscomp$2) switch (propKey$jscomp$2) {
-							case "children":
-								children$jscomp$2 = propValue$jscomp$2;
-								break;
-							case "value":
-								value$jscomp$0 = propValue$jscomp$2;
-								break;
-							case "defaultValue":
-								defaultValue = propValue$jscomp$2;
-								break;
-							case "dangerouslySetInnerHTML": throw Error(formatProdErrorMessage(91));
-							default: pushAttribute(target$jscomp$0, propKey$jscomp$2, propValue$jscomp$2);
-						}
-					}
-					null === value$jscomp$0 && null !== defaultValue && (value$jscomp$0 = defaultValue);
-					target$jscomp$0.push(">");
-					if (null != children$jscomp$2) {
-						if (null != value$jscomp$0) throw Error(formatProdErrorMessage(92));
-						if (isArrayImpl(children$jscomp$2)) {
-							if (1 < children$jscomp$2.length) throw Error(formatProdErrorMessage(93));
-							value$jscomp$0 = "" + children$jscomp$2[0];
-						}
-						value$jscomp$0 = "" + children$jscomp$2;
-					}
-					"string" === typeof value$jscomp$0 && "\n" === value$jscomp$0[0] && target$jscomp$0.push("\n");
-					null !== value$jscomp$0 && target$jscomp$0.push(escapeTextForBrowser("" + value$jscomp$0));
-					return null;
-				case "input":
-					target$jscomp$0.push(startChunkForTag("input"));
-					var name = null, formAction = null, formEncType = null, formMethod = null, formTarget = null, value$jscomp$1 = null, defaultValue$jscomp$0 = null, checked = null, defaultChecked = null, propKey$jscomp$3;
-					for (propKey$jscomp$3 in props) if (hasOwnProperty.call(props, propKey$jscomp$3)) {
-						var propValue$jscomp$3 = props[propKey$jscomp$3];
-						if (null != propValue$jscomp$3) switch (propKey$jscomp$3) {
-							case "children":
-							case "dangerouslySetInnerHTML": throw Error(formatProdErrorMessage(399, "input"));
-							case "name":
-								name = propValue$jscomp$3;
-								break;
-							case "formAction":
-								formAction = propValue$jscomp$3;
-								break;
-							case "formEncType":
-								formEncType = propValue$jscomp$3;
-								break;
-							case "formMethod":
-								formMethod = propValue$jscomp$3;
-								break;
-							case "formTarget":
-								formTarget = propValue$jscomp$3;
-								break;
-							case "defaultChecked":
-								defaultChecked = propValue$jscomp$3;
-								break;
-							case "defaultValue":
-								defaultValue$jscomp$0 = propValue$jscomp$3;
-								break;
-							case "checked":
-								checked = propValue$jscomp$3;
-								break;
-							case "value":
-								value$jscomp$1 = propValue$jscomp$3;
-								break;
-							default: pushAttribute(target$jscomp$0, propKey$jscomp$3, propValue$jscomp$3);
-						}
-					}
-					var formData = pushFormActionAttribute(target$jscomp$0, resumableState, renderState, formAction, formEncType, formMethod, formTarget, name);
-					null !== checked ? pushBooleanAttribute(target$jscomp$0, "checked", checked) : null !== defaultChecked && pushBooleanAttribute(target$jscomp$0, "checked", defaultChecked);
-					null !== value$jscomp$1 ? pushAttribute(target$jscomp$0, "value", value$jscomp$1) : null !== defaultValue$jscomp$0 && pushAttribute(target$jscomp$0, "value", defaultValue$jscomp$0);
-					target$jscomp$0.push("/>");
-					formData?.forEach(pushAdditionalFormField, target$jscomp$0);
-					return null;
-				case "button":
-					target$jscomp$0.push(startChunkForTag("button"));
-					var children$jscomp$3 = null, innerHTML$jscomp$2 = null, name$jscomp$0 = null, formAction$jscomp$0 = null, formEncType$jscomp$0 = null, formMethod$jscomp$0 = null, formTarget$jscomp$0 = null, propKey$jscomp$4;
-					for (propKey$jscomp$4 in props) if (hasOwnProperty.call(props, propKey$jscomp$4)) {
-						var propValue$jscomp$4 = props[propKey$jscomp$4];
-						if (null != propValue$jscomp$4) switch (propKey$jscomp$4) {
-							case "children":
-								children$jscomp$3 = propValue$jscomp$4;
-								break;
-							case "dangerouslySetInnerHTML":
-								innerHTML$jscomp$2 = propValue$jscomp$4;
-								break;
-							case "name":
-								name$jscomp$0 = propValue$jscomp$4;
-								break;
-							case "formAction":
-								formAction$jscomp$0 = propValue$jscomp$4;
-								break;
-							case "formEncType":
-								formEncType$jscomp$0 = propValue$jscomp$4;
-								break;
-							case "formMethod":
-								formMethod$jscomp$0 = propValue$jscomp$4;
-								break;
-							case "formTarget":
-								formTarget$jscomp$0 = propValue$jscomp$4;
-								break;
-							default: pushAttribute(target$jscomp$0, propKey$jscomp$4, propValue$jscomp$4);
-						}
-					}
-					var formData$jscomp$0 = pushFormActionAttribute(target$jscomp$0, resumableState, renderState, formAction$jscomp$0, formEncType$jscomp$0, formMethod$jscomp$0, formTarget$jscomp$0, name$jscomp$0);
-					target$jscomp$0.push(">");
-					formData$jscomp$0?.forEach(pushAdditionalFormField, target$jscomp$0);
-					pushInnerHTML(target$jscomp$0, innerHTML$jscomp$2, children$jscomp$3);
-					if ("string" === typeof children$jscomp$3) {
-						target$jscomp$0.push(escapeTextForBrowser(children$jscomp$3));
-						var JSCompiler_inline_result$jscomp$0 = null;
-					} else JSCompiler_inline_result$jscomp$0 = children$jscomp$3;
-					return JSCompiler_inline_result$jscomp$0;
-				case "form":
-					target$jscomp$0.push(startChunkForTag("form"));
-					var children$jscomp$4 = null, innerHTML$jscomp$3 = null, formAction$jscomp$1 = null, formEncType$jscomp$1 = null, formMethod$jscomp$1 = null, formTarget$jscomp$1 = null, propKey$jscomp$5;
-					for (propKey$jscomp$5 in props) if (hasOwnProperty.call(props, propKey$jscomp$5)) {
-						var propValue$jscomp$5 = props[propKey$jscomp$5];
-						if (null != propValue$jscomp$5) switch (propKey$jscomp$5) {
-							case "children":
-								children$jscomp$4 = propValue$jscomp$5;
-								break;
-							case "dangerouslySetInnerHTML":
-								innerHTML$jscomp$3 = propValue$jscomp$5;
-								break;
-							case "action":
-								formAction$jscomp$1 = propValue$jscomp$5;
-								break;
-							case "encType":
-								formEncType$jscomp$1 = propValue$jscomp$5;
-								break;
-							case "method":
-								formMethod$jscomp$1 = propValue$jscomp$5;
-								break;
-							case "target":
-								formTarget$jscomp$1 = propValue$jscomp$5;
-								break;
-							default: pushAttribute(target$jscomp$0, propKey$jscomp$5, propValue$jscomp$5);
-						}
-					}
-					var formData$jscomp$1 = null, formActionName = null;
-					if ("function" === typeof formAction$jscomp$1) {
-						var customFields = getCustomFormFields(resumableState, formAction$jscomp$1);
-						null !== customFields ? (formAction$jscomp$1 = customFields.action || "", formEncType$jscomp$1 = customFields.encType, formMethod$jscomp$1 = customFields.method, formTarget$jscomp$1 = customFields.target, formData$jscomp$1 = customFields.data, formActionName = customFields.name) : (target$jscomp$0.push(" ", "action", "=\"", actionJavaScriptURL, "\""), formTarget$jscomp$1 = formMethod$jscomp$1 = formEncType$jscomp$1 = formAction$jscomp$1 = null, injectFormReplayingRuntime(resumableState, renderState));
-					}
-					null != formAction$jscomp$1 && pushAttribute(target$jscomp$0, "action", formAction$jscomp$1);
-					null != formEncType$jscomp$1 && pushAttribute(target$jscomp$0, "encType", formEncType$jscomp$1);
-					null != formMethod$jscomp$1 && pushAttribute(target$jscomp$0, "method", formMethod$jscomp$1);
-					null != formTarget$jscomp$1 && pushAttribute(target$jscomp$0, "target", formTarget$jscomp$1);
-					target$jscomp$0.push(">");
-					null !== formActionName && (target$jscomp$0.push("<input type=\"hidden\""), pushStringAttribute(target$jscomp$0, "name", formActionName), target$jscomp$0.push("/>"), formData$jscomp$1?.forEach(pushAdditionalFormField, target$jscomp$0));
-					pushInnerHTML(target$jscomp$0, innerHTML$jscomp$3, children$jscomp$4);
-					if ("string" === typeof children$jscomp$4) {
-						target$jscomp$0.push(escapeTextForBrowser(children$jscomp$4));
-						var JSCompiler_inline_result$jscomp$1 = null;
-					} else JSCompiler_inline_result$jscomp$1 = children$jscomp$4;
-					return JSCompiler_inline_result$jscomp$1;
-				case "menuitem":
-					target$jscomp$0.push(startChunkForTag("menuitem"));
-					for (var propKey$jscomp$6 in props) if (hasOwnProperty.call(props, propKey$jscomp$6)) {
-						var propValue$jscomp$6 = props[propKey$jscomp$6];
-						if (null != propValue$jscomp$6) switch (propKey$jscomp$6) {
-							case "children":
-							case "dangerouslySetInnerHTML": throw Error(formatProdErrorMessage(400));
-							default: pushAttribute(target$jscomp$0, propKey$jscomp$6, propValue$jscomp$6);
-						}
-					}
-					target$jscomp$0.push(">");
-					return null;
-				case "object":
-					target$jscomp$0.push(startChunkForTag("object"));
-					var children$jscomp$5 = null, innerHTML$jscomp$4 = null, propKey$jscomp$7;
-					for (propKey$jscomp$7 in props) if (hasOwnProperty.call(props, propKey$jscomp$7)) {
-						var propValue$jscomp$7 = props[propKey$jscomp$7];
-						if (null != propValue$jscomp$7) switch (propKey$jscomp$7) {
-							case "children":
-								children$jscomp$5 = propValue$jscomp$7;
-								break;
-							case "dangerouslySetInnerHTML":
-								innerHTML$jscomp$4 = propValue$jscomp$7;
-								break;
-							case "data":
-								var sanitizedValue = sanitizeURL("" + propValue$jscomp$7);
-								if ("" === sanitizedValue) break;
-								target$jscomp$0.push(" ", "data", "=\"", escapeTextForBrowser(sanitizedValue), "\"");
-								break;
-							default: pushAttribute(target$jscomp$0, propKey$jscomp$7, propValue$jscomp$7);
-						}
-					}
-					target$jscomp$0.push(">");
-					pushInnerHTML(target$jscomp$0, innerHTML$jscomp$4, children$jscomp$5);
-					if ("string" === typeof children$jscomp$5) {
-						target$jscomp$0.push(escapeTextForBrowser(children$jscomp$5));
-						var JSCompiler_inline_result$jscomp$2 = null;
-					} else JSCompiler_inline_result$jscomp$2 = children$jscomp$5;
-					return JSCompiler_inline_result$jscomp$2;
-				case "title":
-					var noscriptTagInScope = formatContext.tagScope & 1, isFallback = formatContext.tagScope & 4;
-					if (4 === formatContext.insertionMode || noscriptTagInScope || null != props.itemProp) var JSCompiler_inline_result$jscomp$3 = pushTitleImpl(target$jscomp$0, props);
-					else isFallback ? JSCompiler_inline_result$jscomp$3 = null : (pushTitleImpl(renderState.hoistableChunks, props), JSCompiler_inline_result$jscomp$3 = void 0);
-					return JSCompiler_inline_result$jscomp$3;
-				case "link":
-					var noscriptTagInScope$jscomp$0 = formatContext.tagScope & 1, isFallback$jscomp$0 = formatContext.tagScope & 4, rel = props.rel, href = props.href, precedence = props.precedence;
-					if (4 === formatContext.insertionMode || noscriptTagInScope$jscomp$0 || null != props.itemProp || "string" !== typeof rel || "string" !== typeof href || "" === href) {
-						pushLinkImpl(target$jscomp$0, props);
-						var JSCompiler_inline_result$jscomp$4 = null;
-					} else if ("stylesheet" === props.rel) if ("string" !== typeof precedence || null != props.disabled || props.onLoad || props.onError) JSCompiler_inline_result$jscomp$4 = pushLinkImpl(target$jscomp$0, props);
+		exports.resumeAndPrerenderToNodeStream = function(children, postponedState, options) {
+			return new Promise(function(resolve, reject) {
+				var request = resumeAndPrerenderRequest(children, postponedState, createRenderState(postponedState.resumableState, void 0, void 0, void 0, void 0, void 0), options ? options.onError : void 0, function() {
+					var readable = new stream.Readable({ read: function() {
+						startFlowing(request, writable);
+					} }), writable = createFakeWritableFromReadable(readable);
+					readable = {
+						postponed: getPostponedState(request),
+						prelude: readable
+					};
+					resolve(readable);
+				}, void 0, void 0, reject, options ? options.onPostpone : void 0);
+				if (options && options.signal) {
+					var signal = options.signal;
+					if (signal.aborted) abort(request, signal.reason);
 					else {
-						var styleQueue = renderState.styles.get(precedence), resourceState = resumableState.styleResources.hasOwnProperty(href) ? resumableState.styleResources[href] : void 0;
-						if (null !== resourceState) {
-							resumableState.styleResources[href] = null;
-							styleQueue || (styleQueue = {
-								precedence: escapeTextForBrowser(precedence),
-								rules: [],
-								hrefs: [],
-								sheets: /* @__PURE__ */ new Map()
-							}, renderState.styles.set(precedence, styleQueue));
-							var resource = {
-								state: 0,
-								props: assign({}, props, {
-									"data-precedence": props.precedence,
-									precedence: null
-								})
-							};
-							if (resourceState) {
-								2 === resourceState.length && adoptPreloadCredentials(resource.props, resourceState);
-								var preloadResource = renderState.preloads.stylesheets.get(href);
-								preloadResource && 0 < preloadResource.length ? preloadResource.length = 0 : resource.state = 1;
-							}
-							styleQueue.sheets.set(href, resource);
-							hoistableState && hoistableState.stylesheets.add(resource);
-						} else if (styleQueue) {
-							var resource$9 = styleQueue.sheets.get(href);
-							resource$9 && hoistableState && hoistableState.stylesheets.add(resource$9);
-						}
-						textEmbedded && target$jscomp$0.push("<!-- -->");
-						JSCompiler_inline_result$jscomp$4 = null;
-					}
-					else props.onLoad || props.onError ? JSCompiler_inline_result$jscomp$4 = pushLinkImpl(target$jscomp$0, props) : (textEmbedded && target$jscomp$0.push("<!-- -->"), JSCompiler_inline_result$jscomp$4 = isFallback$jscomp$0 ? null : pushLinkImpl(renderState.hoistableChunks, props));
-					return JSCompiler_inline_result$jscomp$4;
-				case "script":
-					var noscriptTagInScope$jscomp$1 = formatContext.tagScope & 1, asyncProp = props.async;
-					if ("string" !== typeof props.src || !props.src || !asyncProp || "function" === typeof asyncProp || "symbol" === typeof asyncProp || props.onLoad || props.onError || 4 === formatContext.insertionMode || noscriptTagInScope$jscomp$1 || null != props.itemProp) var JSCompiler_inline_result$jscomp$5 = pushScriptImpl(target$jscomp$0, props);
-					else {
-						var key = props.src;
-						if ("module" === props.type) {
-							var resources = resumableState.moduleScriptResources;
-							var preloads = renderState.preloads.moduleScripts;
-						} else resources = resumableState.scriptResources, preloads = renderState.preloads.scripts;
-						var resourceState$jscomp$0 = resources.hasOwnProperty(key) ? resources[key] : void 0;
-						if (null !== resourceState$jscomp$0) {
-							resources[key] = null;
-							var scriptProps = props;
-							if (resourceState$jscomp$0) {
-								2 === resourceState$jscomp$0.length && (scriptProps = assign({}, props), adoptPreloadCredentials(scriptProps, resourceState$jscomp$0));
-								var preloadResource$jscomp$0 = preloads.get(key);
-								preloadResource$jscomp$0 && (preloadResource$jscomp$0.length = 0);
-							}
-							var resource$jscomp$0 = [];
-							renderState.scripts.add(resource$jscomp$0);
-							pushScriptImpl(resource$jscomp$0, scriptProps);
-						}
-						textEmbedded && target$jscomp$0.push("<!-- -->");
-						JSCompiler_inline_result$jscomp$5 = null;
-					}
-					return JSCompiler_inline_result$jscomp$5;
-				case "style":
-					var noscriptTagInScope$jscomp$2 = formatContext.tagScope & 1, precedence$jscomp$0 = props.precedence, href$jscomp$0 = props.href, nonce = props.nonce;
-					if (4 === formatContext.insertionMode || noscriptTagInScope$jscomp$2 || null != props.itemProp || "string" !== typeof precedence$jscomp$0 || "string" !== typeof href$jscomp$0 || "" === href$jscomp$0) {
-						target$jscomp$0.push(startChunkForTag("style"));
-						var children$jscomp$6 = null, innerHTML$jscomp$5 = null, propKey$jscomp$8;
-						for (propKey$jscomp$8 in props) if (hasOwnProperty.call(props, propKey$jscomp$8)) {
-							var propValue$jscomp$8 = props[propKey$jscomp$8];
-							if (null != propValue$jscomp$8) switch (propKey$jscomp$8) {
-								case "children":
-									children$jscomp$6 = propValue$jscomp$8;
-									break;
-								case "dangerouslySetInnerHTML":
-									innerHTML$jscomp$5 = propValue$jscomp$8;
-									break;
-								default: pushAttribute(target$jscomp$0, propKey$jscomp$8, propValue$jscomp$8);
-							}
-						}
-						target$jscomp$0.push(">");
-						var child = Array.isArray(children$jscomp$6) ? 2 > children$jscomp$6.length ? children$jscomp$6[0] : null : children$jscomp$6;
-						"function" !== typeof child && "symbol" !== typeof child && null !== child && void 0 !== child && target$jscomp$0.push(("" + child).replace(styleRegex, styleReplacer));
-						pushInnerHTML(target$jscomp$0, innerHTML$jscomp$5, children$jscomp$6);
-						target$jscomp$0.push(endChunkForTag("style"));
-						var JSCompiler_inline_result$jscomp$6 = null;
-					} else {
-						var styleQueue$jscomp$0 = renderState.styles.get(precedence$jscomp$0);
-						if (null !== (resumableState.styleResources.hasOwnProperty(href$jscomp$0) ? resumableState.styleResources[href$jscomp$0] : void 0)) {
-							resumableState.styleResources[href$jscomp$0] = null;
-							styleQueue$jscomp$0 || (styleQueue$jscomp$0 = {
-								precedence: escapeTextForBrowser(precedence$jscomp$0),
-								rules: [],
-								hrefs: [],
-								sheets: /* @__PURE__ */ new Map()
-							}, renderState.styles.set(precedence$jscomp$0, styleQueue$jscomp$0));
-							var nonceStyle = renderState.nonce.style;
-							if (!nonceStyle || nonceStyle === nonce) {
-								styleQueue$jscomp$0.hrefs.push(escapeTextForBrowser(href$jscomp$0));
-								var target = styleQueue$jscomp$0.rules, children$jscomp$7 = null, innerHTML$jscomp$6 = null, propKey$jscomp$9;
-								for (propKey$jscomp$9 in props) if (hasOwnProperty.call(props, propKey$jscomp$9)) {
-									var propValue$jscomp$9 = props[propKey$jscomp$9];
-									if (null != propValue$jscomp$9) switch (propKey$jscomp$9) {
-										case "children":
-											children$jscomp$7 = propValue$jscomp$9;
-											break;
-										case "dangerouslySetInnerHTML": innerHTML$jscomp$6 = propValue$jscomp$9;
-									}
-								}
-								var child$jscomp$0 = Array.isArray(children$jscomp$7) ? 2 > children$jscomp$7.length ? children$jscomp$7[0] : null : children$jscomp$7;
-								"function" !== typeof child$jscomp$0 && "symbol" !== typeof child$jscomp$0 && null !== child$jscomp$0 && void 0 !== child$jscomp$0 && target.push(("" + child$jscomp$0).replace(styleRegex, styleReplacer));
-								pushInnerHTML(target, innerHTML$jscomp$6, children$jscomp$7);
-							}
-						}
-						styleQueue$jscomp$0 && hoistableState && hoistableState.styles.add(styleQueue$jscomp$0);
-						textEmbedded && target$jscomp$0.push("<!-- -->");
-						JSCompiler_inline_result$jscomp$6 = void 0;
-					}
-					return JSCompiler_inline_result$jscomp$6;
-				case "meta":
-					var noscriptTagInScope$jscomp$3 = formatContext.tagScope & 1, isFallback$jscomp$1 = formatContext.tagScope & 4;
-					if (4 === formatContext.insertionMode || noscriptTagInScope$jscomp$3 || null != props.itemProp) var JSCompiler_inline_result$jscomp$7 = pushSelfClosing(target$jscomp$0, props, "meta");
-					else textEmbedded && target$jscomp$0.push("<!-- -->"), JSCompiler_inline_result$jscomp$7 = isFallback$jscomp$1 ? null : "string" === typeof props.charSet ? pushSelfClosing(renderState.charsetChunks, props, "meta") : "viewport" === props.name ? pushSelfClosing(renderState.viewportChunks, props, "meta") : pushSelfClosing(renderState.hoistableChunks, props, "meta");
-					return JSCompiler_inline_result$jscomp$7;
-				case "listing":
-				case "pre":
-					target$jscomp$0.push(startChunkForTag(type));
-					var children$jscomp$8 = null, innerHTML$jscomp$7 = null, propKey$jscomp$10;
-					for (propKey$jscomp$10 in props) if (hasOwnProperty.call(props, propKey$jscomp$10)) {
-						var propValue$jscomp$10 = props[propKey$jscomp$10];
-						if (null != propValue$jscomp$10) switch (propKey$jscomp$10) {
-							case "children":
-								children$jscomp$8 = propValue$jscomp$10;
-								break;
-							case "dangerouslySetInnerHTML":
-								innerHTML$jscomp$7 = propValue$jscomp$10;
-								break;
-							default: pushAttribute(target$jscomp$0, propKey$jscomp$10, propValue$jscomp$10);
-						}
-					}
-					target$jscomp$0.push(">");
-					if (null != innerHTML$jscomp$7) {
-						if (null != children$jscomp$8) throw Error(formatProdErrorMessage(60));
-						if ("object" !== typeof innerHTML$jscomp$7 || !("__html" in innerHTML$jscomp$7)) throw Error(formatProdErrorMessage(61));
-						var html = innerHTML$jscomp$7.__html;
-						null !== html && void 0 !== html && ("string" === typeof html && 0 < html.length && "\n" === html[0] ? target$jscomp$0.push("\n", html) : target$jscomp$0.push("" + html));
-					}
-					"string" === typeof children$jscomp$8 && "\n" === children$jscomp$8[0] && target$jscomp$0.push("\n");
-					return children$jscomp$8;
-				case "img":
-					var pictureOrNoScriptTagInScope = formatContext.tagScope & 3, src = props.src, srcSet = props.srcSet;
-					if (!("lazy" === props.loading || !src && !srcSet || "string" !== typeof src && null != src || "string" !== typeof srcSet && null != srcSet || "low" === props.fetchPriority || pictureOrNoScriptTagInScope) && ("string" !== typeof src || ":" !== src[4] || "d" !== src[0] && "D" !== src[0] || "a" !== src[1] && "A" !== src[1] || "t" !== src[2] && "T" !== src[2] || "a" !== src[3] && "A" !== src[3]) && ("string" !== typeof srcSet || ":" !== srcSet[4] || "d" !== srcSet[0] && "D" !== srcSet[0] || "a" !== srcSet[1] && "A" !== srcSet[1] || "t" !== srcSet[2] && "T" !== srcSet[2] || "a" !== srcSet[3] && "A" !== srcSet[3])) {
-						null !== hoistableState && formatContext.tagScope & 64 && (hoistableState.suspenseyImages = !0);
-						var sizes = "string" === typeof props.sizes ? props.sizes : void 0, key$jscomp$0 = srcSet ? srcSet + "\n" + (sizes || "") : src, promotablePreloads = renderState.preloads.images, resource$jscomp$1 = promotablePreloads.get(key$jscomp$0);
-						if (resource$jscomp$1) {
-							if ("high" === props.fetchPriority || 10 > renderState.highImagePreloads.size) promotablePreloads.delete(key$jscomp$0), renderState.highImagePreloads.add(resource$jscomp$1);
-						} else if (!resumableState.imageResources.hasOwnProperty(key$jscomp$0)) {
-							resumableState.imageResources[key$jscomp$0] = PRELOAD_NO_CREDS;
-							var input = props.crossOrigin;
-							var JSCompiler_inline_result$jscomp$8 = "string" === typeof input ? "use-credentials" === input ? input : "" : void 0;
-							var headers = renderState.headers, header;
-							headers && 0 < headers.remainingCapacity && "string" !== typeof props.srcSet && ("high" === props.fetchPriority || 500 > headers.highImagePreloads.length) && (header = getPreloadAsHeader(src, "image", {
-								imageSrcSet: props.srcSet,
-								imageSizes: props.sizes,
-								crossOrigin: JSCompiler_inline_result$jscomp$8,
-								integrity: props.integrity,
-								nonce: props.nonce,
-								type: props.type,
-								fetchPriority: props.fetchPriority,
-								referrerPolicy: props.refererPolicy
-							}), 0 <= (headers.remainingCapacity -= header.length + 2)) ? (renderState.resets.image[key$jscomp$0] = PRELOAD_NO_CREDS, headers.highImagePreloads && (headers.highImagePreloads += ", "), headers.highImagePreloads += header) : (resource$jscomp$1 = [], pushLinkImpl(resource$jscomp$1, {
-								rel: "preload",
-								as: "image",
-								href: srcSet ? void 0 : src,
-								imageSrcSet: srcSet,
-								imageSizes: sizes,
-								crossOrigin: JSCompiler_inline_result$jscomp$8,
-								integrity: props.integrity,
-								type: props.type,
-								fetchPriority: props.fetchPriority,
-								referrerPolicy: props.referrerPolicy
-							}), "high" === props.fetchPriority || 10 > renderState.highImagePreloads.size ? renderState.highImagePreloads.add(resource$jscomp$1) : (renderState.bulkPreloads.add(resource$jscomp$1), promotablePreloads.set(key$jscomp$0, resource$jscomp$1)));
-						}
-					}
-					return pushSelfClosing(target$jscomp$0, props, "img");
-				case "base":
-				case "area":
-				case "br":
-				case "col":
-				case "embed":
-				case "hr":
-				case "keygen":
-				case "param":
-				case "source":
-				case "track":
-				case "wbr": return pushSelfClosing(target$jscomp$0, props, type);
-				case "annotation-xml":
-				case "color-profile":
-				case "font-face":
-				case "font-face-src":
-				case "font-face-uri":
-				case "font-face-format":
-				case "font-face-name":
-				case "missing-glyph": break;
-				case "head":
-					if (2 > formatContext.insertionMode) {
-						var preamble = preambleState || renderState.preamble;
-						if (preamble.headChunks) throw Error(formatProdErrorMessage(545, "`<head>`"));
-						null !== preambleState && target$jscomp$0.push("<!--head-->");
-						preamble.headChunks = [];
-						var JSCompiler_inline_result$jscomp$9 = pushStartSingletonElement(preamble.headChunks, props, "head");
-					} else JSCompiler_inline_result$jscomp$9 = pushStartGenericElement(target$jscomp$0, props, "head");
-					return JSCompiler_inline_result$jscomp$9;
-				case "body":
-					if (2 > formatContext.insertionMode) {
-						var preamble$jscomp$0 = preambleState || renderState.preamble;
-						if (preamble$jscomp$0.bodyChunks) throw Error(formatProdErrorMessage(545, "`<body>`"));
-						null !== preambleState && target$jscomp$0.push("<!--body-->");
-						preamble$jscomp$0.bodyChunks = [];
-						var JSCompiler_inline_result$jscomp$10 = pushStartSingletonElement(preamble$jscomp$0.bodyChunks, props, "body");
-					} else JSCompiler_inline_result$jscomp$10 = pushStartGenericElement(target$jscomp$0, props, "body");
-					return JSCompiler_inline_result$jscomp$10;
-				case "html":
-					if (0 === formatContext.insertionMode) {
-						var preamble$jscomp$1 = preambleState || renderState.preamble;
-						if (preamble$jscomp$1.htmlChunks) throw Error(formatProdErrorMessage(545, "`<html>`"));
-						null !== preambleState && target$jscomp$0.push("<!--html-->");
-						preamble$jscomp$1.htmlChunks = [""];
-						var JSCompiler_inline_result$jscomp$11 = pushStartSingletonElement(preamble$jscomp$1.htmlChunks, props, "html");
-					} else JSCompiler_inline_result$jscomp$11 = pushStartGenericElement(target$jscomp$0, props, "html");
-					return JSCompiler_inline_result$jscomp$11;
-				default: if (-1 !== type.indexOf("-")) {
-					target$jscomp$0.push(startChunkForTag(type));
-					var children$jscomp$9 = null, innerHTML$jscomp$8 = null, propKey$jscomp$11;
-					for (propKey$jscomp$11 in props) if (hasOwnProperty.call(props, propKey$jscomp$11)) {
-						var propValue$jscomp$11 = props[propKey$jscomp$11];
-						if (null != propValue$jscomp$11) {
-							var attributeName = propKey$jscomp$11;
-							switch (propKey$jscomp$11) {
-								case "children":
-									children$jscomp$9 = propValue$jscomp$11;
-									break;
-								case "dangerouslySetInnerHTML":
-									innerHTML$jscomp$8 = propValue$jscomp$11;
-									break;
-								case "style":
-									pushStyleAttribute(target$jscomp$0, propValue$jscomp$11);
-									break;
-								case "suppressContentEditableWarning":
-								case "suppressHydrationWarning":
-								case "ref": break;
-								case "className": attributeName = "class";
-								default: if (isAttributeNameSafe(propKey$jscomp$11) && "function" !== typeof propValue$jscomp$11 && "symbol" !== typeof propValue$jscomp$11 && !1 !== propValue$jscomp$11) {
-									if (!0 === propValue$jscomp$11) propValue$jscomp$11 = "";
-									else if ("object" === typeof propValue$jscomp$11) continue;
-									target$jscomp$0.push(" ", attributeName, "=\"", escapeTextForBrowser(propValue$jscomp$11), "\"");
-								}
-							}
-						}
-					}
-					target$jscomp$0.push(">");
-					pushInnerHTML(target$jscomp$0, innerHTML$jscomp$8, children$jscomp$9);
-					return children$jscomp$9;
-				}
-			}
-			return pushStartGenericElement(target$jscomp$0, props, type);
-		}
-		var endTagCache = /* @__PURE__ */ new Map();
-		function endChunkForTag(tag) {
-			var chunk = endTagCache.get(tag);
-			void 0 === chunk && (chunk = "</" + tag + ">", endTagCache.set(tag, chunk));
-			return chunk;
-		}
-		function hoistPreambleState(renderState, preambleState) {
-			renderState = renderState.preamble;
-			null === renderState.htmlChunks && preambleState.htmlChunks && (renderState.htmlChunks = preambleState.htmlChunks);
-			null === renderState.headChunks && preambleState.headChunks && (renderState.headChunks = preambleState.headChunks);
-			null === renderState.bodyChunks && preambleState.bodyChunks && (renderState.bodyChunks = preambleState.bodyChunks);
-		}
-		function writeBootstrap(destination, renderState) {
-			renderState = renderState.bootstrapChunks;
-			for (var i = 0; i < renderState.length - 1; i++) destination.push(renderState[i]);
-			return i < renderState.length ? (i = renderState[i], renderState.length = 0, destination.push(i)) : !0;
-		}
-		function writeStartPendingSuspenseBoundary(destination, renderState, id) {
-			destination.push("<!--$?--><template id=\"");
-			if (null === id) throw Error(formatProdErrorMessage(395));
-			destination.push(renderState.boundaryPrefix);
-			renderState = id.toString(16);
-			destination.push(renderState);
-			return destination.push("\"></template>");
-		}
-		function writeStartSegment(destination, renderState, formatContext, id) {
-			switch (formatContext.insertionMode) {
-				case 0:
-				case 1:
-				case 3:
-				case 2: return destination.push("<div hidden id=\""), destination.push(renderState.segmentPrefix), renderState = id.toString(16), destination.push(renderState), destination.push("\">");
-				case 4: return destination.push("<svg aria-hidden=\"true\" style=\"display:none\" id=\""), destination.push(renderState.segmentPrefix), renderState = id.toString(16), destination.push(renderState), destination.push("\">");
-				case 5: return destination.push("<math aria-hidden=\"true\" style=\"display:none\" id=\""), destination.push(renderState.segmentPrefix), renderState = id.toString(16), destination.push(renderState), destination.push("\">");
-				case 6: return destination.push("<table hidden id=\""), destination.push(renderState.segmentPrefix), renderState = id.toString(16), destination.push(renderState), destination.push("\">");
-				case 7: return destination.push("<table hidden><tbody id=\""), destination.push(renderState.segmentPrefix), renderState = id.toString(16), destination.push(renderState), destination.push("\">");
-				case 8: return destination.push("<table hidden><tr id=\""), destination.push(renderState.segmentPrefix), renderState = id.toString(16), destination.push(renderState), destination.push("\">");
-				case 9: return destination.push("<table hidden><colgroup id=\""), destination.push(renderState.segmentPrefix), renderState = id.toString(16), destination.push(renderState), destination.push("\">");
-				default: throw Error(formatProdErrorMessage(397));
-			}
-		}
-		function writeEndSegment(destination, formatContext) {
-			switch (formatContext.insertionMode) {
-				case 0:
-				case 1:
-				case 3:
-				case 2: return destination.push("</div>");
-				case 4: return destination.push("</svg>");
-				case 5: return destination.push("</math>");
-				case 6: return destination.push("</table>");
-				case 7: return destination.push("</tbody></table>");
-				case 8: return destination.push("</tr></table>");
-				case 9: return destination.push("</colgroup></table>");
-				default: throw Error(formatProdErrorMessage(397));
-			}
-		}
-		var regexForJSStringsInInstructionScripts = /[<\u2028\u2029]/g;
-		function escapeJSStringsForInstructionScripts(input) {
-			return JSON.stringify(input).replace(regexForJSStringsInInstructionScripts, function(match) {
-				switch (match) {
-					case "<": return "\\u003c";
-					case "\u2028": return "\\u2028";
-					case "\u2029": return "\\u2029";
-					default: throw Error("escapeJSStringsForInstructionScripts encountered a match it does not know how to replace. this means the match regex and the replacement characters are no longer in sync. This is a bug in React");
-				}
-			});
-		}
-		var regexForJSStringsInScripts = /[&><\u2028\u2029]/g;
-		function escapeJSObjectForInstructionScripts(input) {
-			return JSON.stringify(input).replace(regexForJSStringsInScripts, function(match) {
-				switch (match) {
-					case "&": return "\\u0026";
-					case ">": return "\\u003e";
-					case "<": return "\\u003c";
-					case "\u2028": return "\\u2028";
-					case "\u2029": return "\\u2029";
-					default: throw Error("escapeJSObjectForInstructionScripts encountered a match it does not know how to replace. this means the match regex and the replacement characters are no longer in sync. This is a bug in React");
-				}
-			});
-		}
-		var currentlyRenderingBoundaryHasStylesToHoist = !1;
-		var destinationHasCapacity = !0;
-		function flushStyleTagsLateForBoundary(styleQueue) {
-			var rules = styleQueue.rules, hrefs = styleQueue.hrefs, i = 0;
-			if (hrefs.length) {
-				this.push(currentlyFlushingRenderState.startInlineStyle);
-				this.push(" media=\"not all\" data-precedence=\"");
-				this.push(styleQueue.precedence);
-				for (this.push("\" data-href=\""); i < hrefs.length - 1; i++) this.push(hrefs[i]), this.push(" ");
-				this.push(hrefs[i]);
-				this.push("\">");
-				for (i = 0; i < rules.length; i++) this.push(rules[i]);
-				destinationHasCapacity = this.push("</style>");
-				currentlyRenderingBoundaryHasStylesToHoist = !0;
-				rules.length = 0;
-				hrefs.length = 0;
-			}
-		}
-		function hasStylesToHoist(stylesheet) {
-			return 2 !== stylesheet.state ? currentlyRenderingBoundaryHasStylesToHoist = !0 : !1;
-		}
-		function writeHoistablesForBoundary(destination, hoistableState, renderState) {
-			currentlyRenderingBoundaryHasStylesToHoist = !1;
-			destinationHasCapacity = !0;
-			currentlyFlushingRenderState = renderState;
-			hoistableState.styles.forEach(flushStyleTagsLateForBoundary, destination);
-			currentlyFlushingRenderState = null;
-			hoistableState.stylesheets.forEach(hasStylesToHoist);
-			currentlyRenderingBoundaryHasStylesToHoist && (renderState.stylesToHoist = !0);
-			return destinationHasCapacity;
-		}
-		function flushResource(resource) {
-			for (var i = 0; i < resource.length; i++) this.push(resource[i]);
-			resource.length = 0;
-		}
-		var stylesheetFlushingQueue = [];
-		function flushStyleInPreamble(stylesheet) {
-			pushLinkImpl(stylesheetFlushingQueue, stylesheet.props);
-			for (var i = 0; i < stylesheetFlushingQueue.length; i++) this.push(stylesheetFlushingQueue[i]);
-			stylesheetFlushingQueue.length = 0;
-			stylesheet.state = 2;
-		}
-		function flushStylesInPreamble(styleQueue) {
-			var hasStylesheets = 0 < styleQueue.sheets.size;
-			styleQueue.sheets.forEach(flushStyleInPreamble, this);
-			styleQueue.sheets.clear();
-			var rules = styleQueue.rules, hrefs = styleQueue.hrefs;
-			if (!hasStylesheets || hrefs.length) {
-				this.push(currentlyFlushingRenderState.startInlineStyle);
-				this.push(" data-precedence=\"");
-				this.push(styleQueue.precedence);
-				styleQueue = 0;
-				if (hrefs.length) {
-					for (this.push("\" data-href=\""); styleQueue < hrefs.length - 1; styleQueue++) this.push(hrefs[styleQueue]), this.push(" ");
-					this.push(hrefs[styleQueue]);
-				}
-				this.push("\">");
-				for (styleQueue = 0; styleQueue < rules.length; styleQueue++) this.push(rules[styleQueue]);
-				this.push("</style>");
-				rules.length = 0;
-				hrefs.length = 0;
-			}
-		}
-		function preloadLateStyle(stylesheet) {
-			if (0 === stylesheet.state) {
-				stylesheet.state = 1;
-				var props = stylesheet.props;
-				pushLinkImpl(stylesheetFlushingQueue, {
-					rel: "preload",
-					as: "style",
-					href: stylesheet.props.href,
-					crossOrigin: props.crossOrigin,
-					fetchPriority: props.fetchPriority,
-					integrity: props.integrity,
-					media: props.media,
-					hrefLang: props.hrefLang,
-					referrerPolicy: props.referrerPolicy
-				});
-				for (stylesheet = 0; stylesheet < stylesheetFlushingQueue.length; stylesheet++) this.push(stylesheetFlushingQueue[stylesheet]);
-				stylesheetFlushingQueue.length = 0;
-			}
-		}
-		function preloadLateStyles(styleQueue) {
-			styleQueue.sheets.forEach(preloadLateStyle, this);
-			styleQueue.sheets.clear();
-		}
-		function pushCompletedShellIdAttribute(target, resumableState) {
-			0 === (resumableState.instructions & 32) && (resumableState.instructions |= 32, target.push(" id=\"", escapeTextForBrowser("_" + resumableState.idPrefix + "R_"), "\""));
-		}
-		function writeStyleResourceDependenciesInJS(destination, hoistableState) {
-			destination.push("[");
-			var nextArrayOpenBrackChunk = "[";
-			hoistableState.stylesheets.forEach(function(resource) {
-				if (2 !== resource.state) if (3 === resource.state) destination.push(nextArrayOpenBrackChunk), resource = escapeJSObjectForInstructionScripts("" + resource.props.href), destination.push(resource), destination.push("]"), nextArrayOpenBrackChunk = ",[";
-				else {
-					destination.push(nextArrayOpenBrackChunk);
-					var precedence = resource.props["data-precedence"], props = resource.props, coercedHref = sanitizeURL("" + resource.props.href);
-					coercedHref = escapeJSObjectForInstructionScripts(coercedHref);
-					destination.push(coercedHref);
-					precedence = "" + precedence;
-					destination.push(",");
-					precedence = escapeJSObjectForInstructionScripts(precedence);
-					destination.push(precedence);
-					for (var propKey in props) if (hasOwnProperty.call(props, propKey) && (precedence = props[propKey], null != precedence)) switch (propKey) {
-						case "href":
-						case "rel":
-						case "precedence":
-						case "data-precedence": break;
-						case "children":
-						case "dangerouslySetInnerHTML": throw Error(formatProdErrorMessage(399, "link"));
-						default: writeStyleResourceAttributeInJS(destination, propKey, precedence);
-					}
-					destination.push("]");
-					nextArrayOpenBrackChunk = ",[";
-					resource.state = 3;
-				}
-			});
-			destination.push("]");
-		}
-		function writeStyleResourceAttributeInJS(destination, name, value) {
-			var attributeName = name.toLowerCase();
-			switch (typeof value) {
-				case "function":
-				case "symbol": return;
-			}
-			switch (name) {
-				case "innerHTML":
-				case "dangerouslySetInnerHTML":
-				case "suppressContentEditableWarning":
-				case "suppressHydrationWarning":
-				case "style":
-				case "ref": return;
-				case "className":
-					attributeName = "class";
-					name = "" + value;
-					break;
-				case "hidden":
-					if (!1 === value) return;
-					name = "";
-					break;
-				case "src":
-				case "href":
-					value = sanitizeURL(value);
-					name = "" + value;
-					break;
-				default:
-					if (2 < name.length && ("o" === name[0] || "O" === name[0]) && ("n" === name[1] || "N" === name[1]) || !isAttributeNameSafe(name)) return;
-					name = "" + value;
-			}
-			destination.push(",");
-			attributeName = escapeJSObjectForInstructionScripts(attributeName);
-			destination.push(attributeName);
-			destination.push(",");
-			attributeName = escapeJSObjectForInstructionScripts(name);
-			destination.push(attributeName);
-		}
-		function createHoistableState() {
-			return {
-				styles: /* @__PURE__ */ new Set(),
-				stylesheets: /* @__PURE__ */ new Set(),
-				suspenseyImages: !1
-			};
-		}
-		function prefetchDNS(href) {
-			var request = currentRequest ? currentRequest : null;
-			if (request) {
-				var resumableState = request.resumableState, renderState = request.renderState;
-				if ("string" === typeof href && href) {
-					if (!resumableState.dnsResources.hasOwnProperty(href)) {
-						resumableState.dnsResources[href] = null;
-						resumableState = renderState.headers;
-						var header, JSCompiler_temp;
-						if (JSCompiler_temp = resumableState && 0 < resumableState.remainingCapacity) JSCompiler_temp = (header = "<" + ("" + href).replace(regexForHrefInLinkHeaderURLContext, escapeHrefForLinkHeaderURLContextReplacer) + ">; rel=dns-prefetch", 0 <= (resumableState.remainingCapacity -= header.length + 2));
-						JSCompiler_temp ? (renderState.resets.dns[href] = null, resumableState.preconnects && (resumableState.preconnects += ", "), resumableState.preconnects += header) : (header = [], pushLinkImpl(header, {
-							href,
-							rel: "dns-prefetch"
-						}), renderState.preconnects.add(header));
-					}
-					enqueueFlush(request);
-				}
-			} else previousDispatcher.D(href);
-		}
-		function preconnect(href, crossOrigin) {
-			var request = currentRequest ? currentRequest : null;
-			if (request) {
-				var resumableState = request.resumableState, renderState = request.renderState;
-				if ("string" === typeof href && href) {
-					var bucket = "use-credentials" === crossOrigin ? "credentials" : "string" === typeof crossOrigin ? "anonymous" : "default";
-					if (!resumableState.connectResources[bucket].hasOwnProperty(href)) {
-						resumableState.connectResources[bucket][href] = null;
-						resumableState = renderState.headers;
-						var header, JSCompiler_temp;
-						if (JSCompiler_temp = resumableState && 0 < resumableState.remainingCapacity) {
-							JSCompiler_temp = "<" + ("" + href).replace(regexForHrefInLinkHeaderURLContext, escapeHrefForLinkHeaderURLContextReplacer) + ">; rel=preconnect";
-							if ("string" === typeof crossOrigin) {
-								var escapedCrossOrigin = ("" + crossOrigin).replace(regexForLinkHeaderQuotedParamValueContext, escapeStringForLinkHeaderQuotedParamValueContextReplacer);
-								JSCompiler_temp += "; crossorigin=\"" + escapedCrossOrigin + "\"";
-							}
-							JSCompiler_temp = (header = JSCompiler_temp, 0 <= (resumableState.remainingCapacity -= header.length + 2));
-						}
-						JSCompiler_temp ? (renderState.resets.connect[bucket][href] = null, resumableState.preconnects && (resumableState.preconnects += ", "), resumableState.preconnects += header) : (bucket = [], pushLinkImpl(bucket, {
-							rel: "preconnect",
-							href,
-							crossOrigin
-						}), renderState.preconnects.add(bucket));
-					}
-					enqueueFlush(request);
-				}
-			} else previousDispatcher.C(href, crossOrigin);
-		}
-		function preload(href, as, options) {
-			var request = currentRequest ? currentRequest : null;
-			if (request) {
-				var resumableState = request.resumableState, renderState = request.renderState;
-				if (as && href) {
-					switch (as) {
-						case "image":
-							if (options) {
-								var imageSrcSet = options.imageSrcSet;
-								var imageSizes = options.imageSizes;
-								var fetchPriority = options.fetchPriority;
-							}
-							var key = imageSrcSet ? imageSrcSet + "\n" + (imageSizes || "") : href;
-							if (resumableState.imageResources.hasOwnProperty(key)) return;
-							resumableState.imageResources[key] = PRELOAD_NO_CREDS;
-							resumableState = renderState.headers;
-							var header;
-							resumableState && 0 < resumableState.remainingCapacity && "string" !== typeof imageSrcSet && "high" === fetchPriority && (header = getPreloadAsHeader(href, as, options), 0 <= (resumableState.remainingCapacity -= header.length + 2)) ? (renderState.resets.image[key] = PRELOAD_NO_CREDS, resumableState.highImagePreloads && (resumableState.highImagePreloads += ", "), resumableState.highImagePreloads += header) : (resumableState = [], pushLinkImpl(resumableState, assign({
-								rel: "preload",
-								href: imageSrcSet ? void 0 : href,
-								as
-							}, options)), "high" === fetchPriority ? renderState.highImagePreloads.add(resumableState) : (renderState.bulkPreloads.add(resumableState), renderState.preloads.images.set(key, resumableState)));
-							break;
-						case "style":
-							if (resumableState.styleResources.hasOwnProperty(href)) return;
-							imageSrcSet = [];
-							pushLinkImpl(imageSrcSet, assign({
-								rel: "preload",
-								href,
-								as
-							}, options));
-							resumableState.styleResources[href] = !options || "string" !== typeof options.crossOrigin && "string" !== typeof options.integrity ? PRELOAD_NO_CREDS : [options.crossOrigin, options.integrity];
-							renderState.preloads.stylesheets.set(href, imageSrcSet);
-							renderState.bulkPreloads.add(imageSrcSet);
-							break;
-						case "script":
-							if (resumableState.scriptResources.hasOwnProperty(href)) return;
-							imageSrcSet = [];
-							renderState.preloads.scripts.set(href, imageSrcSet);
-							renderState.bulkPreloads.add(imageSrcSet);
-							pushLinkImpl(imageSrcSet, assign({
-								rel: "preload",
-								href,
-								as
-							}, options));
-							resumableState.scriptResources[href] = !options || "string" !== typeof options.crossOrigin && "string" !== typeof options.integrity ? PRELOAD_NO_CREDS : [options.crossOrigin, options.integrity];
-							break;
-						default:
-							if (resumableState.unknownResources.hasOwnProperty(as)) {
-								if (imageSrcSet = resumableState.unknownResources[as], imageSrcSet.hasOwnProperty(href)) return;
-							} else imageSrcSet = {}, resumableState.unknownResources[as] = imageSrcSet;
-							imageSrcSet[href] = PRELOAD_NO_CREDS;
-							if ((resumableState = renderState.headers) && 0 < resumableState.remainingCapacity && "font" === as && (key = getPreloadAsHeader(href, as, options), 0 <= (resumableState.remainingCapacity -= key.length + 2))) renderState.resets.font[href] = PRELOAD_NO_CREDS, resumableState.fontPreloads && (resumableState.fontPreloads += ", "), resumableState.fontPreloads += key;
-							else switch (resumableState = [], href = assign({
-								rel: "preload",
-								href,
-								as
-							}, options), pushLinkImpl(resumableState, href), as) {
-								case "font":
-									renderState.fontPreloads.add(resumableState);
-									break;
-								default: renderState.bulkPreloads.add(resumableState);
-							}
-					}
-					enqueueFlush(request);
-				}
-			} else previousDispatcher.L(href, as, options);
-		}
-		function preloadModule(href, options) {
-			var request = currentRequest ? currentRequest : null;
-			if (request) {
-				var resumableState = request.resumableState, renderState = request.renderState;
-				if (href) {
-					var as = options && "string" === typeof options.as ? options.as : "script";
-					switch (as) {
-						case "script":
-							if (resumableState.moduleScriptResources.hasOwnProperty(href)) return;
-							as = [];
-							resumableState.moduleScriptResources[href] = !options || "string" !== typeof options.crossOrigin && "string" !== typeof options.integrity ? PRELOAD_NO_CREDS : [options.crossOrigin, options.integrity];
-							renderState.preloads.moduleScripts.set(href, as);
-							break;
-						default:
-							if (resumableState.moduleUnknownResources.hasOwnProperty(as)) {
-								var resources = resumableState.unknownResources[as];
-								if (resources.hasOwnProperty(href)) return;
-							} else resources = {}, resumableState.moduleUnknownResources[as] = resources;
-							as = [];
-							resources[href] = PRELOAD_NO_CREDS;
-					}
-					pushLinkImpl(as, assign({
-						rel: "modulepreload",
-						href
-					}, options));
-					renderState.bulkPreloads.add(as);
-					enqueueFlush(request);
-				}
-			} else previousDispatcher.m(href, options);
-		}
-		function preinitStyle(href, precedence, options) {
-			var request = currentRequest ? currentRequest : null;
-			if (request) {
-				var resumableState = request.resumableState, renderState = request.renderState;
-				if (href) {
-					precedence = precedence || "default";
-					var styleQueue = renderState.styles.get(precedence), resourceState = resumableState.styleResources.hasOwnProperty(href) ? resumableState.styleResources[href] : void 0;
-					null !== resourceState && (resumableState.styleResources[href] = null, styleQueue || (styleQueue = {
-						precedence: escapeTextForBrowser(precedence),
-						rules: [],
-						hrefs: [],
-						sheets: /* @__PURE__ */ new Map()
-					}, renderState.styles.set(precedence, styleQueue)), precedence = {
-						state: 0,
-						props: assign({
-							rel: "stylesheet",
-							href,
-							"data-precedence": precedence
-						}, options)
-					}, resourceState && (2 === resourceState.length && adoptPreloadCredentials(precedence.props, resourceState), (renderState = renderState.preloads.stylesheets.get(href)) && 0 < renderState.length ? renderState.length = 0 : precedence.state = 1), styleQueue.sheets.set(href, precedence), enqueueFlush(request));
-				}
-			} else previousDispatcher.S(href, precedence, options);
-		}
-		function preinitScript(src, options) {
-			var request = currentRequest ? currentRequest : null;
-			if (request) {
-				var resumableState = request.resumableState, renderState = request.renderState;
-				if (src) {
-					var resourceState = resumableState.scriptResources.hasOwnProperty(src) ? resumableState.scriptResources[src] : void 0;
-					null !== resourceState && (resumableState.scriptResources[src] = null, options = assign({
-						src,
-						async: !0
-					}, options), resourceState && (2 === resourceState.length && adoptPreloadCredentials(options, resourceState), src = renderState.preloads.scripts.get(src)) && (src.length = 0), src = [], renderState.scripts.add(src), pushScriptImpl(src, options), enqueueFlush(request));
-				}
-			} else previousDispatcher.X(src, options);
-		}
-		function preinitModuleScript(src, options) {
-			var request = currentRequest ? currentRequest : null;
-			if (request) {
-				var resumableState = request.resumableState, renderState = request.renderState;
-				if (src) {
-					var resourceState = resumableState.moduleScriptResources.hasOwnProperty(src) ? resumableState.moduleScriptResources[src] : void 0;
-					null !== resourceState && (resumableState.moduleScriptResources[src] = null, options = assign({
-						src,
-						type: "module",
-						async: !0
-					}, options), resourceState && (2 === resourceState.length && adoptPreloadCredentials(options, resourceState), src = renderState.preloads.moduleScripts.get(src)) && (src.length = 0), src = [], renderState.scripts.add(src), pushScriptImpl(src, options), enqueueFlush(request));
-				}
-			} else previousDispatcher.M(src, options);
-		}
-		function adoptPreloadCredentials(target, preloadState) {
-			target.crossOrigin ??= preloadState[0];
-			target.integrity ??= preloadState[1];
-		}
-		function getPreloadAsHeader(href, as, params) {
-			href = ("" + href).replace(regexForHrefInLinkHeaderURLContext, escapeHrefForLinkHeaderURLContextReplacer);
-			as = ("" + as).replace(regexForLinkHeaderQuotedParamValueContext, escapeStringForLinkHeaderQuotedParamValueContextReplacer);
-			as = "<" + href + ">; rel=preload; as=\"" + as + "\"";
-			for (var paramName in params) hasOwnProperty.call(params, paramName) && (href = params[paramName], "string" === typeof href && (as += "; " + paramName.toLowerCase() + "=\"" + ("" + href).replace(regexForLinkHeaderQuotedParamValueContext, escapeStringForLinkHeaderQuotedParamValueContextReplacer) + "\""));
-			return as;
-		}
-		var regexForHrefInLinkHeaderURLContext = /[<>\r\n]/g;
-		function escapeHrefForLinkHeaderURLContextReplacer(match) {
-			switch (match) {
-				case "<": return "%3C";
-				case ">": return "%3E";
-				case "\n": return "%0A";
-				case "\r": return "%0D";
-				default: throw Error("escapeLinkHrefForHeaderContextReplacer encountered a match it does not know how to replace. this means the match regex and the replacement characters are no longer in sync. This is a bug in React");
-			}
-		}
-		var regexForLinkHeaderQuotedParamValueContext = /["';,\r\n]/g;
-		function escapeStringForLinkHeaderQuotedParamValueContextReplacer(match) {
-			switch (match) {
-				case "\"": return "%22";
-				case "'": return "%27";
-				case ";": return "%3B";
-				case ",": return "%2C";
-				case "\n": return "%0A";
-				case "\r": return "%0D";
-				default: throw Error("escapeStringForLinkHeaderQuotedParamValueContextReplacer encountered a match it does not know how to replace. this means the match regex and the replacement characters are no longer in sync. This is a bug in React");
-			}
-		}
-		function hoistStyleQueueDependency(styleQueue) {
-			this.styles.add(styleQueue);
-		}
-		function hoistStylesheetDependency(stylesheet) {
-			this.stylesheets.add(stylesheet);
-		}
-		function hoistHoistables(parentState, childState) {
-			childState.styles.forEach(hoistStyleQueueDependency, parentState);
-			childState.stylesheets.forEach(hoistStylesheetDependency, parentState);
-			childState.suspenseyImages && (parentState.suspenseyImages = !0);
-		}
-		function createRenderState(resumableState, generateStaticMarkup) {
-			var idPrefix = resumableState.idPrefix, bootstrapChunks = [], bootstrapScriptContent = resumableState.bootstrapScriptContent, bootstrapScripts = resumableState.bootstrapScripts, bootstrapModules = resumableState.bootstrapModules;
-			void 0 !== bootstrapScriptContent && (bootstrapChunks.push("<script"), pushCompletedShellIdAttribute(bootstrapChunks, resumableState), bootstrapChunks.push(">", ("" + bootstrapScriptContent).replace(scriptRegex, scriptReplacer), "<\/script>"));
-			bootstrapScriptContent = idPrefix + "P:";
-			var JSCompiler_object_inline_segmentPrefix_1673 = idPrefix + "S:";
-			idPrefix += "B:";
-			var JSCompiler_object_inline_preconnects_1687 = /* @__PURE__ */ new Set(), JSCompiler_object_inline_fontPreloads_1688 = /* @__PURE__ */ new Set(), JSCompiler_object_inline_highImagePreloads_1689 = /* @__PURE__ */ new Set(), JSCompiler_object_inline_styles_1690 = /* @__PURE__ */ new Map(), JSCompiler_object_inline_bootstrapScripts_1691 = /* @__PURE__ */ new Set(), JSCompiler_object_inline_scripts_1692 = /* @__PURE__ */ new Set(), JSCompiler_object_inline_bulkPreloads_1693 = /* @__PURE__ */ new Set(), JSCompiler_object_inline_preloads_1694 = {
-				images: /* @__PURE__ */ new Map(),
-				stylesheets: /* @__PURE__ */ new Map(),
-				scripts: /* @__PURE__ */ new Map(),
-				moduleScripts: /* @__PURE__ */ new Map()
-			};
-			if (void 0 !== bootstrapScripts) for (var i = 0; i < bootstrapScripts.length; i++) {
-				var scriptConfig = bootstrapScripts[i], src, crossOrigin = void 0, integrity = void 0, props = {
-					rel: "preload",
-					as: "script",
-					fetchPriority: "low",
-					nonce: void 0
-				};
-				"string" === typeof scriptConfig ? props.href = src = scriptConfig : (props.href = src = scriptConfig.src, props.integrity = integrity = "string" === typeof scriptConfig.integrity ? scriptConfig.integrity : void 0, props.crossOrigin = crossOrigin = "string" === typeof scriptConfig || null == scriptConfig.crossOrigin ? void 0 : "use-credentials" === scriptConfig.crossOrigin ? "use-credentials" : "");
-				scriptConfig = resumableState;
-				var href = src;
-				scriptConfig.scriptResources[href] = null;
-				scriptConfig.moduleScriptResources[href] = null;
-				scriptConfig = [];
-				pushLinkImpl(scriptConfig, props);
-				JSCompiler_object_inline_bootstrapScripts_1691.add(scriptConfig);
-				bootstrapChunks.push("<script src=\"", escapeTextForBrowser(src), "\"");
-				"string" === typeof integrity && bootstrapChunks.push(" integrity=\"", escapeTextForBrowser(integrity), "\"");
-				"string" === typeof crossOrigin && bootstrapChunks.push(" crossorigin=\"", escapeTextForBrowser(crossOrigin), "\"");
-				pushCompletedShellIdAttribute(bootstrapChunks, resumableState);
-				bootstrapChunks.push(" async=\"\"><\/script>");
-			}
-			if (void 0 !== bootstrapModules) for (bootstrapScripts = 0; bootstrapScripts < bootstrapModules.length; bootstrapScripts++) props = bootstrapModules[bootstrapScripts], crossOrigin = src = void 0, integrity = {
-				rel: "modulepreload",
-				fetchPriority: "low",
-				nonce: void 0
-			}, "string" === typeof props ? integrity.href = i = props : (integrity.href = i = props.src, integrity.integrity = crossOrigin = "string" === typeof props.integrity ? props.integrity : void 0, integrity.crossOrigin = src = "string" === typeof props || null == props.crossOrigin ? void 0 : "use-credentials" === props.crossOrigin ? "use-credentials" : ""), props = resumableState, scriptConfig = i, props.scriptResources[scriptConfig] = null, props.moduleScriptResources[scriptConfig] = null, props = [], pushLinkImpl(props, integrity), JSCompiler_object_inline_bootstrapScripts_1691.add(props), bootstrapChunks.push("<script type=\"module\" src=\"", escapeTextForBrowser(i), "\""), "string" === typeof crossOrigin && bootstrapChunks.push(" integrity=\"", escapeTextForBrowser(crossOrigin), "\""), "string" === typeof src && bootstrapChunks.push(" crossorigin=\"", escapeTextForBrowser(src), "\""), pushCompletedShellIdAttribute(bootstrapChunks, resumableState), bootstrapChunks.push(" async=\"\"><\/script>");
-			return {
-				placeholderPrefix: bootstrapScriptContent,
-				segmentPrefix: JSCompiler_object_inline_segmentPrefix_1673,
-				boundaryPrefix: idPrefix,
-				startInlineScript: "<script",
-				startInlineStyle: "<style",
-				preamble: {
-					htmlChunks: null,
-					headChunks: null,
-					bodyChunks: null
-				},
-				externalRuntimeScript: null,
-				bootstrapChunks,
-				importMapChunks: [],
-				onHeaders: void 0,
-				headers: null,
-				resets: {
-					font: {},
-					dns: {},
-					connect: {
-						default: {},
-						anonymous: {},
-						credentials: {}
-					},
-					image: {},
-					style: {}
-				},
-				charsetChunks: [],
-				viewportChunks: [],
-				hoistableChunks: [],
-				preconnects: JSCompiler_object_inline_preconnects_1687,
-				fontPreloads: JSCompiler_object_inline_fontPreloads_1688,
-				highImagePreloads: JSCompiler_object_inline_highImagePreloads_1689,
-				styles: JSCompiler_object_inline_styles_1690,
-				bootstrapScripts: JSCompiler_object_inline_bootstrapScripts_1691,
-				scripts: JSCompiler_object_inline_scripts_1692,
-				bulkPreloads: JSCompiler_object_inline_bulkPreloads_1693,
-				preloads: JSCompiler_object_inline_preloads_1694,
-				nonce: {
-					script: void 0,
-					style: void 0
-				},
-				stylesToHoist: !1,
-				generateStaticMarkup
-			};
-		}
-		function pushTextInstance(target, text, renderState, textEmbedded) {
-			if (renderState.generateStaticMarkup) return target.push(escapeTextForBrowser(text)), !1;
-			"" === text ? target = textEmbedded : (textEmbedded && target.push("<!-- -->"), target.push(escapeTextForBrowser(text)), target = !0);
-			return target;
-		}
-		function pushSegmentFinale(target, renderState, lastPushedText, textEmbedded) {
-			renderState.generateStaticMarkup || lastPushedText && textEmbedded && target.push("<!-- -->");
-		}
-		var bind = Function.prototype.bind;
-		var REACT_CLIENT_REFERENCE = Symbol.for("react.client.reference");
-		function getComponentNameFromType(type) {
-			if (null == type) return null;
-			if ("function" === typeof type) return type.$$typeof === REACT_CLIENT_REFERENCE ? null : type.displayName || type.name || null;
-			if ("string" === typeof type) return type;
-			switch (type) {
-				case REACT_FRAGMENT_TYPE: return "Fragment";
-				case REACT_PROFILER_TYPE: return "Profiler";
-				case REACT_STRICT_MODE_TYPE: return "StrictMode";
-				case REACT_SUSPENSE_TYPE: return "Suspense";
-				case REACT_SUSPENSE_LIST_TYPE: return "SuspenseList";
-				case REACT_ACTIVITY_TYPE: return "Activity";
-			}
-			if ("object" === typeof type) switch (type.$$typeof) {
-				case REACT_PORTAL_TYPE: return "Portal";
-				case REACT_CONTEXT_TYPE: return type.displayName || "Context";
-				case REACT_CONSUMER_TYPE: return (type._context.displayName || "Context") + ".Consumer";
-				case REACT_FORWARD_REF_TYPE:
-					var innerType = type.render;
-					type = type.displayName;
-					type || (type = innerType.displayName || innerType.name || "", type = "" !== type ? "ForwardRef(" + type + ")" : "ForwardRef");
-					return type;
-				case REACT_MEMO_TYPE: return innerType = type.displayName || null, null !== innerType ? innerType : getComponentNameFromType(type.type) || "Memo";
-				case REACT_LAZY_TYPE:
-					innerType = type._payload;
-					type = type._init;
-					try {
-						return getComponentNameFromType(type(innerType));
-					} catch (x) {}
-			}
-			return null;
-		}
-		var emptyContextObject = {};
-		var currentActiveSnapshot = null;
-		function popToNearestCommonAncestor(prev, next) {
-			if (prev !== next) {
-				prev.context._currentValue2 = prev.parentValue;
-				prev = prev.parent;
-				var parentNext = next.parent;
-				if (null === prev) {
-					if (null !== parentNext) throw Error(formatProdErrorMessage(401));
-				} else {
-					if (null === parentNext) throw Error(formatProdErrorMessage(401));
-					popToNearestCommonAncestor(prev, parentNext);
-				}
-				next.context._currentValue2 = next.value;
-			}
-		}
-		function popAllPrevious(prev) {
-			prev.context._currentValue2 = prev.parentValue;
-			prev = prev.parent;
-			null !== prev && popAllPrevious(prev);
-		}
-		function pushAllNext(next) {
-			var parentNext = next.parent;
-			null !== parentNext && pushAllNext(parentNext);
-			next.context._currentValue2 = next.value;
-		}
-		function popPreviousToCommonLevel(prev, next) {
-			prev.context._currentValue2 = prev.parentValue;
-			prev = prev.parent;
-			if (null === prev) throw Error(formatProdErrorMessage(402));
-			prev.depth === next.depth ? popToNearestCommonAncestor(prev, next) : popPreviousToCommonLevel(prev, next);
-		}
-		function popNextToCommonLevel(prev, next) {
-			var parentNext = next.parent;
-			if (null === parentNext) throw Error(formatProdErrorMessage(402));
-			prev.depth === parentNext.depth ? popToNearestCommonAncestor(prev, parentNext) : popNextToCommonLevel(prev, parentNext);
-			next.context._currentValue2 = next.value;
-		}
-		function switchContext(newSnapshot) {
-			var prev = currentActiveSnapshot;
-			prev !== newSnapshot && (null === prev ? pushAllNext(newSnapshot) : null === newSnapshot ? popAllPrevious(prev) : prev.depth === newSnapshot.depth ? popToNearestCommonAncestor(prev, newSnapshot) : prev.depth > newSnapshot.depth ? popPreviousToCommonLevel(prev, newSnapshot) : popNextToCommonLevel(prev, newSnapshot), currentActiveSnapshot = newSnapshot);
-		}
-		var classComponentUpdater = {
-			enqueueSetState: function(inst, payload) {
-				inst = inst._reactInternals;
-				null !== inst.queue && inst.queue.push(payload);
-			},
-			enqueueReplaceState: function(inst, payload) {
-				inst = inst._reactInternals;
-				inst.replace = !0;
-				inst.queue = [payload];
-			},
-			enqueueForceUpdate: function() {}
-		};
-		var emptyTreeContext = {
-			id: 1,
-			overflow: ""
-		};
-		function pushTreeContext(baseContext, totalChildren, index) {
-			var baseIdWithLeadingBit = baseContext.id;
-			baseContext = baseContext.overflow;
-			var baseLength = 32 - clz32(baseIdWithLeadingBit) - 1;
-			baseIdWithLeadingBit &= ~(1 << baseLength);
-			index += 1;
-			var length = 32 - clz32(totalChildren) + baseLength;
-			if (30 < length) {
-				var numberOfOverflowBits = baseLength - baseLength % 5;
-				length = (baseIdWithLeadingBit & (1 << numberOfOverflowBits) - 1).toString(32);
-				baseIdWithLeadingBit >>= numberOfOverflowBits;
-				baseLength -= numberOfOverflowBits;
-				return {
-					id: 1 << 32 - clz32(totalChildren) + baseLength | index << baseLength | baseIdWithLeadingBit,
-					overflow: length + baseContext
-				};
-			}
-			return {
-				id: 1 << length | index << baseLength | baseIdWithLeadingBit,
-				overflow: baseContext
-			};
-		}
-		var clz32 = Math.clz32 ? Math.clz32 : clz32Fallback;
-		var log = Math.log;
-		var LN2 = Math.LN2;
-		function clz32Fallback(x) {
-			x >>>= 0;
-			return 0 === x ? 32 : 31 - (log(x) / LN2 | 0) | 0;
-		}
-		function noop() {}
-		var SuspenseException = Error(formatProdErrorMessage(460));
-		function trackUsedThenable(thenableState, thenable, index) {
-			index = thenableState[index];
-			void 0 === index ? thenableState.push(thenable) : index !== thenable && (thenable.then(noop, noop), thenable = index);
-			switch (thenable.status) {
-				case "fulfilled": return thenable.value;
-				case "rejected": throw thenable.reason;
-				default:
-					"string" === typeof thenable.status ? thenable.then(noop, noop) : (thenableState = thenable, thenableState.status = "pending", thenableState.then(function(fulfilledValue) {
-						if ("pending" === thenable.status) {
-							var fulfilledThenable = thenable;
-							fulfilledThenable.status = "fulfilled";
-							fulfilledThenable.value = fulfilledValue;
-						}
-					}, function(error) {
-						if ("pending" === thenable.status) {
-							var rejectedThenable = thenable;
-							rejectedThenable.status = "rejected";
-							rejectedThenable.reason = error;
-						}
-					}));
-					switch (thenable.status) {
-						case "fulfilled": return thenable.value;
-						case "rejected": throw thenable.reason;
-					}
-					suspendedThenable = thenable;
-					throw SuspenseException;
-			}
-		}
-		var suspendedThenable = null;
-		function getSuspendedThenable() {
-			if (null === suspendedThenable) throw Error(formatProdErrorMessage(459));
-			var thenable = suspendedThenable;
-			suspendedThenable = null;
-			return thenable;
-		}
-		function is(x, y) {
-			return x === y && (0 !== x || 1 / x === 1 / y) || x !== x && y !== y;
-		}
-		var objectIs = "function" === typeof Object.is ? Object.is : is;
-		var currentlyRenderingComponent = null;
-		var currentlyRenderingTask = null;
-		var currentlyRenderingRequest = null;
-		var currentlyRenderingKeyPath = null;
-		var firstWorkInProgressHook = null;
-		var workInProgressHook = null;
-		var isReRender = !1;
-		var didScheduleRenderPhaseUpdate = !1;
-		var localIdCounter = 0;
-		var actionStateCounter = 0;
-		var actionStateMatchingIndex = -1;
-		var thenableIndexCounter = 0;
-		var thenableState = null;
-		var renderPhaseUpdates = null;
-		var numberOfReRenders = 0;
-		function resolveCurrentlyRenderingComponent() {
-			if (null === currentlyRenderingComponent) throw Error(formatProdErrorMessage(321));
-			return currentlyRenderingComponent;
-		}
-		function createHook() {
-			if (0 < numberOfReRenders) throw Error(formatProdErrorMessage(312));
-			return {
-				memoizedState: null,
-				queue: null,
-				next: null
-			};
-		}
-		function createWorkInProgressHook() {
-			null === workInProgressHook ? null === firstWorkInProgressHook ? (isReRender = !1, firstWorkInProgressHook = workInProgressHook = createHook()) : (isReRender = !0, workInProgressHook = firstWorkInProgressHook) : null === workInProgressHook.next ? (isReRender = !1, workInProgressHook = workInProgressHook.next = createHook()) : (isReRender = !0, workInProgressHook = workInProgressHook.next);
-			return workInProgressHook;
-		}
-		function getThenableStateAfterSuspending() {
-			var state = thenableState;
-			thenableState = null;
-			return state;
-		}
-		function resetHooksState() {
-			currentlyRenderingKeyPath = currentlyRenderingRequest = currentlyRenderingTask = currentlyRenderingComponent = null;
-			didScheduleRenderPhaseUpdate = !1;
-			firstWorkInProgressHook = null;
-			numberOfReRenders = 0;
-			workInProgressHook = renderPhaseUpdates = null;
-		}
-		function basicStateReducer(state, action) {
-			return "function" === typeof action ? action(state) : action;
-		}
-		function useReducer(reducer, initialArg, init) {
-			currentlyRenderingComponent = resolveCurrentlyRenderingComponent();
-			workInProgressHook = createWorkInProgressHook();
-			if (isReRender) {
-				var queue = workInProgressHook.queue;
-				initialArg = queue.dispatch;
-				if (null !== renderPhaseUpdates && (init = renderPhaseUpdates.get(queue), void 0 !== init)) {
-					renderPhaseUpdates.delete(queue);
-					queue = workInProgressHook.memoizedState;
-					do
-						queue = reducer(queue, init.action), init = init.next;
-					while (null !== init);
-					workInProgressHook.memoizedState = queue;
-					return [queue, initialArg];
-				}
-				return [workInProgressHook.memoizedState, initialArg];
-			}
-			reducer = reducer === basicStateReducer ? "function" === typeof initialArg ? initialArg() : initialArg : void 0 !== init ? init(initialArg) : initialArg;
-			workInProgressHook.memoizedState = reducer;
-			reducer = workInProgressHook.queue = {
-				last: null,
-				dispatch: null
-			};
-			reducer = reducer.dispatch = dispatchAction.bind(null, currentlyRenderingComponent, reducer);
-			return [workInProgressHook.memoizedState, reducer];
-		}
-		function useMemo(nextCreate, deps) {
-			currentlyRenderingComponent = resolveCurrentlyRenderingComponent();
-			workInProgressHook = createWorkInProgressHook();
-			deps = void 0 === deps ? null : deps;
-			if (null !== workInProgressHook) {
-				var prevState = workInProgressHook.memoizedState;
-				if (null !== prevState && null !== deps) {
-					var prevDeps = prevState[1];
-					a: if (null === prevDeps) prevDeps = !1;
-					else {
-						for (var i = 0; i < prevDeps.length && i < deps.length; i++) if (!objectIs(deps[i], prevDeps[i])) {
-							prevDeps = !1;
-							break a;
-						}
-						prevDeps = !0;
-					}
-					if (prevDeps) return prevState[0];
-				}
-			}
-			nextCreate = nextCreate();
-			workInProgressHook.memoizedState = [nextCreate, deps];
-			return nextCreate;
-		}
-		function dispatchAction(componentIdentity, queue, action) {
-			if (25 <= numberOfReRenders) throw Error(formatProdErrorMessage(301));
-			if (componentIdentity === currentlyRenderingComponent) if (didScheduleRenderPhaseUpdate = !0, componentIdentity = {
-				action,
-				next: null
-			}, null === renderPhaseUpdates && (renderPhaseUpdates = /* @__PURE__ */ new Map()), action = renderPhaseUpdates.get(queue), void 0 === action) renderPhaseUpdates.set(queue, componentIdentity);
-			else {
-				for (queue = action; null !== queue.next;) queue = queue.next;
-				queue.next = componentIdentity;
-			}
-		}
-		function throwOnUseEffectEventCall() {
-			throw Error(formatProdErrorMessage(440));
-		}
-		function unsupportedStartTransition() {
-			throw Error(formatProdErrorMessage(394));
-		}
-		function unsupportedSetOptimisticState() {
-			throw Error(formatProdErrorMessage(479));
-		}
-		function useActionState(action, initialState, permalink) {
-			resolveCurrentlyRenderingComponent();
-			var actionStateHookIndex = actionStateCounter++, request = currentlyRenderingRequest;
-			if ("function" === typeof action.$$FORM_ACTION) {
-				var nextPostbackStateKey = null, componentKeyPath = currentlyRenderingKeyPath;
-				request = request.formState;
-				var isSignatureEqual = action.$$IS_SIGNATURE_EQUAL;
-				if (null !== request && "function" === typeof isSignatureEqual) {
-					var postbackKey = request[1];
-					isSignatureEqual.call(action, request[2], request[3]) && (nextPostbackStateKey = void 0 !== permalink ? "p" + permalink : "k" + murmurhash3_32_gc(JSON.stringify([
-						componentKeyPath,
-						null,
-						actionStateHookIndex
-					]), 0), postbackKey === nextPostbackStateKey && (actionStateMatchingIndex = actionStateHookIndex, initialState = request[0]));
-				}
-				var boundAction = action.bind(null, initialState);
-				action = function(payload) {
-					boundAction(payload);
-				};
-				"function" === typeof boundAction.$$FORM_ACTION && (action.$$FORM_ACTION = function(prefix) {
-					prefix = boundAction.$$FORM_ACTION(prefix);
-					void 0 !== permalink && (permalink += "", prefix.action = permalink);
-					var formData = prefix.data;
-					formData && (null === nextPostbackStateKey && (nextPostbackStateKey = void 0 !== permalink ? "p" + permalink : "k" + murmurhash3_32_gc(JSON.stringify([
-						componentKeyPath,
-						null,
-						actionStateHookIndex
-					]), 0)), formData.append("$ACTION_KEY", nextPostbackStateKey));
-					return prefix;
-				});
-				return [
-					initialState,
-					action,
-					!1
-				];
-			}
-			var boundAction$22 = action.bind(null, initialState);
-			return [
-				initialState,
-				function(payload) {
-					boundAction$22(payload);
-				},
-				!1
-			];
-		}
-		function unwrapThenable(thenable) {
-			var index = thenableIndexCounter;
-			thenableIndexCounter += 1;
-			null === thenableState && (thenableState = []);
-			return trackUsedThenable(thenableState, thenable, index);
-		}
-		function unsupportedRefresh() {
-			throw Error(formatProdErrorMessage(393));
-		}
-		var HooksDispatcher = {
-			readContext: function(context) {
-				return context._currentValue2;
-			},
-			use: function(usable) {
-				if (null !== usable && "object" === typeof usable) {
-					if ("function" === typeof usable.then) return unwrapThenable(usable);
-					if (usable.$$typeof === REACT_CONTEXT_TYPE) return usable._currentValue2;
-				}
-				throw Error(formatProdErrorMessage(438, String(usable)));
-			},
-			useContext: function(context) {
-				resolveCurrentlyRenderingComponent();
-				return context._currentValue2;
-			},
-			useMemo,
-			useReducer,
-			useRef: function(initialValue) {
-				currentlyRenderingComponent = resolveCurrentlyRenderingComponent();
-				workInProgressHook = createWorkInProgressHook();
-				var previousRef = workInProgressHook.memoizedState;
-				return null === previousRef ? (initialValue = { current: initialValue }, workInProgressHook.memoizedState = initialValue) : previousRef;
-			},
-			useState: function(initialState) {
-				return useReducer(basicStateReducer, initialState);
-			},
-			useInsertionEffect: noop,
-			useLayoutEffect: noop,
-			useCallback: function(callback, deps) {
-				return useMemo(function() {
-					return callback;
-				}, deps);
-			},
-			useImperativeHandle: noop,
-			useEffect: noop,
-			useDebugValue: noop,
-			useDeferredValue: function(value, initialValue) {
-				resolveCurrentlyRenderingComponent();
-				return void 0 !== initialValue ? initialValue : value;
-			},
-			useTransition: function() {
-				resolveCurrentlyRenderingComponent();
-				return [!1, unsupportedStartTransition];
-			},
-			useId: function() {
-				var JSCompiler_inline_result = currentlyRenderingTask.treeContext;
-				var overflow = JSCompiler_inline_result.overflow;
-				JSCompiler_inline_result = JSCompiler_inline_result.id;
-				JSCompiler_inline_result = (JSCompiler_inline_result & ~(1 << 32 - clz32(JSCompiler_inline_result) - 1)).toString(32) + overflow;
-				var resumableState = currentResumableState;
-				if (null === resumableState) throw Error(formatProdErrorMessage(404));
-				overflow = localIdCounter++;
-				JSCompiler_inline_result = "_" + resumableState.idPrefix + "R_" + JSCompiler_inline_result;
-				0 < overflow && (JSCompiler_inline_result += "H" + overflow.toString(32));
-				return JSCompiler_inline_result + "_";
-			},
-			useSyncExternalStore: function(subscribe, getSnapshot, getServerSnapshot) {
-				if (void 0 === getServerSnapshot) throw Error(formatProdErrorMessage(407));
-				return getServerSnapshot();
-			},
-			useOptimistic: function(passthrough) {
-				resolveCurrentlyRenderingComponent();
-				return [passthrough, unsupportedSetOptimisticState];
-			},
-			useActionState,
-			useFormState: useActionState,
-			useHostTransitionStatus: function() {
-				resolveCurrentlyRenderingComponent();
-				return sharedNotPendingObject;
-			},
-			useMemoCache: function(size) {
-				for (var data = Array(size), i = 0; i < size; i++) data[i] = REACT_MEMO_CACHE_SENTINEL;
-				return data;
-			},
-			useCacheRefresh: function() {
-				return unsupportedRefresh;
-			},
-			useEffectEvent: function() {
-				return throwOnUseEffectEventCall;
-			}
-		};
-		var currentResumableState = null;
-		var DefaultAsyncDispatcher = {
-			getCacheForType: function() {
-				throw Error(formatProdErrorMessage(248));
-			},
-			cacheSignal: function() {
-				throw Error(formatProdErrorMessage(248));
-			}
-		};
-		var prefix;
-		var suffix;
-		function describeBuiltInComponentFrame(name) {
-			if (void 0 === prefix) try {
-				throw Error();
-			} catch (x) {
-				var match = x.stack.trim().match(/\n( *(at )?)/);
-				prefix = match && match[1] || "";
-				suffix = -1 < x.stack.indexOf("\n    at") ? " (<anonymous>)" : -1 < x.stack.indexOf("@") ? "@unknown:0:0" : "";
-			}
-			return "\n" + prefix + name + suffix;
-		}
-		var reentry = !1;
-		function describeNativeComponentFrame(fn, construct) {
-			if (!fn || reentry) return "";
-			reentry = !0;
-			var previousPrepareStackTrace = Error.prepareStackTrace;
-			Error.prepareStackTrace = void 0;
-			try {
-				var RunInRootFrame = { DetermineComponentFrameRoot: function() {
-					try {
-						if (construct) {
-							var Fake = function() {
-								throw Error();
-							};
-							Object.defineProperty(Fake.prototype, "props", { set: function() {
-								throw Error();
-							} });
-							if ("object" === typeof Reflect && Reflect.construct) {
-								try {
-									Reflect.construct(Fake, []);
-								} catch (x) {
-									var control = x;
-								}
-								Reflect.construct(fn, [], Fake);
-							} else {
-								try {
-									Fake.call();
-								} catch (x$24) {
-									control = x$24;
-								}
-								fn.call(Fake.prototype);
-							}
-						} else {
-							try {
-								throw Error();
-							} catch (x$25) {
-								control = x$25;
-							}
-							(Fake = fn()) && "function" === typeof Fake.catch && Fake.catch(function() {});
-						}
-					} catch (sample) {
-						if (sample && control && "string" === typeof sample.stack) return [sample.stack, control.stack];
-					}
-					return [null, null];
-				} };
-				RunInRootFrame.DetermineComponentFrameRoot.displayName = "DetermineComponentFrameRoot";
-				var namePropDescriptor = Object.getOwnPropertyDescriptor(RunInRootFrame.DetermineComponentFrameRoot, "name");
-				namePropDescriptor && namePropDescriptor.configurable && Object.defineProperty(RunInRootFrame.DetermineComponentFrameRoot, "name", { value: "DetermineComponentFrameRoot" });
-				var _RunInRootFrame$Deter = RunInRootFrame.DetermineComponentFrameRoot(), sampleStack = _RunInRootFrame$Deter[0], controlStack = _RunInRootFrame$Deter[1];
-				if (sampleStack && controlStack) {
-					var sampleLines = sampleStack.split("\n"), controlLines = controlStack.split("\n");
-					for (namePropDescriptor = RunInRootFrame = 0; RunInRootFrame < sampleLines.length && !sampleLines[RunInRootFrame].includes("DetermineComponentFrameRoot");) RunInRootFrame++;
-					for (; namePropDescriptor < controlLines.length && !controlLines[namePropDescriptor].includes("DetermineComponentFrameRoot");) namePropDescriptor++;
-					if (RunInRootFrame === sampleLines.length || namePropDescriptor === controlLines.length) for (RunInRootFrame = sampleLines.length - 1, namePropDescriptor = controlLines.length - 1; 1 <= RunInRootFrame && 0 <= namePropDescriptor && sampleLines[RunInRootFrame] !== controlLines[namePropDescriptor];) namePropDescriptor--;
-					for (; 1 <= RunInRootFrame && 0 <= namePropDescriptor; RunInRootFrame--, namePropDescriptor--) if (sampleLines[RunInRootFrame] !== controlLines[namePropDescriptor]) {
-						if (1 !== RunInRootFrame || 1 !== namePropDescriptor) do
-							if (RunInRootFrame--, namePropDescriptor--, 0 > namePropDescriptor || sampleLines[RunInRootFrame] !== controlLines[namePropDescriptor]) {
-								var frame = "\n" + sampleLines[RunInRootFrame].replace(" at new ", " at ");
-								fn.displayName && frame.includes("<anonymous>") && (frame = frame.replace("<anonymous>", fn.displayName));
-								return frame;
-							}
-						while (1 <= RunInRootFrame && 0 <= namePropDescriptor);
-						break;
-					}
-				}
-			} finally {
-				reentry = !1, Error.prepareStackTrace = previousPrepareStackTrace;
-			}
-			return (previousPrepareStackTrace = fn ? fn.displayName || fn.name : "") ? describeBuiltInComponentFrame(previousPrepareStackTrace) : "";
-		}
-		function describeComponentStackByType(type) {
-			if ("string" === typeof type) return describeBuiltInComponentFrame(type);
-			if ("function" === typeof type) return type.prototype && type.prototype.isReactComponent ? describeNativeComponentFrame(type, !0) : describeNativeComponentFrame(type, !1);
-			if ("object" === typeof type && null !== type) {
-				switch (type.$$typeof) {
-					case REACT_FORWARD_REF_TYPE: return describeNativeComponentFrame(type.render, !1);
-					case REACT_MEMO_TYPE: return describeNativeComponentFrame(type.type, !1);
-					case REACT_LAZY_TYPE:
-						var lazyComponent = type, payload = lazyComponent._payload;
-						lazyComponent = lazyComponent._init;
-						try {
-							type = lazyComponent(payload);
-						} catch (x) {
-							return describeBuiltInComponentFrame("Lazy");
-						}
-						return describeComponentStackByType(type);
-				}
-				if ("string" === typeof type.name) {
-					a: {
-						payload = type.name;
-						lazyComponent = type.env;
-						var location = type.debugLocation;
-						if (null != location && (type = Error.prepareStackTrace, Error.prepareStackTrace = void 0, location = location.stack, Error.prepareStackTrace = type, location.startsWith("Error: react-stack-top-frame\n") && (location = location.slice(29)), type = location.indexOf("\n"), -1 !== type && (location = location.slice(type + 1)), type = location.indexOf("react_stack_bottom_frame"), -1 !== type && (type = location.lastIndexOf("\n", type)), type = -1 !== type ? location = location.slice(0, type) : "", location = type.lastIndexOf("\n"), type = -1 === location ? type : type.slice(location + 1), -1 !== type.indexOf(payload))) {
-							payload = "\n" + type;
-							break a;
-						}
-						payload = describeBuiltInComponentFrame(payload + (lazyComponent ? " [" + lazyComponent + "]" : ""));
-					}
-					return payload;
-				}
-			}
-			switch (type) {
-				case REACT_SUSPENSE_LIST_TYPE: return describeBuiltInComponentFrame("SuspenseList");
-				case REACT_SUSPENSE_TYPE: return describeBuiltInComponentFrame("Suspense");
-			}
-			return "";
-		}
-		function isEligibleForOutlining(request, boundary) {
-			return (500 < boundary.byteSize || !1) && null === boundary.contentPreamble;
-		}
-		function defaultErrorHandler(error) {
-			if ("object" === typeof error && null !== error && "string" === typeof error.environmentName) {
-				var JSCompiler_inline_result = error.environmentName;
-				error = [error].slice(0);
-				"string" === typeof error[0] ? error.splice(0, 1, "[%s] " + error[0], " " + JSCompiler_inline_result + " ") : error.splice(0, 0, "[%s]", " " + JSCompiler_inline_result + " ");
-				error.unshift(console);
-				JSCompiler_inline_result = bind.apply(console.error, error);
-				JSCompiler_inline_result();
-			} else console.error(error);
-			return null;
-		}
-		function RequestInstance(resumableState, renderState, rootFormatContext, progressiveChunkSize, onError, onAllReady, onShellReady, onShellError, onFatalError, onPostpone, formState) {
-			var abortSet = /* @__PURE__ */ new Set();
-			this.destination = null;
-			this.flushScheduled = !1;
-			this.resumableState = resumableState;
-			this.renderState = renderState;
-			this.rootFormatContext = rootFormatContext;
-			this.progressiveChunkSize = void 0 === progressiveChunkSize ? 12800 : progressiveChunkSize;
-			this.status = 10;
-			this.fatalError = null;
-			this.pendingRootTasks = this.allPendingTasks = this.nextSegmentId = 0;
-			this.completedPreambleSegments = this.completedRootSegment = null;
-			this.byteSize = 0;
-			this.abortableTasks = abortSet;
-			this.pingedTasks = [];
-			this.clientRenderedBoundaries = [];
-			this.completedBoundaries = [];
-			this.partialBoundaries = [];
-			this.trackedPostpones = null;
-			this.onError = void 0 === onError ? defaultErrorHandler : onError;
-			this.onPostpone = void 0 === onPostpone ? noop : onPostpone;
-			this.onAllReady = void 0 === onAllReady ? noop : onAllReady;
-			this.onShellReady = void 0 === onShellReady ? noop : onShellReady;
-			this.onShellError = void 0 === onShellError ? noop : onShellError;
-			this.onFatalError = void 0 === onFatalError ? noop : onFatalError;
-			this.formState = void 0 === formState ? null : formState;
-		}
-		function createRequest(children, resumableState, renderState, rootFormatContext, progressiveChunkSize, onError, onAllReady, onShellReady, onShellError, onFatalError, onPostpone, formState) {
-			resumableState = new RequestInstance(resumableState, renderState, rootFormatContext, progressiveChunkSize, onError, onAllReady, onShellReady, onShellError, onFatalError, onPostpone, formState);
-			renderState = createPendingSegment(resumableState, 0, null, rootFormatContext, !1, !1);
-			renderState.parentFlushed = !0;
-			children = createRenderTask(resumableState, null, children, -1, null, renderState, null, null, resumableState.abortableTasks, null, rootFormatContext, null, emptyTreeContext, null, null);
-			pushComponentStack(children);
-			resumableState.pingedTasks.push(children);
-			return resumableState;
-		}
-		var currentRequest = null;
-		function pingTask(request, task) {
-			request.pingedTasks.push(task);
-			1 === request.pingedTasks.length && (request.flushScheduled = null !== request.destination, performWork(request));
-		}
-		function createSuspenseBoundary(request, row, fallbackAbortableTasks, contentPreamble, fallbackPreamble) {
-			fallbackAbortableTasks = {
-				status: 0,
-				rootSegmentID: -1,
-				parentFlushed: !1,
-				pendingTasks: 0,
-				row,
-				completedSegments: [],
-				byteSize: 0,
-				fallbackAbortableTasks,
-				errorDigest: null,
-				contentState: createHoistableState(),
-				fallbackState: createHoistableState(),
-				contentPreamble,
-				fallbackPreamble,
-				trackedContentKeyPath: null,
-				trackedFallbackNode: null
-			};
-			null !== row && (row.pendingTasks++, contentPreamble = row.boundaries, null !== contentPreamble && (request.allPendingTasks++, fallbackAbortableTasks.pendingTasks++, contentPreamble.push(fallbackAbortableTasks)), request = row.inheritedHoistables, null !== request && hoistHoistables(fallbackAbortableTasks.contentState, request));
-			return fallbackAbortableTasks;
-		}
-		function createRenderTask(request, thenableState, node, childIndex, blockedBoundary, blockedSegment, blockedPreamble, hoistableState, abortSet, keyPath, formatContext, context, treeContext, row, componentStack) {
-			request.allPendingTasks++;
-			null === blockedBoundary ? request.pendingRootTasks++ : blockedBoundary.pendingTasks++;
-			null !== row && row.pendingTasks++;
-			var task = {
-				replay: null,
-				node,
-				childIndex,
-				ping: function() {
-					return pingTask(request, task);
-				},
-				blockedBoundary,
-				blockedSegment,
-				blockedPreamble,
-				hoistableState,
-				abortSet,
-				keyPath,
-				formatContext,
-				context,
-				treeContext,
-				row,
-				componentStack,
-				thenableState
-			};
-			abortSet.add(task);
-			return task;
-		}
-		function createReplayTask(request, thenableState, replay, node, childIndex, blockedBoundary, hoistableState, abortSet, keyPath, formatContext, context, treeContext, row, componentStack) {
-			request.allPendingTasks++;
-			null === blockedBoundary ? request.pendingRootTasks++ : blockedBoundary.pendingTasks++;
-			null !== row && row.pendingTasks++;
-			replay.pendingTasks++;
-			var task = {
-				replay,
-				node,
-				childIndex,
-				ping: function() {
-					return pingTask(request, task);
-				},
-				blockedBoundary,
-				blockedSegment: null,
-				blockedPreamble: null,
-				hoistableState,
-				abortSet,
-				keyPath,
-				formatContext,
-				context,
-				treeContext,
-				row,
-				componentStack,
-				thenableState
-			};
-			abortSet.add(task);
-			return task;
-		}
-		function createPendingSegment(request, index, boundary, parentFormatContext, lastPushedText, textEmbedded) {
-			return {
-				status: 0,
-				parentFlushed: !1,
-				id: -1,
-				index,
-				chunks: [],
-				children: [],
-				preambleChildren: [],
-				parentFormatContext,
-				boundary,
-				lastPushedText,
-				textEmbedded
-			};
-		}
-		function pushComponentStack(task) {
-			var node = task.node;
-			if ("object" === typeof node && null !== node) switch (node.$$typeof) {
-				case REACT_ELEMENT_TYPE: task.componentStack = {
-					parent: task.componentStack,
-					type: node.type
-				};
-			}
-		}
-		function replaceSuspenseComponentStackWithSuspenseFallbackStack(componentStack) {
-			return null === componentStack ? null : {
-				parent: componentStack.parent,
-				type: "Suspense Fallback"
-			};
-		}
-		function getThrownInfo(node$jscomp$0) {
-			var errorInfo = {};
-			node$jscomp$0 && Object.defineProperty(errorInfo, "componentStack", {
-				configurable: !0,
-				enumerable: !0,
-				get: function() {
-					try {
-						var info = "", node = node$jscomp$0;
-						do
-							info += describeComponentStackByType(node.type), node = node.parent;
-						while (node);
-						var JSCompiler_inline_result = info;
-					} catch (x) {
-						JSCompiler_inline_result = "\nError generating stack: " + x.message + "\n" + x.stack;
-					}
-					Object.defineProperty(errorInfo, "componentStack", { value: JSCompiler_inline_result });
-					return JSCompiler_inline_result;
-				}
-			});
-			return errorInfo;
-		}
-		function logRecoverableError(request, error, errorInfo) {
-			request = request.onError;
-			error = request(error, errorInfo);
-			if (null == error || "string" === typeof error) return error;
-		}
-		function fatalError(request, error) {
-			var onShellError = request.onShellError, onFatalError = request.onFatalError;
-			onShellError(error);
-			onFatalError(error);
-			null !== request.destination ? (request.status = 14, request.destination.destroy(error)) : (request.status = 13, request.fatalError = error);
-		}
-		function finishSuspenseListRow(request, row) {
-			unblockSuspenseListRow(request, row.next, row.hoistables);
-		}
-		function unblockSuspenseListRow(request, unblockedRow, inheritedHoistables) {
-			for (; null !== unblockedRow;) {
-				null !== inheritedHoistables && (hoistHoistables(unblockedRow.hoistables, inheritedHoistables), unblockedRow.inheritedHoistables = inheritedHoistables);
-				var unblockedBoundaries = unblockedRow.boundaries;
-				if (null !== unblockedBoundaries) {
-					unblockedRow.boundaries = null;
-					for (var i = 0; i < unblockedBoundaries.length; i++) {
-						var unblockedBoundary = unblockedBoundaries[i];
-						null !== inheritedHoistables && hoistHoistables(unblockedBoundary.contentState, inheritedHoistables);
-						finishedTask(request, unblockedBoundary, null, null);
-					}
-				}
-				unblockedRow.pendingTasks--;
-				if (0 < unblockedRow.pendingTasks) break;
-				inheritedHoistables = unblockedRow.hoistables;
-				unblockedRow = unblockedRow.next;
-			}
-		}
-		function tryToResolveTogetherRow(request, togetherRow) {
-			var boundaries = togetherRow.boundaries;
-			if (null !== boundaries && togetherRow.pendingTasks === boundaries.length) {
-				for (var allCompleteAndInlinable = !0, i = 0; i < boundaries.length; i++) {
-					var rowBoundary = boundaries[i];
-					if (1 !== rowBoundary.pendingTasks || rowBoundary.parentFlushed || isEligibleForOutlining(request, rowBoundary)) {
-						allCompleteAndInlinable = !1;
-						break;
-					}
-				}
-				allCompleteAndInlinable && unblockSuspenseListRow(request, togetherRow, togetherRow.hoistables);
-			}
-		}
-		function createSuspenseListRow(previousRow) {
-			var newRow = {
-				pendingTasks: 1,
-				boundaries: null,
-				hoistables: createHoistableState(),
-				inheritedHoistables: null,
-				together: !1,
-				next: null
-			};
-			null !== previousRow && 0 < previousRow.pendingTasks && (newRow.pendingTasks++, newRow.boundaries = [], previousRow.next = newRow);
-			return newRow;
-		}
-		function renderSuspenseListRows(request, task, keyPath, rows, revealOrder) {
-			var prevKeyPath = task.keyPath, prevTreeContext = task.treeContext, prevRow = task.row;
-			task.keyPath = keyPath;
-			keyPath = rows.length;
-			var previousSuspenseListRow = null;
-			if (null !== task.replay) {
-				var resumeSlots = task.replay.slots;
-				if (null !== resumeSlots && "object" === typeof resumeSlots) for (var n = 0; n < keyPath; n++) {
-					var i = "backwards" !== revealOrder && "unstable_legacy-backwards" !== revealOrder ? n : keyPath - 1 - n, node = rows[i];
-					task.row = previousSuspenseListRow = createSuspenseListRow(previousSuspenseListRow);
-					task.treeContext = pushTreeContext(prevTreeContext, keyPath, i);
-					var resumeSegmentID = resumeSlots[i];
-					"number" === typeof resumeSegmentID ? (resumeNode(request, task, resumeSegmentID, node, i), delete resumeSlots[i]) : renderNode(request, task, node, i);
-					0 === --previousSuspenseListRow.pendingTasks && finishSuspenseListRow(request, previousSuspenseListRow);
-				}
-				else for (resumeSlots = 0; resumeSlots < keyPath; resumeSlots++) n = "backwards" !== revealOrder && "unstable_legacy-backwards" !== revealOrder ? resumeSlots : keyPath - 1 - resumeSlots, i = rows[n], task.row = previousSuspenseListRow = createSuspenseListRow(previousSuspenseListRow), task.treeContext = pushTreeContext(prevTreeContext, keyPath, n), renderNode(request, task, i, n), 0 === --previousSuspenseListRow.pendingTasks && finishSuspenseListRow(request, previousSuspenseListRow);
-			} else if ("backwards" !== revealOrder && "unstable_legacy-backwards" !== revealOrder) for (revealOrder = 0; revealOrder < keyPath; revealOrder++) resumeSlots = rows[revealOrder], task.row = previousSuspenseListRow = createSuspenseListRow(previousSuspenseListRow), task.treeContext = pushTreeContext(prevTreeContext, keyPath, revealOrder), renderNode(request, task, resumeSlots, revealOrder), 0 === --previousSuspenseListRow.pendingTasks && finishSuspenseListRow(request, previousSuspenseListRow);
-			else {
-				revealOrder = task.blockedSegment;
-				resumeSlots = revealOrder.children.length;
-				n = revealOrder.chunks.length;
-				for (i = keyPath - 1; 0 <= i; i--) {
-					node = rows[i];
-					task.row = previousSuspenseListRow = createSuspenseListRow(previousSuspenseListRow);
-					task.treeContext = pushTreeContext(prevTreeContext, keyPath, i);
-					resumeSegmentID = createPendingSegment(request, n, null, task.formatContext, 0 === i ? revealOrder.lastPushedText : !0, !0);
-					revealOrder.children.splice(resumeSlots, 0, resumeSegmentID);
-					task.blockedSegment = resumeSegmentID;
-					try {
-						renderNode(request, task, node, i), pushSegmentFinale(resumeSegmentID.chunks, request.renderState, resumeSegmentID.lastPushedText, resumeSegmentID.textEmbedded), resumeSegmentID.status = 1, 0 === --previousSuspenseListRow.pendingTasks && finishSuspenseListRow(request, previousSuspenseListRow);
-					} catch (thrownValue) {
-						throw resumeSegmentID.status = 12 === request.status ? 3 : 4, thrownValue;
-					}
-				}
-				task.blockedSegment = revealOrder;
-				revealOrder.lastPushedText = !1;
-			}
-			null !== prevRow && null !== previousSuspenseListRow && 0 < previousSuspenseListRow.pendingTasks && (prevRow.pendingTasks++, previousSuspenseListRow.next = prevRow);
-			task.treeContext = prevTreeContext;
-			task.row = prevRow;
-			task.keyPath = prevKeyPath;
-		}
-		function renderWithHooks(request, task, keyPath, Component, props, secondArg) {
-			var prevThenableState = task.thenableState;
-			task.thenableState = null;
-			currentlyRenderingComponent = {};
-			currentlyRenderingTask = task;
-			currentlyRenderingRequest = request;
-			currentlyRenderingKeyPath = keyPath;
-			actionStateCounter = localIdCounter = 0;
-			actionStateMatchingIndex = -1;
-			thenableIndexCounter = 0;
-			thenableState = prevThenableState;
-			for (request = Component(props, secondArg); didScheduleRenderPhaseUpdate;) didScheduleRenderPhaseUpdate = !1, actionStateCounter = localIdCounter = 0, actionStateMatchingIndex = -1, thenableIndexCounter = 0, numberOfReRenders += 1, workInProgressHook = null, request = Component(props, secondArg);
-			resetHooksState();
-			return request;
-		}
-		function finishFunctionComponent(request, task, keyPath, children, hasId, actionStateCount, actionStateMatchingIndex) {
-			var didEmitActionStateMarkers = !1;
-			if (0 !== actionStateCount && null !== request.formState) {
-				var segment = task.blockedSegment;
-				if (null !== segment) {
-					didEmitActionStateMarkers = !0;
-					segment = segment.chunks;
-					for (var i = 0; i < actionStateCount; i++) i === actionStateMatchingIndex ? segment.push("<!--F!-->") : segment.push("<!--F-->");
-				}
-			}
-			actionStateCount = task.keyPath;
-			task.keyPath = keyPath;
-			hasId ? (keyPath = task.treeContext, task.treeContext = pushTreeContext(keyPath, 1, 0), renderNode(request, task, children, -1), task.treeContext = keyPath) : didEmitActionStateMarkers ? renderNode(request, task, children, -1) : renderNodeDestructive(request, task, children, -1);
-			task.keyPath = actionStateCount;
-		}
-		function renderElement(request, task, keyPath, type, props, ref) {
-			if ("function" === typeof type) if (type.prototype && type.prototype.isReactComponent) {
-				var newProps = props;
-				if ("ref" in props) {
-					newProps = {};
-					for (var propName in props) "ref" !== propName && (newProps[propName] = props[propName]);
-				}
-				var defaultProps = type.defaultProps;
-				if (defaultProps) {
-					newProps === props && (newProps = assign({}, newProps, props));
-					for (var propName$43 in defaultProps) void 0 === newProps[propName$43] && (newProps[propName$43] = defaultProps[propName$43]);
-				}
-				props = newProps;
-				newProps = emptyContextObject;
-				defaultProps = type.contextType;
-				"object" === typeof defaultProps && null !== defaultProps && (newProps = defaultProps._currentValue2);
-				newProps = new type(props, newProps);
-				var initialState = void 0 !== newProps.state ? newProps.state : null;
-				newProps.updater = classComponentUpdater;
-				newProps.props = props;
-				newProps.state = initialState;
-				defaultProps = {
-					queue: [],
-					replace: !1
-				};
-				newProps._reactInternals = defaultProps;
-				ref = type.contextType;
-				newProps.context = "object" === typeof ref && null !== ref ? ref._currentValue2 : emptyContextObject;
-				ref = type.getDerivedStateFromProps;
-				"function" === typeof ref && (ref = ref(props, initialState), initialState = null === ref || void 0 === ref ? initialState : assign({}, initialState, ref), newProps.state = initialState);
-				if ("function" !== typeof type.getDerivedStateFromProps && "function" !== typeof newProps.getSnapshotBeforeUpdate && ("function" === typeof newProps.UNSAFE_componentWillMount || "function" === typeof newProps.componentWillMount)) if (type = newProps.state, "function" === typeof newProps.componentWillMount && newProps.componentWillMount(), "function" === typeof newProps.UNSAFE_componentWillMount && newProps.UNSAFE_componentWillMount(), type !== newProps.state && classComponentUpdater.enqueueReplaceState(newProps, newProps.state, null), null !== defaultProps.queue && 0 < defaultProps.queue.length) if (type = defaultProps.queue, ref = defaultProps.replace, defaultProps.queue = null, defaultProps.replace = !1, ref && 1 === type.length) newProps.state = type[0];
-				else {
-					defaultProps = ref ? type[0] : newProps.state;
-					initialState = !0;
-					for (ref = ref ? 1 : 0; ref < type.length; ref++) propName$43 = type[ref], propName$43 = "function" === typeof propName$43 ? propName$43.call(newProps, defaultProps, props, void 0) : propName$43, null != propName$43 && (initialState ? (initialState = !1, defaultProps = assign({}, defaultProps, propName$43)) : assign(defaultProps, propName$43));
-					newProps.state = defaultProps;
-				}
-				else defaultProps.queue = null;
-				type = newProps.render();
-				if (12 === request.status) throw null;
-				props = task.keyPath;
-				task.keyPath = keyPath;
-				renderNodeDestructive(request, task, type, -1);
-				task.keyPath = props;
-			} else {
-				type = renderWithHooks(request, task, keyPath, type, props, void 0);
-				if (12 === request.status) throw null;
-				finishFunctionComponent(request, task, keyPath, type, 0 !== localIdCounter, actionStateCounter, actionStateMatchingIndex);
-			}
-			else if ("string" === typeof type) if (newProps = task.blockedSegment, null === newProps) newProps = props.children, defaultProps = task.formatContext, initialState = task.keyPath, task.formatContext = getChildFormatContext(defaultProps, type, props), task.keyPath = keyPath, renderNode(request, task, newProps, -1), task.formatContext = defaultProps, task.keyPath = initialState;
-			else {
-				initialState = pushStartInstance(newProps.chunks, type, props, request.resumableState, request.renderState, task.blockedPreamble, task.hoistableState, task.formatContext, newProps.lastPushedText);
-				newProps.lastPushedText = !1;
-				defaultProps = task.formatContext;
-				ref = task.keyPath;
-				task.keyPath = keyPath;
-				if (3 === (task.formatContext = getChildFormatContext(defaultProps, type, props)).insertionMode) {
-					keyPath = createPendingSegment(request, 0, null, task.formatContext, !1, !1);
-					newProps.preambleChildren.push(keyPath);
-					task.blockedSegment = keyPath;
-					try {
-						keyPath.status = 6, renderNode(request, task, initialState, -1), pushSegmentFinale(keyPath.chunks, request.renderState, keyPath.lastPushedText, keyPath.textEmbedded), keyPath.status = 1;
-					} finally {
-						task.blockedSegment = newProps;
-					}
-				} else renderNode(request, task, initialState, -1);
-				task.formatContext = defaultProps;
-				task.keyPath = ref;
-				a: {
-					task = newProps.chunks;
-					request = request.resumableState;
-					switch (type) {
-						case "title":
-						case "style":
-						case "script":
-						case "area":
-						case "base":
-						case "br":
-						case "col":
-						case "embed":
-						case "hr":
-						case "img":
-						case "input":
-						case "keygen":
-						case "link":
-						case "meta":
-						case "param":
-						case "source":
-						case "track":
-						case "wbr": break a;
-						case "body":
-							if (1 >= defaultProps.insertionMode) {
-								request.hasBody = !0;
-								break a;
-							}
-							break;
-						case "html":
-							if (0 === defaultProps.insertionMode) {
-								request.hasHtml = !0;
-								break a;
-							}
-							break;
-						case "head": if (1 >= defaultProps.insertionMode) break a;
-					}
-					task.push(endChunkForTag(type));
-				}
-				newProps.lastPushedText = !1;
-			}
-			else {
-				switch (type) {
-					case REACT_LEGACY_HIDDEN_TYPE:
-					case REACT_STRICT_MODE_TYPE:
-					case REACT_PROFILER_TYPE:
-					case REACT_FRAGMENT_TYPE:
-						type = task.keyPath;
-						task.keyPath = keyPath;
-						renderNodeDestructive(request, task, props.children, -1);
-						task.keyPath = type;
-						return;
-					case REACT_ACTIVITY_TYPE:
-						type = task.blockedSegment;
-						null === type ? "hidden" !== props.mode && (type = task.keyPath, task.keyPath = keyPath, renderNode(request, task, props.children, -1), task.keyPath = type) : "hidden" !== props.mode && (request.renderState.generateStaticMarkup || type.chunks.push("<!--&-->"), type.lastPushedText = !1, newProps = task.keyPath, task.keyPath = keyPath, renderNode(request, task, props.children, -1), task.keyPath = newProps, request.renderState.generateStaticMarkup || type.chunks.push("<!--/&-->"), type.lastPushedText = !1);
-						return;
-					case REACT_SUSPENSE_LIST_TYPE:
-						a: {
-							type = props.children;
-							props = props.revealOrder;
-							if ("forwards" === props || "backwards" === props || "unstable_legacy-backwards" === props) {
-								if (isArrayImpl(type)) {
-									renderSuspenseListRows(request, task, keyPath, type, props);
-									break a;
-								}
-								if (newProps = getIteratorFn(type)) {
-									if (newProps = newProps.call(type)) {
-										defaultProps = newProps.next();
-										if (!defaultProps.done) {
-											do
-												defaultProps = newProps.next();
-											while (!defaultProps.done);
-											renderSuspenseListRows(request, task, keyPath, type, props);
-										}
-										break a;
-									}
-								}
-							}
-							"together" === props ? (props = task.keyPath, newProps = task.row, defaultProps = task.row = createSuspenseListRow(null), defaultProps.boundaries = [], defaultProps.together = !0, task.keyPath = keyPath, renderNodeDestructive(request, task, type, -1), 0 === --defaultProps.pendingTasks && finishSuspenseListRow(request, defaultProps), task.keyPath = props, task.row = newProps, null !== newProps && 0 < defaultProps.pendingTasks && (newProps.pendingTasks++, defaultProps.next = newProps)) : (props = task.keyPath, task.keyPath = keyPath, renderNodeDestructive(request, task, type, -1), task.keyPath = props);
-						}
-						return;
-					case REACT_VIEW_TRANSITION_TYPE:
-					case REACT_SCOPE_TYPE: throw Error(formatProdErrorMessage(343));
-					case REACT_SUSPENSE_TYPE:
-						a: if (null !== task.replay) {
-							type = task.keyPath;
-							newProps = task.formatContext;
-							defaultProps = task.row;
-							task.keyPath = keyPath;
-							task.formatContext = getSuspenseContentFormatContext(request.resumableState, newProps);
-							task.row = null;
-							keyPath = props.children;
-							try {
-								renderNode(request, task, keyPath, -1);
-							} finally {
-								task.keyPath = type, task.formatContext = newProps, task.row = defaultProps;
-							}
-						} else {
-							type = task.keyPath;
-							ref = task.formatContext;
-							var prevRow = task.row, parentBoundary = task.blockedBoundary;
-							propName$43 = task.blockedPreamble;
-							var parentHoistableState = task.hoistableState;
-							propName = task.blockedSegment;
-							var fallback = props.fallback;
-							props = props.children;
-							var fallbackAbortSet = /* @__PURE__ */ new Set();
-							var newBoundary = createSuspenseBoundary(request, task.row, fallbackAbortSet, null, null);
-							null !== request.trackedPostpones && (newBoundary.trackedContentKeyPath = keyPath);
-							var boundarySegment = createPendingSegment(request, propName.chunks.length, newBoundary, task.formatContext, !1, !1);
-							propName.children.push(boundarySegment);
-							propName.lastPushedText = !1;
-							var contentRootSegment = createPendingSegment(request, 0, null, task.formatContext, !1, !1);
-							contentRootSegment.parentFlushed = !0;
-							if (null !== request.trackedPostpones) {
-								newProps = task.componentStack;
-								defaultProps = [
-									keyPath[0],
-									"Suspense Fallback",
-									keyPath[2]
-								];
-								initialState = [
-									defaultProps[1],
-									defaultProps[2],
-									[],
-									null
-								];
-								request.trackedPostpones.workingMap.set(defaultProps, initialState);
-								newBoundary.trackedFallbackNode = initialState;
-								task.blockedSegment = boundarySegment;
-								task.blockedPreamble = newBoundary.fallbackPreamble;
-								task.keyPath = defaultProps;
-								task.formatContext = getSuspenseFallbackFormatContext(request.resumableState, ref);
-								task.componentStack = replaceSuspenseComponentStackWithSuspenseFallbackStack(newProps);
-								boundarySegment.status = 6;
-								try {
-									renderNode(request, task, fallback, -1), pushSegmentFinale(boundarySegment.chunks, request.renderState, boundarySegment.lastPushedText, boundarySegment.textEmbedded), boundarySegment.status = 1;
-								} catch (thrownValue) {
-									throw boundarySegment.status = 12 === request.status ? 3 : 4, thrownValue;
-								} finally {
-									task.blockedSegment = propName, task.blockedPreamble = propName$43, task.keyPath = type, task.formatContext = ref;
-								}
-								task = createRenderTask(request, null, props, -1, newBoundary, contentRootSegment, newBoundary.contentPreamble, newBoundary.contentState, task.abortSet, keyPath, getSuspenseContentFormatContext(request.resumableState, task.formatContext), task.context, task.treeContext, null, newProps);
-								pushComponentStack(task);
-								request.pingedTasks.push(task);
-							} else {
-								task.blockedBoundary = newBoundary;
-								task.blockedPreamble = newBoundary.contentPreamble;
-								task.hoistableState = newBoundary.contentState;
-								task.blockedSegment = contentRootSegment;
-								task.keyPath = keyPath;
-								task.formatContext = getSuspenseContentFormatContext(request.resumableState, ref);
-								task.row = null;
-								contentRootSegment.status = 6;
-								try {
-									if (renderNode(request, task, props, -1), pushSegmentFinale(contentRootSegment.chunks, request.renderState, contentRootSegment.lastPushedText, contentRootSegment.textEmbedded), contentRootSegment.status = 1, queueCompletedSegment(newBoundary, contentRootSegment), 0 === newBoundary.pendingTasks && 0 === newBoundary.status) {
-										if (newBoundary.status = 1, !isEligibleForOutlining(request, newBoundary)) {
-											null !== prevRow && 0 === --prevRow.pendingTasks && finishSuspenseListRow(request, prevRow);
-											0 === request.pendingRootTasks && task.blockedPreamble && preparePreamble(request);
-											break a;
-										}
-									} else null !== prevRow && prevRow.together && tryToResolveTogetherRow(request, prevRow);
-								} catch (thrownValue$30) {
-									newBoundary.status = 4, 12 === request.status ? (contentRootSegment.status = 3, newProps = request.fatalError) : (contentRootSegment.status = 4, newProps = thrownValue$30), defaultProps = getThrownInfo(task.componentStack), initialState = logRecoverableError(request, newProps, defaultProps), newBoundary.errorDigest = initialState, untrackBoundary(request, newBoundary);
-								} finally {
-									task.blockedBoundary = parentBoundary, task.blockedPreamble = propName$43, task.hoistableState = parentHoistableState, task.blockedSegment = propName, task.keyPath = type, task.formatContext = ref, task.row = prevRow;
-								}
-								task = createRenderTask(request, null, fallback, -1, parentBoundary, boundarySegment, newBoundary.fallbackPreamble, newBoundary.fallbackState, fallbackAbortSet, [
-									keyPath[0],
-									"Suspense Fallback",
-									keyPath[2]
-								], getSuspenseFallbackFormatContext(request.resumableState, task.formatContext), task.context, task.treeContext, task.row, replaceSuspenseComponentStackWithSuspenseFallbackStack(task.componentStack));
-								pushComponentStack(task);
-								request.pingedTasks.push(task);
-							}
-						}
-						return;
-				}
-				if ("object" === typeof type && null !== type) switch (type.$$typeof) {
-					case REACT_FORWARD_REF_TYPE:
-						if ("ref" in props) for (fallback in newProps = {}, props) "ref" !== fallback && (newProps[fallback] = props[fallback]);
-						else newProps = props;
-						type = renderWithHooks(request, task, keyPath, type.render, newProps, ref);
-						finishFunctionComponent(request, task, keyPath, type, 0 !== localIdCounter, actionStateCounter, actionStateMatchingIndex);
-						return;
-					case REACT_MEMO_TYPE:
-						renderElement(request, task, keyPath, type.type, props, ref);
-						return;
-					case REACT_CONTEXT_TYPE:
-						defaultProps = props.children;
-						newProps = task.keyPath;
-						props = props.value;
-						initialState = type._currentValue2;
-						type._currentValue2 = props;
-						ref = currentActiveSnapshot;
-						currentActiveSnapshot = type = {
-							parent: ref,
-							depth: null === ref ? 0 : ref.depth + 1,
-							context: type,
-							parentValue: initialState,
-							value: props
+						var listener = function() {
+							abort(request, signal.reason);
+							signal.removeEventListener("abort", listener);
 						};
-						task.context = type;
-						task.keyPath = keyPath;
-						renderNodeDestructive(request, task, defaultProps, -1);
-						request = currentActiveSnapshot;
-						if (null === request) throw Error(formatProdErrorMessage(403));
-						request.context._currentValue2 = request.parentValue;
-						request = currentActiveSnapshot = request.parent;
-						task.context = request;
-						task.keyPath = newProps;
-						return;
-					case REACT_CONSUMER_TYPE:
-						props = props.children;
-						type = props(type._context._currentValue2);
-						props = task.keyPath;
-						task.keyPath = keyPath;
-						renderNodeDestructive(request, task, type, -1);
-						task.keyPath = props;
-						return;
-					case REACT_LAZY_TYPE:
-						newProps = type._init;
-						type = newProps(type._payload);
-						if (12 === request.status) throw null;
-						renderElement(request, task, keyPath, type, props, ref);
-						return;
-				}
-				throw Error(formatProdErrorMessage(130, null == type ? type : typeof type, ""));
-			}
-		}
-		function resumeNode(request, task, segmentId, node, childIndex) {
-			var prevReplay = task.replay, blockedBoundary = task.blockedBoundary, resumedSegment = createPendingSegment(request, 0, null, task.formatContext, !1, !1);
-			resumedSegment.id = segmentId;
-			resumedSegment.parentFlushed = !0;
-			try {
-				task.replay = null, task.blockedSegment = resumedSegment, renderNode(request, task, node, childIndex), resumedSegment.status = 1, null === blockedBoundary ? request.completedRootSegment = resumedSegment : (queueCompletedSegment(blockedBoundary, resumedSegment), blockedBoundary.parentFlushed && request.partialBoundaries.push(blockedBoundary));
-			} finally {
-				task.replay = prevReplay, task.blockedSegment = null;
-			}
-		}
-		function renderNodeDestructive(request, task, node, childIndex) {
-			null !== task.replay && "number" === typeof task.replay.slots ? resumeNode(request, task, task.replay.slots, node, childIndex) : (task.node = node, task.childIndex = childIndex, node = task.componentStack, pushComponentStack(task), retryNode(request, task), task.componentStack = node);
-		}
-		function retryNode(request, task) {
-			var node = task.node, childIndex = task.childIndex;
-			if (null !== node) {
-				if ("object" === typeof node) {
-					switch (node.$$typeof) {
-						case REACT_ELEMENT_TYPE:
-							var type = node.type, key = node.key, props = node.props;
-							node = props.ref;
-							var ref = void 0 !== node ? node : null, name = getComponentNameFromType(type), keyOrIndex = null == key ? -1 === childIndex ? 0 : childIndex : key;
-							key = [
-								task.keyPath,
-								name,
-								keyOrIndex
-							];
-							if (null !== task.replay) a: {
-								var replay = task.replay;
-								childIndex = replay.nodes;
-								for (node = 0; node < childIndex.length; node++) {
-									var node$jscomp$0 = childIndex[node];
-									if (keyOrIndex === node$jscomp$0[1]) {
-										if (4 === node$jscomp$0.length) {
-											if (null !== name && name !== node$jscomp$0[0]) throw Error(formatProdErrorMessage(490, node$jscomp$0[0], name));
-											var childNodes = node$jscomp$0[2];
-											name = node$jscomp$0[3];
-											keyOrIndex = task.node;
-											task.replay = {
-												nodes: childNodes,
-												slots: name,
-												pendingTasks: 1
-											};
-											try {
-												renderElement(request, task, key, type, props, ref);
-												if (1 === task.replay.pendingTasks && 0 < task.replay.nodes.length) throw Error(formatProdErrorMessage(488));
-												task.replay.pendingTasks--;
-											} catch (x) {
-												if ("object" === typeof x && null !== x && (x === SuspenseException || "function" === typeof x.then)) throw task.node === keyOrIndex ? task.replay = replay : childIndex.splice(node, 1), x;
-												task.replay.pendingTasks--;
-												props = getThrownInfo(task.componentStack);
-												key = request;
-												request = task.blockedBoundary;
-												type = x;
-												props = logRecoverableError(key, type, props);
-												abortRemainingReplayNodes(key, request, childNodes, name, type, props);
-											}
-											task.replay = replay;
-										} else {
-											if (type !== REACT_SUSPENSE_TYPE) throw Error(formatProdErrorMessage(490, "Suspense", getComponentNameFromType(type) || "Unknown"));
-											b: {
-												replay = void 0;
-												type = node$jscomp$0[5];
-												ref = node$jscomp$0[2];
-												name = node$jscomp$0[3];
-												keyOrIndex = null === node$jscomp$0[4] ? [] : node$jscomp$0[4][2];
-												node$jscomp$0 = null === node$jscomp$0[4] ? null : node$jscomp$0[4][3];
-												var prevKeyPath = task.keyPath, prevContext = task.formatContext, prevRow = task.row, previousReplaySet = task.replay, parentBoundary = task.blockedBoundary, parentHoistableState = task.hoistableState, content = props.children, fallback = props.fallback, fallbackAbortSet = /* @__PURE__ */ new Set();
-												props = createSuspenseBoundary(request, task.row, fallbackAbortSet, null, null);
-												props.parentFlushed = !0;
-												props.rootSegmentID = type;
-												task.blockedBoundary = props;
-												task.hoistableState = props.contentState;
-												task.keyPath = key;
-												task.formatContext = getSuspenseContentFormatContext(request.resumableState, prevContext);
-												task.row = null;
-												task.replay = {
-													nodes: ref,
-													slots: name,
-													pendingTasks: 1
-												};
-												try {
-													renderNode(request, task, content, -1);
-													if (1 === task.replay.pendingTasks && 0 < task.replay.nodes.length) throw Error(formatProdErrorMessage(488));
-													task.replay.pendingTasks--;
-													if (0 === props.pendingTasks && 0 === props.status) {
-														props.status = 1;
-														request.completedBoundaries.push(props);
-														break b;
-													}
-												} catch (error) {
-													props.status = 4, childNodes = getThrownInfo(task.componentStack), replay = logRecoverableError(request, error, childNodes), props.errorDigest = replay, task.replay.pendingTasks--, request.clientRenderedBoundaries.push(props);
-												} finally {
-													task.blockedBoundary = parentBoundary, task.hoistableState = parentHoistableState, task.replay = previousReplaySet, task.keyPath = prevKeyPath, task.formatContext = prevContext, task.row = prevRow;
-												}
-												childNodes = createReplayTask(request, null, {
-													nodes: keyOrIndex,
-													slots: node$jscomp$0,
-													pendingTasks: 0
-												}, fallback, -1, parentBoundary, props.fallbackState, fallbackAbortSet, [
-													key[0],
-													"Suspense Fallback",
-													key[2]
-												], getSuspenseFallbackFormatContext(request.resumableState, task.formatContext), task.context, task.treeContext, task.row, replaceSuspenseComponentStackWithSuspenseFallbackStack(task.componentStack));
-												pushComponentStack(childNodes);
-												request.pingedTasks.push(childNodes);
-											}
-										}
-										childIndex.splice(node, 1);
-										break a;
-									}
-								}
-							}
-							else renderElement(request, task, key, type, props, ref);
-							return;
-						case REACT_PORTAL_TYPE: throw Error(formatProdErrorMessage(257));
-						case REACT_LAZY_TYPE:
-							childNodes = node._init;
-							node = childNodes(node._payload);
-							if (12 === request.status) throw null;
-							renderNodeDestructive(request, task, node, childIndex);
-							return;
-					}
-					if (isArrayImpl(node)) {
-						renderChildrenArray(request, task, node, childIndex);
-						return;
-					}
-					if (childNodes = getIteratorFn(node)) {
-						if (childNodes = childNodes.call(node)) {
-							node = childNodes.next();
-							if (!node.done) {
-								props = [];
-								do
-									props.push(node.value), node = childNodes.next();
-								while (!node.done);
-								renderChildrenArray(request, task, props, childIndex);
-							}
-							return;
-						}
-					}
-					if ("function" === typeof node.then) return task.thenableState = null, renderNodeDestructive(request, task, unwrapThenable(node), childIndex);
-					if (node.$$typeof === REACT_CONTEXT_TYPE) return renderNodeDestructive(request, task, node._currentValue2, childIndex);
-					childIndex = Object.prototype.toString.call(node);
-					throw Error(formatProdErrorMessage(31, "[object Object]" === childIndex ? "object with keys {" + Object.keys(node).join(", ") + "}" : childIndex));
-				}
-				if ("string" === typeof node) childIndex = task.blockedSegment, null !== childIndex && (childIndex.lastPushedText = pushTextInstance(childIndex.chunks, node, request.renderState, childIndex.lastPushedText));
-				else if ("number" === typeof node || "bigint" === typeof node) childIndex = task.blockedSegment, null !== childIndex && (childIndex.lastPushedText = pushTextInstance(childIndex.chunks, "" + node, request.renderState, childIndex.lastPushedText));
-			}
-		}
-		function renderChildrenArray(request, task, children, childIndex) {
-			var prevKeyPath = task.keyPath;
-			if (-1 !== childIndex && (task.keyPath = [
-				task.keyPath,
-				"Fragment",
-				childIndex
-			], null !== task.replay)) {
-				for (var replay = task.replay, replayNodes = replay.nodes, j = 0; j < replayNodes.length; j++) {
-					var node = replayNodes[j];
-					if (node[1] === childIndex) {
-						childIndex = node[2];
-						node = node[3];
-						task.replay = {
-							nodes: childIndex,
-							slots: node,
-							pendingTasks: 1
-						};
-						try {
-							renderChildrenArray(request, task, children, -1);
-							if (1 === task.replay.pendingTasks && 0 < task.replay.nodes.length) throw Error(formatProdErrorMessage(488));
-							task.replay.pendingTasks--;
-						} catch (x) {
-							if ("object" === typeof x && null !== x && (x === SuspenseException || "function" === typeof x.then)) throw x;
-							task.replay.pendingTasks--;
-							children = getThrownInfo(task.componentStack);
-							var boundary = task.blockedBoundary, error = x;
-							children = logRecoverableError(request, error, children);
-							abortRemainingReplayNodes(request, boundary, childIndex, node, error, children);
-						}
-						task.replay = replay;
-						replayNodes.splice(j, 1);
-						break;
+						signal.addEventListener("abort", listener);
 					}
 				}
-				task.keyPath = prevKeyPath;
-				return;
-			}
-			replay = task.treeContext;
-			replayNodes = children.length;
-			if (null !== task.replay && (j = task.replay.slots, null !== j && "object" === typeof j)) {
-				for (childIndex = 0; childIndex < replayNodes; childIndex++) node = children[childIndex], task.treeContext = pushTreeContext(replay, replayNodes, childIndex), boundary = j[childIndex], "number" === typeof boundary ? (resumeNode(request, task, boundary, node, childIndex), delete j[childIndex]) : renderNode(request, task, node, childIndex);
-				task.treeContext = replay;
-				task.keyPath = prevKeyPath;
-				return;
-			}
-			for (j = 0; j < replayNodes; j++) childIndex = children[j], task.treeContext = pushTreeContext(replay, replayNodes, j), renderNode(request, task, childIndex, j);
-			task.treeContext = replay;
-			task.keyPath = prevKeyPath;
-		}
-		function trackPostponedBoundary(request, trackedPostpones, boundary) {
-			boundary.status = 5;
-			boundary.rootSegmentID = request.nextSegmentId++;
-			request = boundary.trackedContentKeyPath;
-			if (null === request) throw Error(formatProdErrorMessage(486));
-			var fallbackReplayNode = boundary.trackedFallbackNode, children = [], boundaryNode = trackedPostpones.workingMap.get(request);
-			if (void 0 === boundaryNode) return boundary = [
-				request[1],
-				request[2],
-				children,
-				null,
-				fallbackReplayNode,
-				boundary.rootSegmentID
-			], trackedPostpones.workingMap.set(request, boundary), addToReplayParent(boundary, request[0], trackedPostpones), boundary;
-			boundaryNode[4] = fallbackReplayNode;
-			boundaryNode[5] = boundary.rootSegmentID;
-			return boundaryNode;
-		}
-		function trackPostpone(request, trackedPostpones, task, segment) {
-			segment.status = 5;
-			var keyPath = task.keyPath, boundary = task.blockedBoundary;
-			if (null === boundary) segment.id = request.nextSegmentId++, trackedPostpones.rootSlots = segment.id, null !== request.completedRootSegment && (request.completedRootSegment.status = 5);
-			else {
-				if (null !== boundary && 0 === boundary.status) {
-					var boundaryNode = trackPostponedBoundary(request, trackedPostpones, boundary);
-					if (boundary.trackedContentKeyPath === keyPath && -1 === task.childIndex) {
-						-1 === segment.id && (segment.id = segment.parentFlushed ? boundary.rootSegmentID : request.nextSegmentId++);
-						boundaryNode[3] = segment.id;
-						return;
-					}
-				}
-				-1 === segment.id && (segment.id = segment.parentFlushed && null !== boundary ? boundary.rootSegmentID : request.nextSegmentId++);
-				if (-1 === task.childIndex) null === keyPath ? trackedPostpones.rootSlots = segment.id : (task = trackedPostpones.workingMap.get(keyPath), void 0 === task ? (task = [
-					keyPath[1],
-					keyPath[2],
-					[],
-					segment.id
-				], addToReplayParent(task, keyPath[0], trackedPostpones)) : task[3] = segment.id);
-				else {
-					if (null === keyPath) {
-						if (request = trackedPostpones.rootSlots, null === request) request = trackedPostpones.rootSlots = {};
-						else if ("number" === typeof request) throw Error(formatProdErrorMessage(491));
-					} else if (boundary = trackedPostpones.workingMap, boundaryNode = boundary.get(keyPath), void 0 === boundaryNode) request = {}, boundaryNode = [
-						keyPath[1],
-						keyPath[2],
-						[],
-						request
-					], boundary.set(keyPath, boundaryNode), addToReplayParent(boundaryNode, keyPath[0], trackedPostpones);
-					else if (request = boundaryNode[3], null === request) request = boundaryNode[3] = {};
-					else if ("number" === typeof request) throw Error(formatProdErrorMessage(491));
-					request[task.childIndex] = segment.id;
-				}
-			}
-		}
-		function untrackBoundary(request, boundary) {
-			request = request.trackedPostpones;
-			null !== request && (boundary = boundary.trackedContentKeyPath, null !== boundary && (boundary = request.workingMap.get(boundary), void 0 !== boundary && (boundary.length = 4, boundary[2] = [], boundary[3] = null)));
-		}
-		function spawnNewSuspendedReplayTask(request, task, thenableState) {
-			return createReplayTask(request, thenableState, task.replay, task.node, task.childIndex, task.blockedBoundary, task.hoistableState, task.abortSet, task.keyPath, task.formatContext, task.context, task.treeContext, task.row, task.componentStack);
-		}
-		function spawnNewSuspendedRenderTask(request, task, thenableState) {
-			var segment = task.blockedSegment, newSegment = createPendingSegment(request, segment.chunks.length, null, task.formatContext, segment.lastPushedText, !0);
-			segment.children.push(newSegment);
-			segment.lastPushedText = !1;
-			return createRenderTask(request, thenableState, task.node, task.childIndex, task.blockedBoundary, newSegment, task.blockedPreamble, task.hoistableState, task.abortSet, task.keyPath, task.formatContext, task.context, task.treeContext, task.row, task.componentStack);
-		}
-		function renderNode(request, task, node, childIndex) {
-			var previousFormatContext = task.formatContext, previousContext = task.context, previousKeyPath = task.keyPath, previousTreeContext = task.treeContext, previousComponentStack = task.componentStack, segment = task.blockedSegment;
-			if (null === segment) {
-				segment = task.replay;
-				try {
-					return renderNodeDestructive(request, task, node, childIndex);
-				} catch (thrownValue) {
-					if (resetHooksState(), node = thrownValue === SuspenseException ? getSuspendedThenable() : thrownValue, 12 !== request.status && "object" === typeof node && null !== node) {
-						if ("function" === typeof node.then) {
-							childIndex = thrownValue === SuspenseException ? getThenableStateAfterSuspending() : null;
-							request = spawnNewSuspendedReplayTask(request, task, childIndex).ping;
-							node.then(request, request);
-							task.formatContext = previousFormatContext;
-							task.context = previousContext;
-							task.keyPath = previousKeyPath;
-							task.treeContext = previousTreeContext;
-							task.componentStack = previousComponentStack;
-							task.replay = segment;
-							switchContext(previousContext);
-							return;
-						}
-						if ("Maximum call stack size exceeded" === node.message) {
-							node = thrownValue === SuspenseException ? getThenableStateAfterSuspending() : null;
-							node = spawnNewSuspendedReplayTask(request, task, node);
-							request.pingedTasks.push(node);
-							task.formatContext = previousFormatContext;
-							task.context = previousContext;
-							task.keyPath = previousKeyPath;
-							task.treeContext = previousTreeContext;
-							task.componentStack = previousComponentStack;
-							task.replay = segment;
-							switchContext(previousContext);
-							return;
-						}
-					}
-				}
-			} else {
-				var childrenLength = segment.children.length, chunkLength = segment.chunks.length;
-				try {
-					return renderNodeDestructive(request, task, node, childIndex);
-				} catch (thrownValue$62) {
-					if (resetHooksState(), segment.children.length = childrenLength, segment.chunks.length = chunkLength, node = thrownValue$62 === SuspenseException ? getSuspendedThenable() : thrownValue$62, 12 !== request.status && "object" === typeof node && null !== node) {
-						if ("function" === typeof node.then) {
-							segment = node;
-							node = thrownValue$62 === SuspenseException ? getThenableStateAfterSuspending() : null;
-							request = spawnNewSuspendedRenderTask(request, task, node).ping;
-							segment.then(request, request);
-							task.formatContext = previousFormatContext;
-							task.context = previousContext;
-							task.keyPath = previousKeyPath;
-							task.treeContext = previousTreeContext;
-							task.componentStack = previousComponentStack;
-							switchContext(previousContext);
-							return;
-						}
-						if ("Maximum call stack size exceeded" === node.message) {
-							segment = thrownValue$62 === SuspenseException ? getThenableStateAfterSuspending() : null;
-							segment = spawnNewSuspendedRenderTask(request, task, segment);
-							request.pingedTasks.push(segment);
-							task.formatContext = previousFormatContext;
-							task.context = previousContext;
-							task.keyPath = previousKeyPath;
-							task.treeContext = previousTreeContext;
-							task.componentStack = previousComponentStack;
-							switchContext(previousContext);
-							return;
-						}
-					}
-				}
-			}
-			task.formatContext = previousFormatContext;
-			task.context = previousContext;
-			task.keyPath = previousKeyPath;
-			task.treeContext = previousTreeContext;
-			switchContext(previousContext);
-			throw node;
-		}
-		function abortTaskSoft(task) {
-			var boundary = task.blockedBoundary, segment = task.blockedSegment;
-			null !== segment && (segment.status = 3, finishedTask(this, boundary, task.row, segment));
-		}
-		function abortRemainingReplayNodes(request$jscomp$0, boundary, nodes, slots, error, errorDigest$jscomp$0) {
-			for (var i = 0; i < nodes.length; i++) {
-				var node = nodes[i];
-				if (4 === node.length) abortRemainingReplayNodes(request$jscomp$0, boundary, node[2], node[3], error, errorDigest$jscomp$0);
-				else {
-					node = node[5];
-					var request = request$jscomp$0, errorDigest = errorDigest$jscomp$0, resumedBoundary = createSuspenseBoundary(request, null, /* @__PURE__ */ new Set(), null, null);
-					resumedBoundary.parentFlushed = !0;
-					resumedBoundary.rootSegmentID = node;
-					resumedBoundary.status = 4;
-					resumedBoundary.errorDigest = errorDigest;
-					resumedBoundary.parentFlushed && request.clientRenderedBoundaries.push(resumedBoundary);
-				}
-			}
-			nodes.length = 0;
-			if (null !== slots) {
-				if (null === boundary) throw Error(formatProdErrorMessage(487));
-				4 !== boundary.status && (boundary.status = 4, boundary.errorDigest = errorDigest$jscomp$0, boundary.parentFlushed && request$jscomp$0.clientRenderedBoundaries.push(boundary));
-				if ("object" === typeof slots) for (var index in slots) delete slots[index];
-			}
-		}
-		function abortTask(task, request, error) {
-			var boundary = task.blockedBoundary, segment = task.blockedSegment;
-			if (null !== segment) {
-				if (6 === segment.status) return;
-				segment.status = 3;
-			}
-			var errorInfo = getThrownInfo(task.componentStack);
-			if (null === boundary) {
-				if (13 !== request.status && 14 !== request.status) {
-					boundary = task.replay;
-					if (null === boundary) {
-						null !== request.trackedPostpones && null !== segment ? (boundary = request.trackedPostpones, logRecoverableError(request, error, errorInfo), trackPostpone(request, boundary, task, segment), finishedTask(request, null, task.row, segment)) : (logRecoverableError(request, error, errorInfo), fatalError(request, error));
-						return;
-					}
-					boundary.pendingTasks--;
-					0 === boundary.pendingTasks && 0 < boundary.nodes.length && (segment = logRecoverableError(request, error, errorInfo), abortRemainingReplayNodes(request, null, boundary.nodes, boundary.slots, error, segment));
-					request.pendingRootTasks--;
-					0 === request.pendingRootTasks && completeShell(request);
-				}
-			} else {
-				var trackedPostpones$63 = request.trackedPostpones;
-				if (4 !== boundary.status) {
-					if (null !== trackedPostpones$63 && null !== segment) return logRecoverableError(request, error, errorInfo), trackPostpone(request, trackedPostpones$63, task, segment), boundary.fallbackAbortableTasks.forEach(function(fallbackTask) {
-						return abortTask(fallbackTask, request, error);
-					}), boundary.fallbackAbortableTasks.clear(), finishedTask(request, boundary, task.row, segment);
-					boundary.status = 4;
-					segment = logRecoverableError(request, error, errorInfo);
-					boundary.status = 4;
-					boundary.errorDigest = segment;
-					untrackBoundary(request, boundary);
-					boundary.parentFlushed && request.clientRenderedBoundaries.push(boundary);
-				}
-				boundary.pendingTasks--;
-				segment = boundary.row;
-				null !== segment && 0 === --segment.pendingTasks && finishSuspenseListRow(request, segment);
-				boundary.fallbackAbortableTasks.forEach(function(fallbackTask) {
-					return abortTask(fallbackTask, request, error);
-				});
-				boundary.fallbackAbortableTasks.clear();
-			}
-			task = task.row;
-			null !== task && 0 === --task.pendingTasks && finishSuspenseListRow(request, task);
-			request.allPendingTasks--;
-			0 === request.allPendingTasks && completeAll(request);
-		}
-		function safelyEmitEarlyPreloads(request, shellComplete) {
-			try {
-				var renderState = request.renderState, onHeaders = renderState.onHeaders;
-				if (onHeaders) {
-					var headers = renderState.headers;
-					if (headers) {
-						renderState.headers = null;
-						var linkHeader = headers.preconnects;
-						headers.fontPreloads && (linkHeader && (linkHeader += ", "), linkHeader += headers.fontPreloads);
-						headers.highImagePreloads && (linkHeader && (linkHeader += ", "), linkHeader += headers.highImagePreloads);
-						if (!shellComplete) {
-							var queueIter = renderState.styles.values(), queueStep = queueIter.next();
-							b: for (; 0 < headers.remainingCapacity && !queueStep.done; queueStep = queueIter.next()) for (var sheetIter = queueStep.value.sheets.values(), sheetStep = sheetIter.next(); 0 < headers.remainingCapacity && !sheetStep.done; sheetStep = sheetIter.next()) {
-								var sheet = sheetStep.value, props = sheet.props, key = props.href, props$jscomp$0 = sheet.props, header = getPreloadAsHeader(props$jscomp$0.href, "style", {
-									crossOrigin: props$jscomp$0.crossOrigin,
-									integrity: props$jscomp$0.integrity,
-									nonce: props$jscomp$0.nonce,
-									type: props$jscomp$0.type,
-									fetchPriority: props$jscomp$0.fetchPriority,
-									referrerPolicy: props$jscomp$0.referrerPolicy,
-									media: props$jscomp$0.media
-								});
-								if (0 <= (headers.remainingCapacity -= header.length + 2)) renderState.resets.style[key] = PRELOAD_NO_CREDS, linkHeader && (linkHeader += ", "), linkHeader += header, renderState.resets.style[key] = "string" === typeof props.crossOrigin || "string" === typeof props.integrity ? [props.crossOrigin, props.integrity] : PRELOAD_NO_CREDS;
-								else break b;
-							}
-						}
-						linkHeader ? onHeaders({ Link: linkHeader }) : onHeaders({});
-					}
-				}
-			} catch (error) {
-				logRecoverableError(request, error, {});
-			}
-		}
-		function completeShell(request) {
-			null === request.trackedPostpones && safelyEmitEarlyPreloads(request, !0);
-			null === request.trackedPostpones && preparePreamble(request);
-			request.onShellError = noop;
-			request = request.onShellReady;
-			request();
-		}
-		function completeAll(request) {
-			safelyEmitEarlyPreloads(request, null === request.trackedPostpones ? !0 : null === request.completedRootSegment || 5 !== request.completedRootSegment.status);
-			preparePreamble(request);
-			request = request.onAllReady;
-			request();
-		}
-		function queueCompletedSegment(boundary, segment) {
-			if (0 === segment.chunks.length && 1 === segment.children.length && null === segment.children[0].boundary && -1 === segment.children[0].id) {
-				var childSegment = segment.children[0];
-				childSegment.id = segment.id;
-				childSegment.parentFlushed = !0;
-				1 !== childSegment.status && 3 !== childSegment.status && 4 !== childSegment.status || queueCompletedSegment(boundary, childSegment);
-			} else boundary.completedSegments.push(segment);
-		}
-		function finishedTask(request, boundary, row, segment) {
-			null !== row && (0 === --row.pendingTasks ? finishSuspenseListRow(request, row) : row.together && tryToResolveTogetherRow(request, row));
-			request.allPendingTasks--;
-			if (null === boundary) {
-				if (null !== segment && segment.parentFlushed) {
-					if (null !== request.completedRootSegment) throw Error(formatProdErrorMessage(389));
-					request.completedRootSegment = segment;
-				}
-				request.pendingRootTasks--;
-				0 === request.pendingRootTasks && completeShell(request);
-			} else if (boundary.pendingTasks--, 4 !== boundary.status) if (0 === boundary.pendingTasks) {
-				if (0 === boundary.status && (boundary.status = 1), null !== segment && segment.parentFlushed && (1 === segment.status || 3 === segment.status) && queueCompletedSegment(boundary, segment), boundary.parentFlushed && request.completedBoundaries.push(boundary), 1 === boundary.status) row = boundary.row, null !== row && hoistHoistables(row.hoistables, boundary.contentState), isEligibleForOutlining(request, boundary) || (boundary.fallbackAbortableTasks.forEach(abortTaskSoft, request), boundary.fallbackAbortableTasks.clear(), null !== row && 0 === --row.pendingTasks && finishSuspenseListRow(request, row)), 0 === request.pendingRootTasks && null === request.trackedPostpones && null !== boundary.contentPreamble && preparePreamble(request);
-				else if (5 === boundary.status && (boundary = boundary.row, null !== boundary)) {
-					if (null !== request.trackedPostpones) {
-						row = request.trackedPostpones;
-						var postponedRow = boundary.next;
-						if (null !== postponedRow && (segment = postponedRow.boundaries, null !== segment)) for (postponedRow.boundaries = null, postponedRow = 0; postponedRow < segment.length; postponedRow++) {
-							var postponedBoundary = segment[postponedRow];
-							trackPostponedBoundary(request, row, postponedBoundary);
-							finishedTask(request, postponedBoundary, null, null);
-						}
-					}
-					0 === --boundary.pendingTasks && finishSuspenseListRow(request, boundary);
-				}
-			} else null === segment || !segment.parentFlushed || 1 !== segment.status && 3 !== segment.status || (queueCompletedSegment(boundary, segment), 1 === boundary.completedSegments.length && boundary.parentFlushed && request.partialBoundaries.push(boundary)), boundary = boundary.row, null !== boundary && boundary.together && tryToResolveTogetherRow(request, boundary);
-			0 === request.allPendingTasks && completeAll(request);
-		}
-		function performWork(request$jscomp$2) {
-			if (14 !== request$jscomp$2.status && 13 !== request$jscomp$2.status) {
-				var prevContext = currentActiveSnapshot, prevDispatcher = ReactSharedInternals.H;
-				ReactSharedInternals.H = HooksDispatcher;
-				var prevAsyncDispatcher = ReactSharedInternals.A;
-				ReactSharedInternals.A = DefaultAsyncDispatcher;
-				var prevRequest = currentRequest;
-				currentRequest = request$jscomp$2;
-				var prevResumableState = currentResumableState;
-				currentResumableState = request$jscomp$2.resumableState;
-				try {
-					var pingedTasks = request$jscomp$2.pingedTasks, i;
-					for (i = 0; i < pingedTasks.length; i++) {
-						var task = pingedTasks[i], request = request$jscomp$2, segment = task.blockedSegment;
-						if (null === segment) {
-							var request$jscomp$0 = request;
-							if (0 !== task.replay.pendingTasks) {
-								switchContext(task.context);
-								try {
-									"number" === typeof task.replay.slots ? resumeNode(request$jscomp$0, task, task.replay.slots, task.node, task.childIndex) : retryNode(request$jscomp$0, task);
-									if (1 === task.replay.pendingTasks && 0 < task.replay.nodes.length) throw Error(formatProdErrorMessage(488));
-									task.replay.pendingTasks--;
-									task.abortSet.delete(task);
-									finishedTask(request$jscomp$0, task.blockedBoundary, task.row, null);
-								} catch (thrownValue) {
-									resetHooksState();
-									var x = thrownValue === SuspenseException ? getSuspendedThenable() : thrownValue;
-									if ("object" === typeof x && null !== x && "function" === typeof x.then) {
-										var ping = task.ping;
-										x.then(ping, ping);
-										task.thenableState = thrownValue === SuspenseException ? getThenableStateAfterSuspending() : null;
-									} else {
-										task.replay.pendingTasks--;
-										task.abortSet.delete(task);
-										var errorInfo = getThrownInfo(task.componentStack);
-										request = void 0;
-										var request$jscomp$1 = request$jscomp$0, boundary = task.blockedBoundary, error$jscomp$0 = 12 === request$jscomp$0.status ? request$jscomp$0.fatalError : x, replayNodes = task.replay.nodes, resumeSlots = task.replay.slots;
-										request = logRecoverableError(request$jscomp$1, error$jscomp$0, errorInfo);
-										abortRemainingReplayNodes(request$jscomp$1, boundary, replayNodes, resumeSlots, error$jscomp$0, request);
-										request$jscomp$0.pendingRootTasks--;
-										0 === request$jscomp$0.pendingRootTasks && completeShell(request$jscomp$0);
-										request$jscomp$0.allPendingTasks--;
-										0 === request$jscomp$0.allPendingTasks && completeAll(request$jscomp$0);
-									}
-								}
-							}
-						} else if (request$jscomp$0 = void 0, request$jscomp$1 = segment, 0 === request$jscomp$1.status) {
-							request$jscomp$1.status = 6;
-							switchContext(task.context);
-							var childrenLength = request$jscomp$1.children.length, chunkLength = request$jscomp$1.chunks.length;
-							try {
-								retryNode(request, task), pushSegmentFinale(request$jscomp$1.chunks, request.renderState, request$jscomp$1.lastPushedText, request$jscomp$1.textEmbedded), task.abortSet.delete(task), request$jscomp$1.status = 1, finishedTask(request, task.blockedBoundary, task.row, request$jscomp$1);
-							} catch (thrownValue) {
-								resetHooksState();
-								request$jscomp$1.children.length = childrenLength;
-								request$jscomp$1.chunks.length = chunkLength;
-								var x$jscomp$0 = thrownValue === SuspenseException ? getSuspendedThenable() : 12 === request.status ? request.fatalError : thrownValue;
-								if (12 === request.status && null !== request.trackedPostpones) {
-									var trackedPostpones = request.trackedPostpones, thrownInfo = getThrownInfo(task.componentStack);
-									task.abortSet.delete(task);
-									logRecoverableError(request, x$jscomp$0, thrownInfo);
-									trackPostpone(request, trackedPostpones, task, request$jscomp$1);
-									finishedTask(request, task.blockedBoundary, task.row, request$jscomp$1);
-								} else if ("object" === typeof x$jscomp$0 && null !== x$jscomp$0 && "function" === typeof x$jscomp$0.then) {
-									request$jscomp$1.status = 0;
-									task.thenableState = thrownValue === SuspenseException ? getThenableStateAfterSuspending() : null;
-									var ping$jscomp$0 = task.ping;
-									x$jscomp$0.then(ping$jscomp$0, ping$jscomp$0);
-								} else {
-									var errorInfo$jscomp$0 = getThrownInfo(task.componentStack);
-									task.abortSet.delete(task);
-									request$jscomp$1.status = 4;
-									var boundary$jscomp$0 = task.blockedBoundary, row = task.row;
-									null !== row && 0 === --row.pendingTasks && finishSuspenseListRow(request, row);
-									request.allPendingTasks--;
-									request$jscomp$0 = logRecoverableError(request, x$jscomp$0, errorInfo$jscomp$0);
-									if (null === boundary$jscomp$0) fatalError(request, x$jscomp$0);
-									else if (boundary$jscomp$0.pendingTasks--, 4 !== boundary$jscomp$0.status) {
-										boundary$jscomp$0.status = 4;
-										boundary$jscomp$0.errorDigest = request$jscomp$0;
-										untrackBoundary(request, boundary$jscomp$0);
-										var boundaryRow = boundary$jscomp$0.row;
-										null !== boundaryRow && 0 === --boundaryRow.pendingTasks && finishSuspenseListRow(request, boundaryRow);
-										boundary$jscomp$0.parentFlushed && request.clientRenderedBoundaries.push(boundary$jscomp$0);
-										0 === request.pendingRootTasks && null === request.trackedPostpones && null !== boundary$jscomp$0.contentPreamble && preparePreamble(request);
-									}
-									0 === request.allPendingTasks && completeAll(request);
-								}
-							}
-						}
-					}
-					pingedTasks.splice(0, i);
-					null !== request$jscomp$2.destination && flushCompletedQueues(request$jscomp$2, request$jscomp$2.destination);
-				} catch (error) {
-					logRecoverableError(request$jscomp$2, error, {}), fatalError(request$jscomp$2, error);
-				} finally {
-					currentResumableState = prevResumableState, ReactSharedInternals.H = prevDispatcher, ReactSharedInternals.A = prevAsyncDispatcher, prevDispatcher === HooksDispatcher && switchContext(prevContext), currentRequest = prevRequest;
-				}
-			}
-		}
-		function preparePreambleFromSubtree(request, segment, collectedPreambleSegments) {
-			segment.preambleChildren.length && collectedPreambleSegments.push(segment.preambleChildren);
-			for (var pendingPreambles = !1, i = 0; i < segment.children.length; i++) pendingPreambles = preparePreambleFromSegment(request, segment.children[i], collectedPreambleSegments) || pendingPreambles;
-			return pendingPreambles;
-		}
-		function preparePreambleFromSegment(request, segment, collectedPreambleSegments) {
-			var boundary = segment.boundary;
-			if (null === boundary) return preparePreambleFromSubtree(request, segment, collectedPreambleSegments);
-			var preamble = boundary.contentPreamble, fallbackPreamble = boundary.fallbackPreamble;
-			if (null === preamble || null === fallbackPreamble) return !1;
-			switch (boundary.status) {
-				case 1:
-					hoistPreambleState(request.renderState, preamble);
-					request.byteSize += boundary.byteSize;
-					segment = boundary.completedSegments[0];
-					if (!segment) throw Error(formatProdErrorMessage(391));
-					return preparePreambleFromSubtree(request, segment, collectedPreambleSegments);
-				case 5: if (null !== request.trackedPostpones) return !0;
-				case 4: if (1 === segment.status) return hoistPreambleState(request.renderState, fallbackPreamble), preparePreambleFromSubtree(request, segment, collectedPreambleSegments);
-				default: return !0;
-			}
-		}
-		function preparePreamble(request) {
-			if (request.completedRootSegment && null === request.completedPreambleSegments) {
-				var collectedPreambleSegments = [], originalRequestByteSize = request.byteSize, hasPendingPreambles = preparePreambleFromSegment(request, request.completedRootSegment, collectedPreambleSegments), preamble = request.renderState.preamble;
-				!1 === hasPendingPreambles || preamble.headChunks && preamble.bodyChunks ? request.completedPreambleSegments = collectedPreambleSegments : request.byteSize = originalRequestByteSize;
-			}
-		}
-		function flushSubtree(request, destination, segment, hoistableState) {
-			segment.parentFlushed = !0;
-			switch (segment.status) {
-				case 0: segment.id = request.nextSegmentId++;
-				case 5: return hoistableState = segment.id, segment.lastPushedText = !1, segment.textEmbedded = !1, request = request.renderState, destination.push("<template id=\""), destination.push(request.placeholderPrefix), request = hoistableState.toString(16), destination.push(request), destination.push("\"></template>");
-				case 1:
-					segment.status = 2;
-					var r = !0, chunks = segment.chunks, chunkIdx = 0;
-					segment = segment.children;
-					for (var childIdx = 0; childIdx < segment.length; childIdx++) {
-						for (r = segment[childIdx]; chunkIdx < r.index; chunkIdx++) destination.push(chunks[chunkIdx]);
-						r = flushSegment(request, destination, r, hoistableState);
-					}
-					for (; chunkIdx < chunks.length - 1; chunkIdx++) destination.push(chunks[chunkIdx]);
-					chunkIdx < chunks.length && (r = destination.push(chunks[chunkIdx]));
-					return r;
-				case 3: return !0;
-				default: throw Error(formatProdErrorMessage(390));
-			}
-		}
-		var flushedByteSize = 0;
-		function flushSegment(request, destination, segment, hoistableState) {
-			var boundary = segment.boundary;
-			if (null === boundary) return flushSubtree(request, destination, segment, hoistableState);
-			boundary.parentFlushed = !0;
-			if (4 === boundary.status) {
-				var row = boundary.row;
-				null !== row && 0 === --row.pendingTasks && finishSuspenseListRow(request, row);
-				request.renderState.generateStaticMarkup || (boundary = boundary.errorDigest, destination.push("<!--$!-->"), destination.push("<template"), boundary && (destination.push(" data-dgst=\""), boundary = escapeTextForBrowser(boundary), destination.push(boundary), destination.push("\"")), destination.push("></template>"));
-				flushSubtree(request, destination, segment, hoistableState);
-				request = request.renderState.generateStaticMarkup ? !0 : destination.push("<!--/$-->");
-				return request;
-			}
-			if (1 !== boundary.status) return 0 === boundary.status && (boundary.rootSegmentID = request.nextSegmentId++), 0 < boundary.completedSegments.length && request.partialBoundaries.push(boundary), writeStartPendingSuspenseBoundary(destination, request.renderState, boundary.rootSegmentID), hoistableState && hoistHoistables(hoistableState, boundary.fallbackState), flushSubtree(request, destination, segment, hoistableState), destination.push("<!--/$-->");
-			if (!flushingPartialBoundaries && isEligibleForOutlining(request, boundary) && flushedByteSize + boundary.byteSize > request.progressiveChunkSize) return boundary.rootSegmentID = request.nextSegmentId++, request.completedBoundaries.push(boundary), writeStartPendingSuspenseBoundary(destination, request.renderState, boundary.rootSegmentID), flushSubtree(request, destination, segment, hoistableState), destination.push("<!--/$-->");
-			flushedByteSize += boundary.byteSize;
-			hoistableState && hoistHoistables(hoistableState, boundary.contentState);
-			segment = boundary.row;
-			null !== segment && isEligibleForOutlining(request, boundary) && 0 === --segment.pendingTasks && finishSuspenseListRow(request, segment);
-			request.renderState.generateStaticMarkup || destination.push("<!--$-->");
-			segment = boundary.completedSegments;
-			if (1 !== segment.length) throw Error(formatProdErrorMessage(391));
-			flushSegment(request, destination, segment[0], hoistableState);
-			request = request.renderState.generateStaticMarkup ? !0 : destination.push("<!--/$-->");
-			return request;
-		}
-		function flushSegmentContainer(request, destination, segment, hoistableState) {
-			writeStartSegment(destination, request.renderState, segment.parentFormatContext, segment.id);
-			flushSegment(request, destination, segment, hoistableState);
-			return writeEndSegment(destination, segment.parentFormatContext);
-		}
-		function flushCompletedBoundary(request, destination, boundary) {
-			flushedByteSize = boundary.byteSize;
-			for (var completedSegments = boundary.completedSegments, i = 0; i < completedSegments.length; i++) flushPartiallyCompletedSegment(request, destination, boundary, completedSegments[i]);
-			completedSegments.length = 0;
-			completedSegments = boundary.row;
-			null !== completedSegments && isEligibleForOutlining(request, boundary) && 0 === --completedSegments.pendingTasks && finishSuspenseListRow(request, completedSegments);
-			writeHoistablesForBoundary(destination, boundary.contentState, request.renderState);
-			completedSegments = request.resumableState;
-			request = request.renderState;
-			i = boundary.rootSegmentID;
-			boundary = boundary.contentState;
-			var requiresStyleInsertion = request.stylesToHoist;
-			request.stylesToHoist = !1;
-			destination.push(request.startInlineScript);
-			destination.push(">");
-			requiresStyleInsertion ? (0 === (completedSegments.instructions & 4) && (completedSegments.instructions |= 4, destination.push("$RX=function(b,c,d,e,f){var a=document.getElementById(b);a&&(b=a.previousSibling,b.data=\"$!\",a=a.dataset,c&&(a.dgst=c),d&&(a.msg=d),e&&(a.stck=e),f&&(a.cstck=f),b._reactRetry&&b._reactRetry())};")), 0 === (completedSegments.instructions & 2) && (completedSegments.instructions |= 2, destination.push("$RB=[];$RV=function(a){$RT=performance.now();for(var b=0;b<a.length;b+=2){var c=a[b],e=a[b+1];null!==e.parentNode&&e.parentNode.removeChild(e);var f=c.parentNode;if(f){var g=c.previousSibling,h=0;do{if(c&&8===c.nodeType){var d=c.data;if(\"/$\"===d||\"/&\"===d)if(0===h)break;else h--;else\"$\"!==d&&\"$?\"!==d&&\"$~\"!==d&&\"$!\"!==d&&\"&\"!==d||h++}d=c.nextSibling;f.removeChild(c);c=d}while(c);for(;e.firstChild;)f.insertBefore(e.firstChild,c);g.data=\"$\";g._reactRetry&&requestAnimationFrame(g._reactRetry)}}a.length=0};\n$RC=function(a,b){if(b=document.getElementById(b))(a=document.getElementById(a))?(a.previousSibling.data=\"$~\",$RB.push(a,b),2===$RB.length&&(\"number\"!==typeof $RT?requestAnimationFrame($RV.bind(null,$RB)):(a=performance.now(),setTimeout($RV.bind(null,$RB),2300>a&&2E3<a?2300-a:$RT+300-a)))):b.parentNode.removeChild(b)};")), 0 === (completedSegments.instructions & 8) ? (completedSegments.instructions |= 8, destination.push("$RM=new Map;$RR=function(n,w,p){function u(q){this._p=null;q()}for(var r=new Map,t=document,h,b,e=t.querySelectorAll(\"link[data-precedence],style[data-precedence]\"),v=[],k=0;b=e[k++];)\"not all\"===b.getAttribute(\"media\")?v.push(b):(\"LINK\"===b.tagName&&$RM.set(b.getAttribute(\"href\"),b),r.set(b.dataset.precedence,h=b));e=0;b=[];var l,a;for(k=!0;;){if(k){var f=p[e++];if(!f){k=!1;e=0;continue}var c=!1,m=0;var d=f[m++];if(a=$RM.get(d)){var g=a._p;c=!0}else{a=t.createElement(\"link\");a.href=d;a.rel=\n\"stylesheet\";for(a.dataset.precedence=l=f[m++];g=f[m++];)a.setAttribute(g,f[m++]);g=a._p=new Promise(function(q,x){a.onload=u.bind(a,q);a.onerror=u.bind(a,x)});$RM.set(d,a)}d=a.getAttribute(\"media\");!g||d&&!matchMedia(d).matches||b.push(g);if(c)continue}else{a=v[e++];if(!a)break;l=a.getAttribute(\"data-precedence\");a.removeAttribute(\"media\")}c=r.get(l)||h;c===h&&(h=a);r.set(l,a);c?c.parentNode.insertBefore(a,c.nextSibling):(c=t.head,c.insertBefore(a,c.firstChild))}if(p=document.getElementById(n))p.previousSibling.data=\n\"$~\";Promise.all(b).then($RC.bind(null,n,w),$RX.bind(null,n,\"CSS failed to load\"))};$RR(\"")) : destination.push("$RR(\"")) : (0 === (completedSegments.instructions & 2) && (completedSegments.instructions |= 2, destination.push("$RB=[];$RV=function(a){$RT=performance.now();for(var b=0;b<a.length;b+=2){var c=a[b],e=a[b+1];null!==e.parentNode&&e.parentNode.removeChild(e);var f=c.parentNode;if(f){var g=c.previousSibling,h=0;do{if(c&&8===c.nodeType){var d=c.data;if(\"/$\"===d||\"/&\"===d)if(0===h)break;else h--;else\"$\"!==d&&\"$?\"!==d&&\"$~\"!==d&&\"$!\"!==d&&\"&\"!==d||h++}d=c.nextSibling;f.removeChild(c);c=d}while(c);for(;e.firstChild;)f.insertBefore(e.firstChild,c);g.data=\"$\";g._reactRetry&&requestAnimationFrame(g._reactRetry)}}a.length=0};\n$RC=function(a,b){if(b=document.getElementById(b))(a=document.getElementById(a))?(a.previousSibling.data=\"$~\",$RB.push(a,b),2===$RB.length&&(\"number\"!==typeof $RT?requestAnimationFrame($RV.bind(null,$RB)):(a=performance.now(),setTimeout($RV.bind(null,$RB),2300>a&&2E3<a?2300-a:$RT+300-a)))):b.parentNode.removeChild(b)};")), destination.push("$RC(\""));
-			completedSegments = i.toString(16);
-			destination.push(request.boundaryPrefix);
-			destination.push(completedSegments);
-			destination.push("\",\"");
-			destination.push(request.segmentPrefix);
-			destination.push(completedSegments);
-			requiresStyleInsertion ? (destination.push("\","), writeStyleResourceDependenciesInJS(destination, boundary)) : destination.push("\"");
-			boundary = destination.push(")<\/script>");
-			return writeBootstrap(destination, request) && boundary;
-		}
-		function flushPartiallyCompletedSegment(request, destination, boundary, segment) {
-			if (2 === segment.status) return !0;
-			var hoistableState = boundary.contentState, segmentID = segment.id;
-			if (-1 === segmentID) {
-				if (-1 === (segment.id = boundary.rootSegmentID)) throw Error(formatProdErrorMessage(392));
-				return flushSegmentContainer(request, destination, segment, hoistableState);
-			}
-			if (segmentID === boundary.rootSegmentID) return flushSegmentContainer(request, destination, segment, hoistableState);
-			flushSegmentContainer(request, destination, segment, hoistableState);
-			boundary = request.resumableState;
-			request = request.renderState;
-			destination.push(request.startInlineScript);
-			destination.push(">");
-			0 === (boundary.instructions & 1) ? (boundary.instructions |= 1, destination.push("$RS=function(a,b){a=document.getElementById(a);b=document.getElementById(b);for(a.parentNode.removeChild(a);a.firstChild;)b.parentNode.insertBefore(a.firstChild,b);b.parentNode.removeChild(b)};$RS(\"")) : destination.push("$RS(\"");
-			destination.push(request.segmentPrefix);
-			segmentID = segmentID.toString(16);
-			destination.push(segmentID);
-			destination.push("\",\"");
-			destination.push(request.placeholderPrefix);
-			destination.push(segmentID);
-			destination = destination.push("\")<\/script>");
-			return destination;
-		}
-		var flushingPartialBoundaries = !1;
-		function flushCompletedQueues(request, destination) {
-			try {
-				if (!(0 < request.pendingRootTasks)) {
-					var i, completedRootSegment = request.completedRootSegment;
-					if (null !== completedRootSegment) {
-						if (5 === completedRootSegment.status) return;
-						var completedPreambleSegments = request.completedPreambleSegments;
-						if (null === completedPreambleSegments) return;
-						flushedByteSize = request.byteSize;
-						var resumableState = request.resumableState, renderState = request.renderState, preamble = renderState.preamble, htmlChunks = preamble.htmlChunks, headChunks = preamble.headChunks, i$jscomp$0;
-						if (htmlChunks) {
-							for (i$jscomp$0 = 0; i$jscomp$0 < htmlChunks.length; i$jscomp$0++) destination.push(htmlChunks[i$jscomp$0]);
-							if (headChunks) for (i$jscomp$0 = 0; i$jscomp$0 < headChunks.length; i$jscomp$0++) destination.push(headChunks[i$jscomp$0]);
-							else {
-								var chunk = startChunkForTag("head");
-								destination.push(chunk);
-								destination.push(">");
-							}
-						} else if (headChunks) for (i$jscomp$0 = 0; i$jscomp$0 < headChunks.length; i$jscomp$0++) destination.push(headChunks[i$jscomp$0]);
-						var charsetChunks = renderState.charsetChunks;
-						for (i$jscomp$0 = 0; i$jscomp$0 < charsetChunks.length; i$jscomp$0++) destination.push(charsetChunks[i$jscomp$0]);
-						charsetChunks.length = 0;
-						renderState.preconnects.forEach(flushResource, destination);
-						renderState.preconnects.clear();
-						var viewportChunks = renderState.viewportChunks;
-						for (i$jscomp$0 = 0; i$jscomp$0 < viewportChunks.length; i$jscomp$0++) destination.push(viewportChunks[i$jscomp$0]);
-						viewportChunks.length = 0;
-						renderState.fontPreloads.forEach(flushResource, destination);
-						renderState.fontPreloads.clear();
-						renderState.highImagePreloads.forEach(flushResource, destination);
-						renderState.highImagePreloads.clear();
-						currentlyFlushingRenderState = renderState;
-						renderState.styles.forEach(flushStylesInPreamble, destination);
-						currentlyFlushingRenderState = null;
-						var importMapChunks = renderState.importMapChunks;
-						for (i$jscomp$0 = 0; i$jscomp$0 < importMapChunks.length; i$jscomp$0++) destination.push(importMapChunks[i$jscomp$0]);
-						importMapChunks.length = 0;
-						renderState.bootstrapScripts.forEach(flushResource, destination);
-						renderState.scripts.forEach(flushResource, destination);
-						renderState.scripts.clear();
-						renderState.bulkPreloads.forEach(flushResource, destination);
-						renderState.bulkPreloads.clear();
-						resumableState.instructions |= 32;
-						var hoistableChunks = renderState.hoistableChunks;
-						for (i$jscomp$0 = 0; i$jscomp$0 < hoistableChunks.length; i$jscomp$0++) destination.push(hoistableChunks[i$jscomp$0]);
-						for (resumableState = hoistableChunks.length = 0; resumableState < completedPreambleSegments.length; resumableState++) {
-							var segments = completedPreambleSegments[resumableState];
-							for (renderState = 0; renderState < segments.length; renderState++) flushSegment(request, destination, segments[renderState], null);
-						}
-						var preamble$jscomp$0 = request.renderState.preamble, headChunks$jscomp$0 = preamble$jscomp$0.headChunks;
-						if (preamble$jscomp$0.htmlChunks || headChunks$jscomp$0) {
-							var chunk$jscomp$0 = endChunkForTag("head");
-							destination.push(chunk$jscomp$0);
-						}
-						var bodyChunks = preamble$jscomp$0.bodyChunks;
-						if (bodyChunks) for (completedPreambleSegments = 0; completedPreambleSegments < bodyChunks.length; completedPreambleSegments++) destination.push(bodyChunks[completedPreambleSegments]);
-						flushSegment(request, destination, completedRootSegment, null);
-						request.completedRootSegment = null;
-						var renderState$jscomp$0 = request.renderState;
-						if (0 !== request.allPendingTasks || 0 !== request.clientRenderedBoundaries.length || 0 !== request.completedBoundaries.length || null !== request.trackedPostpones && (0 !== request.trackedPostpones.rootNodes.length || null !== request.trackedPostpones.rootSlots)) {
-							var resumableState$jscomp$0 = request.resumableState;
-							if (0 === (resumableState$jscomp$0.instructions & 64)) {
-								resumableState$jscomp$0.instructions |= 64;
-								destination.push(renderState$jscomp$0.startInlineScript);
-								if (0 === (resumableState$jscomp$0.instructions & 32)) {
-									resumableState$jscomp$0.instructions |= 32;
-									var shellId = "_" + resumableState$jscomp$0.idPrefix + "R_";
-									destination.push(" id=\"");
-									var chunk$jscomp$1 = escapeTextForBrowser(shellId);
-									destination.push(chunk$jscomp$1);
-									destination.push("\"");
-								}
-								destination.push(">");
-								destination.push("requestAnimationFrame(function(){$RT=performance.now()});");
-								destination.push("<\/script>");
-							}
-						}
-						writeBootstrap(destination, renderState$jscomp$0);
-					}
-					var renderState$jscomp$1 = request.renderState;
-					completedRootSegment = 0;
-					var viewportChunks$jscomp$0 = renderState$jscomp$1.viewportChunks;
-					for (completedRootSegment = 0; completedRootSegment < viewportChunks$jscomp$0.length; completedRootSegment++) destination.push(viewportChunks$jscomp$0[completedRootSegment]);
-					viewportChunks$jscomp$0.length = 0;
-					renderState$jscomp$1.preconnects.forEach(flushResource, destination);
-					renderState$jscomp$1.preconnects.clear();
-					renderState$jscomp$1.fontPreloads.forEach(flushResource, destination);
-					renderState$jscomp$1.fontPreloads.clear();
-					renderState$jscomp$1.highImagePreloads.forEach(flushResource, destination);
-					renderState$jscomp$1.highImagePreloads.clear();
-					renderState$jscomp$1.styles.forEach(preloadLateStyles, destination);
-					renderState$jscomp$1.scripts.forEach(flushResource, destination);
-					renderState$jscomp$1.scripts.clear();
-					renderState$jscomp$1.bulkPreloads.forEach(flushResource, destination);
-					renderState$jscomp$1.bulkPreloads.clear();
-					var hoistableChunks$jscomp$0 = renderState$jscomp$1.hoistableChunks;
-					for (completedRootSegment = 0; completedRootSegment < hoistableChunks$jscomp$0.length; completedRootSegment++) destination.push(hoistableChunks$jscomp$0[completedRootSegment]);
-					hoistableChunks$jscomp$0.length = 0;
-					var clientRenderedBoundaries = request.clientRenderedBoundaries;
-					for (i = 0; i < clientRenderedBoundaries.length; i++) {
-						var boundary = clientRenderedBoundaries[i];
-						renderState$jscomp$1 = destination;
-						var resumableState$jscomp$1 = request.resumableState, renderState$jscomp$2 = request.renderState, id = boundary.rootSegmentID, errorDigest = boundary.errorDigest;
-						renderState$jscomp$1.push(renderState$jscomp$2.startInlineScript);
-						renderState$jscomp$1.push(">");
-						0 === (resumableState$jscomp$1.instructions & 4) ? (resumableState$jscomp$1.instructions |= 4, renderState$jscomp$1.push("$RX=function(b,c,d,e,f){var a=document.getElementById(b);a&&(b=a.previousSibling,b.data=\"$!\",a=a.dataset,c&&(a.dgst=c),d&&(a.msg=d),e&&(a.stck=e),f&&(a.cstck=f),b._reactRetry&&b._reactRetry())};;$RX(\"")) : renderState$jscomp$1.push("$RX(\"");
-						renderState$jscomp$1.push(renderState$jscomp$2.boundaryPrefix);
-						var chunk$jscomp$2 = id.toString(16);
-						renderState$jscomp$1.push(chunk$jscomp$2);
-						renderState$jscomp$1.push("\"");
-						if (errorDigest) {
-							renderState$jscomp$1.push(",");
-							var chunk$jscomp$3 = escapeJSStringsForInstructionScripts(errorDigest || "");
-							renderState$jscomp$1.push(chunk$jscomp$3);
-						}
-						var JSCompiler_inline_result = renderState$jscomp$1.push(")<\/script>");
-						if (!JSCompiler_inline_result) {
-							request.destination = null;
-							i++;
-							clientRenderedBoundaries.splice(0, i);
-							return;
-						}
-					}
-					clientRenderedBoundaries.splice(0, i);
-					var completedBoundaries = request.completedBoundaries;
-					for (i = 0; i < completedBoundaries.length; i++) if (!flushCompletedBoundary(request, destination, completedBoundaries[i])) {
-						request.destination = null;
-						i++;
-						completedBoundaries.splice(0, i);
-						return;
-					}
-					completedBoundaries.splice(0, i);
-					flushingPartialBoundaries = !0;
-					var partialBoundaries = request.partialBoundaries;
-					for (i = 0; i < partialBoundaries.length; i++) {
-						var boundary$69 = partialBoundaries[i];
-						a: {
-							clientRenderedBoundaries = request;
-							boundary = destination;
-							flushedByteSize = boundary$69.byteSize;
-							var completedSegments = boundary$69.completedSegments;
-							for (JSCompiler_inline_result = 0; JSCompiler_inline_result < completedSegments.length; JSCompiler_inline_result++) if (!flushPartiallyCompletedSegment(clientRenderedBoundaries, boundary, boundary$69, completedSegments[JSCompiler_inline_result])) {
-								JSCompiler_inline_result++;
-								completedSegments.splice(0, JSCompiler_inline_result);
-								var JSCompiler_inline_result$jscomp$0 = !1;
-								break a;
-							}
-							completedSegments.splice(0, JSCompiler_inline_result);
-							var row = boundary$69.row;
-							null !== row && row.together && 1 === boundary$69.pendingTasks && (1 === row.pendingTasks ? unblockSuspenseListRow(clientRenderedBoundaries, row, row.hoistables) : row.pendingTasks--);
-							JSCompiler_inline_result$jscomp$0 = writeHoistablesForBoundary(boundary, boundary$69.contentState, clientRenderedBoundaries.renderState);
-						}
-						if (!JSCompiler_inline_result$jscomp$0) {
-							request.destination = null;
-							i++;
-							partialBoundaries.splice(0, i);
-							return;
-						}
-					}
-					partialBoundaries.splice(0, i);
-					flushingPartialBoundaries = !1;
-					var largeBoundaries = request.completedBoundaries;
-					for (i = 0; i < largeBoundaries.length; i++) if (!flushCompletedBoundary(request, destination, largeBoundaries[i])) {
-						request.destination = null;
-						i++;
-						largeBoundaries.splice(0, i);
-						return;
-					}
-					largeBoundaries.splice(0, i);
-				}
-			} finally {
-				flushingPartialBoundaries = !1, 0 === request.allPendingTasks && 0 === request.clientRenderedBoundaries.length && 0 === request.completedBoundaries.length && (request.flushScheduled = !1, i = request.resumableState, i.hasBody && (partialBoundaries = endChunkForTag("body"), destination.push(partialBoundaries)), i.hasHtml && (i = endChunkForTag("html"), destination.push(i)), request.status = 14, destination.push(null), request.destination = null);
-			}
-		}
-		function enqueueFlush(request) {
-			if (!1 === request.flushScheduled && 0 === request.pingedTasks.length && null !== request.destination) {
-				request.flushScheduled = !0;
-				var destination = request.destination;
-				destination ? flushCompletedQueues(request, destination) : request.flushScheduled = !1;
-			}
-		}
-		function startFlowing(request, destination) {
-			if (13 === request.status) request.status = 14, destination.destroy(request.fatalError);
-			else if (14 !== request.status && null === request.destination) {
-				request.destination = destination;
-				try {
-					flushCompletedQueues(request, destination);
-				} catch (error) {
-					logRecoverableError(request, error, {}), fatalError(request, error);
-				}
-			}
-		}
-		function abort(request, reason) {
-			if (11 === request.status || 10 === request.status) request.status = 12;
-			try {
-				var abortableTasks = request.abortableTasks;
-				if (0 < abortableTasks.size) {
-					var error = void 0 === reason ? Error(formatProdErrorMessage(432)) : "object" === typeof reason && null !== reason && "function" === typeof reason.then ? Error(formatProdErrorMessage(530)) : reason;
-					request.fatalError = error;
-					abortableTasks.forEach(function(task) {
-						return abortTask(task, request, error);
-					});
-					abortableTasks.clear();
-				}
-				null !== request.destination && flushCompletedQueues(request, request.destination);
-			} catch (error$71) {
-				logRecoverableError(request, error$71, {}), fatalError(request, error$71);
-			}
-		}
-		function addToReplayParent(node, parentKeyPath, trackedPostpones) {
-			if (null === parentKeyPath) trackedPostpones.rootNodes.push(node);
-			else {
-				var workingMap = trackedPostpones.workingMap, parentNode = workingMap.get(parentKeyPath);
-				void 0 === parentNode && (parentNode = [
-					parentKeyPath[1],
-					parentKeyPath[2],
-					[],
-					null
-				], workingMap.set(parentKeyPath, parentNode), addToReplayParent(parentNode, parentKeyPath[0], trackedPostpones));
-				parentNode[2].push(node);
-			}
-		}
-		function onError() {}
-		function renderToStringImpl(children, options, generateStaticMarkup, abortReason) {
-			var didFatal = !1, fatalError = null, result = "", readyToStream = !1;
-			options = createResumableState(options ? options.identifierPrefix : void 0);
-			children = createRequest(children, options, createRenderState(options, generateStaticMarkup), createFormatContext(0, null, 0, null), Infinity, onError, void 0, function() {
-				readyToStream = !0;
-			}, void 0, void 0, void 0);
-			children.flushScheduled = null !== children.destination;
-			performWork(children);
-			10 === children.status && (children.status = 11);
-			null === children.trackedPostpones && safelyEmitEarlyPreloads(children, 0 === children.pendingRootTasks);
-			abort(children, abortReason);
-			startFlowing(children, {
-				push: function(chunk) {
-					null !== chunk && (result += chunk);
-					return !0;
-				},
-				destroy: function(error) {
-					didFatal = !0;
-					fatalError = error;
-				}
+				startWork(request);
 			});
-			if (didFatal && fatalError !== abortReason) throw fatalError;
-			if (!readyToStream) throw Error(formatProdErrorMessage(426));
-			return result;
-		}
-		exports.renderToStaticMarkup = function(children, options) {
-			return renderToStringImpl(children, options, !0, "The server used \"renderToStaticMarkup\" which does not support Suspense. If you intended to have the server wait for the suspended component please switch to \"renderToReadableStream\" which supports Suspense on the server");
 		};
-		exports.renderToString = function(children, options) {
-			return renderToStringImpl(children, options, !1, "The server used \"renderToString\" which does not support Suspense. If you intended for this Suspense boundary to render the fallback content on the server consider throwing an Error somewhere within the Suspense boundary. If you intended to have the server wait for the suspended component please switch to \"renderToReadableStream\" which supports Suspense on the server");
+		exports.resumeToPipeableStream = function(children, postponedState, options) {
+			var request = resumeRequestImpl(children, postponedState, options), hasStartedFlowing = !1;
+			startWork(request);
+			return {
+				pipe: function(destination) {
+					if (hasStartedFlowing) throw Error("React currently only supports piping to one writable stream.");
+					hasStartedFlowing = !0;
+					startFlowing(request, destination);
+					destination.on("drain", createDrainHandler(destination, request));
+					destination.on("error", createCancelHandler(request, "The destination stream errored while writing data."));
+					destination.on("close", createCancelHandler(request, "The destination stream closed early."));
+					return destination;
+				},
+				abort: function(reason) {
+					abort(request, reason);
+				}
+			};
 		};
 		exports.version = "19.2.8";
 	}));
-	import_server_edge = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports) => {
-		var b;
-		var l;
-		b = require_react_dom_server_edge_production();
-		l = require_react_dom_server_legacy_browser_production();
-		exports.version = b.version;
-		exports.renderToReadableStream = b.renderToReadableStream;
+	import_server_node = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports) => {
+		var l = require_react_dom_server_legacy_node_production();
+		var s = require_react_dom_server_node_production();
+		exports.version = l.version;
 		exports.renderToString = l.renderToString;
 		exports.renderToStaticMarkup = l.renderToStaticMarkup;
-		exports.resume = b.resume;
+		exports.renderToPipeableStream = s.renderToPipeableStream;
+		exports.renderToReadableStream = s.renderToReadableStream;
+		exports.resumeToPipeableStream = s.resumeToPipeableStream;
+		exports.resume = s.resume;
 	})))(), 1);
 	fullPattern = " daum[ /]| deusu/|(?:^|[^g])news(?!sapphire)|(?<! channel/|google/)google(?!(?:wv|app|/google| pixel))|(?<! cu)bots?(?:\\b|_)|(?<!cam)scan|(?<!lib)http|24x7|;\\s\\w+;$|@[a-z][\\w-]+\\.|\\(\\)|\\.com\\b|\\b\\w+\\.ai|\\bbw/|\\bdlc\\b|\\bort/|\\bperl\\b|\\btime/|\\||^[<\\(;]|^[\\w \\.\\-\\(?:\\):%]+(?:/v?\\d+(?:\\.\\d+)?(?:\\.\\d{1,10})*?)?(?:,|$)|^[\\w\\-]+/[\\w]+$|^[^ ]{50,}$|^\\d+\\b|^\\w*search\\b|^\\w+/[\\w\\(\\)]*$|^\\w+/\\d\\.\\d\\s\\([\\w@]+\\)$|^active|^ad muncher|^amaya|^apache/|^avsdevicesdk/|^azure|^biglotron|^blackbox exporter|^bot|^clamav[ /]|^claude-code/|^client/|^cobweb/|^custom|^ddg[_-]android|^discourse|^dispatch/\\d|^downcast/|^duckduckgo|^email|^exodusmovement|^facebook|^getright/|^gozilla/|^hobbit|^hotzonu|^hwcdn/|^igetter/|^jeode/|^jetty/|^jigsaw|^microsoft bits|^movabletype|^mozilla/\\d\\.\\d\\s[\\w\\.-]+$|^mozilla/\\d\\.\\d\\s\\((?:compatible;)?(?:\\s?[\\w\\d-.]+\\/\\d+\\.\\d+)?\\)$|^navermailapp|^netsurf|^offline|^openai/|^owler|^php|^postman|^ps_daily/|^python|^rank|^read|^reed|^remove\\.bg/|^rest|^rss|^snapchat|^sora |^space bison|^stape/|^svn|^swcd |^taringa|^thumbor/|^track|^w3c|^webbandit/|^webcopier|^wget|^whatsapp|^wordpress|^xenu link sleuth|^yahoo|^yandex|^zdm/\\d|^zoom marketplace/|abuse|advisor|agent\\b|analyzer|archive|ask jeeves/teoma|attracta|audit|bluecoat drtr|browsex|burpcollaborator|capture|catch|check\\b|checker|chrome-lighthouse|chromeframe|classifier|cloudflare|collapsify\\b|convertify|cookiehubverify/|crawl|cursor/|cypress/|dareboost|datanyze|dejaclick|detect|discovery|dmbrowser|download|exaleadcloudview|feed|fetcher|firephp|foregenix|functionize|grab|hardenize\\b|headless|hotjar|httrack|hubspot marketing grader|ibisbrowser|infrawatch|insight|inspect|iplabel|java(?!;)|library|linkcheck|linktiger|mail\\.ru/|manager|manus-user/|marketgoo/|measure|monitor\\b|neustar wpm|node\\b|nutch|offbyone|openvas|optimize|pageburst|pagespeed|parser|phantomjs|pingdom|playwright|powermarks|preview|productfinder|prospectingstudio|proxy|ptst[ /]\\d|radar|readable/|retriever|rexx;|rigor|rss\\b|scrape|securityheaders|selenium|server|silktide|sindup/|sogou|sparkler/|speedcurve|spider|splash|statuscake|supercleaner|synapse|synthetic|testlocally|tools|torrent|transcoder|upday/|url|validator|virtuoso|wappalyzer|watchtowr|webglance|webkit2png|whatcms/|xtate/";
 	naivePattern = /bot|crawl|http|lighthouse|scan|search|spider/i;
@@ -17055,8 +17667,8 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 			if (!rendererTeardown && !signal.aborted) console.error(`Error in ${renderer}:`, error, info);
 		};
 		try {
-			if (typeof import_server_edge.renderToReadableStream === "function") {
-				const stream = await import_server_edge.renderToReadableStream(children, {
+			if (typeof import_server_node.renderToReadableStream === "function") {
+				const stream = await import_server_node.renderToReadableStream(children, {
 					signal,
 					nonce: router.options.ssr?.nonce,
 					progressiveChunkSize: Number.POSITIVE_INFINITY,
@@ -17077,7 +17689,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 					headers: responseHeaders
 				}));
 			}
-			if (typeof import_server_edge.default.renderToPipeableStream === "function") {
+			if (typeof import_server_node.renderToPipeableStream === "function") {
 				const reactAppPassthrough = new PassThrough();
 				let pipeable;
 				let resolveReady;
@@ -17094,7 +17706,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 					} catch {}
 				};
 				try {
-					pipeable = import_server_edge.default.renderToPipeableStream(children, {
+					pipeable = import_server_node.renderToPipeableStream(children, {
 						nonce: router.options.ssr?.nonce,
 						progressiveChunkSize: Number.POSITIVE_INFINITY,
 						...bot ? { onAllReady: resolveReady } : { onShellReady: resolveReady },
@@ -17125,7 +17737,7 @@ var init_react_router_server_DiQN3kqV______ = __esmMin$1((() => {
 	};
 }));
 //#endregion
-//#region .output/server/_libs/@tanstack/router-core~server-DiQN3kqV+[...].mjs
+//#region .vercel/output/functions/__server.func/_libs/@tanstack/router-core~server-DF5onztk+[...].mjs
 /**
 * Create a strongly-typed serialization adapter for SSR hydration.
 * Use to register custom types with the router serializer.
@@ -17773,9 +18385,9 @@ function mergeHeaders(...headers) {
 	}, new Headers());
 }
 var RawStream, ShallowErrorPlugin, textDecoder, textEncoder$2, RawStreamJSONPlugin, RawStreamJSONDeserializePlugin, READABLE_STREAM_FACTORY, READABLE_STREAM_FACTORY_CONSTRUCTOR, ReadableStreamFactoryPlugin, ReadableStreamPlugin, defaultSerovalDeserializerPlugins, nodeBuffer, toBase64Fast, BINARY_FACTORY, TEXT_FACTORY, FACTORY_BINARY, FACTORY_TEXT, ssrSerovalPlugins, MANIFEST_CACHE_SIZE, manifestCaches;
-var init_router_core_server_DiQN3kqV______ = __esmMin$1((() => {
-	init_react_router_server_DiQN3kqV_router_BTcMIV2W______();
-	init_react_router_server_DiQN3kqV______();
+var init_router_core_server_DF5onztk______ = __esmMin((() => {
+	init_react_router_server_DF5onztk_router_B02yUp9D______();
+	init_react_router_server_DF5onztk______();
 	RawStream = class {
 		constructor(stream, options) {
 			this.stream = stream;
@@ -17935,7 +18547,7 @@ var init_router_core_server_DiQN3kqV______ = __esmMin$1((() => {
 	manifestCaches = /* @__PURE__ */ new WeakMap();
 }));
 //#endregion
-//#region .output/server/_ssr/createCsrfMiddleware-B2To0gPJ.mjs
+//#region .vercel/output/functions/__server.func/_ssr/createCsrfMiddleware-B2To0gPJ.mjs
 async function isCsrfRequestAllowed(opts, ctx) {
 	const result = await getCsrfRequestValidationResult(opts, ctx);
 	return result === true || result === void 0 && opts.allowRequestsWithoutOriginCheck === true;
@@ -17981,7 +18593,7 @@ async function getFailureResponse(opts, ctx) {
 	return opts.failureResponse?.clone() ?? new Response("Forbidden", { status: 403 });
 }
 var createMiddleware, innerCreateCsrfMiddleware, createCsrfMiddleware;
-var init_createCsrfMiddleware_B2To0gPJ = __esmMin$1((() => {
+var init_createCsrfMiddleware_B2To0gPJ = __esmMin((() => {
 	createMiddleware = (options, __opts) => {
 		const resolvedOptions = {
 			type: "request",
@@ -18019,7 +18631,7 @@ var init_createCsrfMiddleware_B2To0gPJ = __esmMin$1((() => {
 	createCsrfMiddleware = innerCreateCsrfMiddleware;
 }));
 //#endregion
-//#region .output/server/_libs/h3-v2+rou3.mjs
+//#region .vercel/output/functions/__server.func/_libs/h3-v2+rou3.mjs
 function decodePathname(pathname) {
 	return decodeURI(pathname.includes("%25") ? pathname.replace(/%25/g, "%2525") : pathname);
 }
@@ -18050,7 +18662,7 @@ function toResponse(val, event, config = {}) {
 	return onResponse ? Promise.resolve(onResponse(response, event)).then(() => response) : response;
 }
 function prepareResponse(val, event, config, nested) {
-	if (val === kHandled) return new FastResponse(null);
+	if (val === kHandled) return new NodeResponse(null);
 	if (val === kNotFound) val = new HTTPError({
 		status: 404,
 		message: `Cannot find any route matching [${event.req.method}] ${event.url}`
@@ -18073,7 +18685,7 @@ function prepareResponse(val, event, config, nested) {
 	if (!(val instanceof Response)) {
 		const res = prepareResponseBody(val, event, config);
 		const status = res.status || preparedRes?.status;
-		return new FastResponse(nullBody(event.req.method, status) ? null : res.body, {
+		return new NodeResponse(nullBody(event.req.method, status) ? null : res.body, {
 			status,
 			statusText: res.statusText || preparedRes?.statusText,
 			headers: res.headers && preparedHeaders ? mergeHeaders$1(res.headers, preparedHeaders) : res.headers || preparedHeaders
@@ -18084,7 +18696,7 @@ function prepareResponse(val, event, config, nested) {
 		mergeHeaders$1(val.headers, preparedHeaders, val.headers);
 		return val;
 	} catch {
-		return new FastResponse(nullBody(event.req.method, val.status) ? null : val.body, {
+		return new NodeResponse(nullBody(event.req.method, val.status) ? null : val.body, {
 			status: val.status,
 			statusText: val.statusText,
 			headers: mergeHeaders$1(val.headers, preparedHeaders)
@@ -18141,7 +18753,7 @@ function nullBody(method, status) {
 function errorResponse(error, debug, errHeaders) {
 	let headers = error.headers ? mergeHeaders$1(jsonHeaders, error.headers) : new Headers(jsonHeaders);
 	if (errHeaders) headers = mergeHeaders$1(headers, errHeaders);
-	return new FastResponse(JSON.stringify({
+	return new NodeResponse(JSON.stringify({
 		...error.toJSON(),
 		stack: debug && error.stack ? error.stack.split("\n").map((l) => l.trim()) : void 0
 	}, void 0, debug ? 2 : void 0), {
@@ -18151,7 +18763,7 @@ function errorResponse(error, debug, errHeaders) {
 	});
 }
 var NullProtoObj, kEventNS, kEventRes, kEventResHeaders, kEventResErrHeaders, H3Event, H3EventResponse, DISALLOWED_STATUS_CHARS, HTTPError, kNotFound, kHandled, HTTPResponse, frozen, FrozenHeaders, emptyHeaders, jsonHeaders;
-var init_h3_v2_rou3 = __esmMin$1((() => {
+var init_h3_v2_rou3 = __esmMin((() => {
 	init_srvx();
 	NullProtoObj = /* @__PURE__ */ (() => {
 		const e = function() {};
@@ -18310,31 +18922,31 @@ var init_h3_v2_rou3 = __esmMin$1((() => {
 	jsonHeaders = /* @__PURE__ */ new FrozenHeaders({ "content-type": "application/json;charset=UTF-8" });
 }));
 //#endregion
-//#region .output/server/_tanstack-start-manifest_v-D0UUTyyU.mjs
-var _tanstack_start_manifest_v_D0UUTyyU_exports = /* @__PURE__ */ __exportAll$1({ tsrStartManifest: () => tsrStartManifest });
+//#region .vercel/output/functions/__server.func/_tanstack-start-manifest_v-1Vrov4Db.mjs
+var _tanstack_start_manifest_v_1Vrov4Db_exports = /* @__PURE__ */ __exportAll$1({ tsrStartManifest: () => tsrStartManifest });
 var tsrStartManifest;
-var init__tanstack_start_manifest_v_D0UUTyyU = __esmMin$1((() => {
+var init__tanstack_start_manifest_v_1Vrov4Db = __esmMin((() => {
 	tsrStartManifest = () => ({ routes: {
 		__root__: {
 			filePath: "C:/Users/USER/.config/freebuff-desktop/local-projects/52bd15d4-9e14-4c67-9f40-c71b900c0eb2/website/src/routes/__root.tsx",
 			children: ["/"],
-			preloads: ["/assets/index-fRkTmfAo.js"],
+			preloads: ["/assets/index-AX6XVk-f.js"],
 			scripts: [{ attrs: {
 				type: "module",
 				async: !0,
-				src: "/assets/index-fRkTmfAo.js"
+				src: "/assets/index-AX6XVk-f.js"
 			} }]
 		},
 		"/": {
 			filePath: "C:/Users/USER/.config/freebuff-desktop/local-projects/52bd15d4-9e14-4c67-9f40-c71b900c0eb2/website/src/routes/index.tsx",
 			children: void 0,
-			css: ["/assets/routes-DLTtpTDH.css"],
-			preloads: ["/assets/routes-raPVa1gJ.js", "/assets/lithium-data-fp_ALbay.js"]
+			css: ["/assets/routes-CvF69Yj8.css"],
+			preloads: ["/assets/routes-DBJhcZNl.js", "/assets/lithium-data-fp_ALbay.js"]
 		}
 	} });
 }));
 //#endregion
-//#region .output/server/_libs/@tanstack/react-router~router-BTcMIV2W+[...].mjs
+//#region .vercel/output/functions/__server.func/_libs/@tanstack/react-router~router-B02yUp9D+[...].mjs
 function getSsrBodyScriptParts(matches, manifest, nonce, routeScriptAttrs) {
 	const assetMatches = _getAssetMatches(matches);
 	const routeScripts = [];
@@ -19091,10 +19703,10 @@ function renderScripts(scripts) {
 	})) });
 }
 var BaseRoute, BaseRootRoute, queuedEffects, link, unlink, propagate, checkDirty, shallowPropagate, queuedEffectsLength, import_react$5, import_jsx_runtime$6, STATIC_EMPTY_OBJECT, STATIC_ACTIVE_OBJECT, ROUTER_OPTION_KEYS, Link, Route, RootRoute, getStoreFactory, createRouter, Router, noopScriptHandler, useTags, routeScriptAttrs, Scripts;
-var init_react_router_router_BTcMIV2W______ = __esmMin$1((() => {
+var init_react_router_router_B02yUp9D______ = __esmMin((() => {
 	init__runtime();
 	init_react();
-	init_react_router_server_DiQN3kqV_router_BTcMIV2W______();
+	init_react_router_server_DF5onztk_router_B02yUp9D______();
 	BaseRoute = class {
 		get to() {
 			return this._to;
@@ -19362,7 +19974,7 @@ var init_react_router_router_BTcMIV2W______ = __esmMin$1((() => {
 	};
 }));
 //#endregion
-//#region .output/server/_libs/tanstack__query-core.mjs
+//#region .vercel/output/functions/__server.func/_libs/tanstack__query-core.mjs
 function systemSetTimeoutZero(callback) {
 	setTimeout(callback, 0);
 }
@@ -19847,7 +20459,7 @@ function scopeFor(mutation) {
 	return mutation.options.scope?.id;
 }
 var Subscribable, FocusManager, focusManager, defaultTimeoutProvider, TimeoutManager, timeoutManager, isServer, hasOwn, skipToken, environmentManager, defaultScheduler, notifyManager, OnlineManager, onlineManager, CancelledError, Removable, Query, Mutation, MutationCache, QueryCache, QueryClient;
-var init_tanstack__query_core = __esmMin$1((() => {
+var init_tanstack__query_core = __esmMin((() => {
 	Subscribable = class {
 		constructor() {
 			this.listeners = /* @__PURE__ */ new Set();
@@ -21003,9 +21615,9 @@ var init_tanstack__query_core = __esmMin$1((() => {
 	};
 }));
 //#endregion
-//#region .output/server/_libs/tanstack__react-query.mjs
+//#region .vercel/output/functions/__server.func/_libs/tanstack__react-query.mjs
 var import_react$4, import_jsx_runtime$5, QueryClientContext, QueryClientProvider;
-var init_tanstack__react_query = __esmMin$1((() => {
+var init_tanstack__react_query = __esmMin((() => {
 	init__runtime();
 	init_react();
 	import_react$4 = /* @__PURE__ */ __toESM(require_react(), 1);
@@ -21025,9 +21637,9 @@ var init_tanstack__react_query = __esmMin$1((() => {
 	};
 }));
 //#endregion
-//#region .output/server/_ssr/lithium-data-D-Aiz93u.mjs
+//#region .vercel/output/functions/__server.func/_ssr/lithium-data-D-Aiz93u.mjs
 var STAGES, STATUS_LABEL, BENCHMARKS, ENGINE_PARTS, ENGINE_LINKS, MEDIA_GOALS, REPO;
-var init_lithium_data_D_Aiz93u = __esmMin$1((() => {
+var init_lithium_data_D_Aiz93u = __esmMin((() => {
 	STAGES = [
 		{
 			id: 1,
@@ -21325,11 +21937,7 @@ var init_lithium_data_D_Aiz93u = __esmMin$1((() => {
 	REPO = "https://github.com/s4fire/lithium-project";
 }));
 //#endregion
-//#region .output/server/_libs/@monogrid/gainmap-js~scenes-DM7FNUzS+[...].mjs
-/* @__NO_SIDE_EFFECTS__ */
-function createNotImplementedError(name) {
-	return /* @__PURE__ */ new Error(`[unenv] ${name} is not implemented yet!`);
-}
+//#region .vercel/output/functions/__server.func/_libs/monogrid__gainmap-js+three.mjs
 /**
 * @license
 * Copyright 2010-2026 Three.js Authors
@@ -21891,7 +22499,7 @@ function denormalize(value, array) {
 * @param {TypedArray} array - The typed array that defines the data type of the value.
 * @return {number} The normalized value.
 */
-function normalize$1(value, array) {
+function normalize$2(value, array) {
 	if (array.constructor === Float32Array) return value;
 	const scale = getNormalizationScale(array);
 	if (scale === void 0) throw new Error("THREE.MathUtils: Invalid component type.");
@@ -29614,200 +30222,9 @@ function getDFGLUT() {
 	}
 	return lut;
 }
-var init_utils, _timeOrigin, _performanceNow, _supportedEntryTypes, _PerformanceEntry, _PerformanceMark, _PerformanceMeasure, _PerformanceResourceTiming, _PerformanceObserver, _PerformanceObserverEntryList, _Performance, init__polyfills, PerformanceEntry, PerformanceMark, PerformanceMeasure, PerformanceResourceTiming, PerformanceObserver, Performance, PerformanceObserverEntryList, performance, init_performance$1, performance_default, init_performance, MOUSE, TOUCH, AttachedBindMode, DetachedBindMode, RepeatWrapping, ClampToEdgeWrapping, MirroredRepeatWrapping, NearestFilter, NearestMipmapNearestFilter, NearestMipMapNearestFilter, NearestMipmapLinearFilter, NearestMipMapLinearFilter, LinearFilter, LinearMipmapNearestFilter, LinearMipMapNearestFilter, LinearMipmapLinearFilter, LinearMipMapLinearFilter, UnsignedByteType, ByteType, ShortType, UnsignedShortType, IntType, UnsignedIntType, FloatType, HalfFloatType, UnsignedShort4444Type, UnsignedShort5551Type, UnsignedInt248Type, UnsignedInt5999Type, UnsignedInt101111Type, AlphaFormat, RGBFormat, RGBAFormat, DepthFormat, DepthStencilFormat, RedFormat, RedIntegerFormat, RGFormat, RGIntegerFormat, RGBIntegerFormat, RGBAIntegerFormat, RGB_S3TC_DXT1_Format, RGBA_S3TC_DXT1_Format, RGBA_S3TC_DXT3_Format, RGBA_S3TC_DXT5_Format, RGB_PVRTC_4BPPV1_Format, RGB_PVRTC_2BPPV1_Format, RGBA_PVRTC_4BPPV1_Format, RGBA_PVRTC_2BPPV1_Format, RGB_ETC1_Format, RGB_ETC2_Format, RGBA_ETC2_EAC_Format, R11_EAC_Format, SIGNED_R11_EAC_Format, RG11_EAC_Format, SIGNED_RG11_EAC_Format, RGBA_ASTC_4x4_Format, RGBA_ASTC_5x4_Format, RGBA_ASTC_5x5_Format, RGBA_ASTC_6x5_Format, RGBA_ASTC_6x6_Format, RGBA_ASTC_8x5_Format, RGBA_ASTC_8x6_Format, RGBA_ASTC_8x8_Format, RGBA_ASTC_10x5_Format, RGBA_ASTC_10x6_Format, RGBA_ASTC_10x8_Format, RGBA_ASTC_10x10_Format, RGBA_ASTC_12x10_Format, RGBA_ASTC_12x12_Format, RGBA_BPTC_Format, RGB_BPTC_SIGNED_Format, RGB_BPTC_UNSIGNED_Format, RED_RGTC1_Format, SIGNED_RED_RGTC1_Format, RED_GREEN_RGTC2_Format, SIGNED_RED_GREEN_RGTC2_Format, LoopOnce, LoopRepeat, LoopPingPong, InterpolateDiscrete, InterpolateLinear, InterpolateSmooth, InterpolateBezier, ZeroCurvatureEnding, ZeroSlopeEnding, WrapAroundEnding, NormalAnimationBlendMode, AdditiveAnimationBlendMode, BasicDepthPacking, RGBADepthPacking, RGBDepthPacking, RGDepthPacking, SRGBColorSpace, LinearSRGBColorSpace, LinearTransfer, SRGBTransfer, KeepStencilOp, ReplaceStencilOp, IncrementStencilOp, DecrementStencilOp, IncrementWrapStencilOp, DecrementWrapStencilOp, InvertStencilOp, StaticDrawUsage, DynamicDrawUsage, StreamDrawUsage, StaticReadUsage, DynamicReadUsage, StreamReadUsage, StaticCopyUsage, DynamicCopyUsage, StreamCopyUsage, GLSL3, WebGLCoordinateSystem, WebGPUCoordinateSystem, TimestampQuery, InterpolationSamplingType, InterpolationSamplingMode, Compatibility, RenderObjectRefreshType, TYPED_ARRAYS, _cache, _setConsoleFunction, ReversedDepthFuncs, EventDispatcher, _lut, _seed, DEG2RAD, RAD2DEG, MathUtils, Vector2, Quaternion, Vector3, _vector$c, _quaternion$5, Matrix3, _m3, LINEAR_REC709_TO_XYZ, XYZ_TO_LINEAR_REC709, ColorManagement, _canvas, ImageUtils, _sourceId, TextureSource, Source, _textureId, _tempVec3, Texture, Vector4, RenderTarget, WebGLRenderTarget, DataArrayTexture, WebGLArrayRenderTarget, Data3DTexture, WebGL3DRenderTarget, Matrix4, _v1$7, _m1$2, _zero, _one, _x, _y, _z, _matrix$2, _quaternion$4, Euler, Layers, _object3DId, _v1$6, _q1, _m1$1$1, _target, _position$4, _scale$3, _quaternion$3, _xAxis, _yAxis, _zAxis, _addedEvent, _removedEvent, _childaddedEvent, _childremovedEvent, Object3D, Group, _moveEvent, WebXRController, _colorKeywords, _hslA, _hslB, Color, _color, FogExp2, Fog, Scene, _v0$2, _v1$5, _v2$4, _v3$2, _vab, _vac, _vbc, _vap, _vbp, _vcp, _v40, _v41, _v42, Triangle, Box3, _points, _vector$b, _box$4, _v0$1, _v1$4, _v2$3, _f0, _f1, _f2, _center, _extents, _triangleNormal, _testAxis, _tables, DataUtils, _vector$a, _vector2$1, _id$2, BufferAttribute, Int8BufferAttribute, Uint8BufferAttribute, Uint8ClampedBufferAttribute, Int16BufferAttribute, Uint16BufferAttribute, Int32BufferAttribute, Uint32BufferAttribute, Float16BufferAttribute, Float32BufferAttribute, _box$3, _v1$3, _v2$2, Sphere, _id$1, _m1$3, _obj, _offset, _box$2, _boxMorphTargets, _vector$9, BufferGeometry, InterleavedBuffer, _vector$8, InterleavedBufferAttribute, _vector1, _vector2, _normalMatrix, Plane, _materialId, Material, SpriteMaterial, _geometry, _intersectPoint, _worldScale, _mvPosition, _alignedPosition, _rotatedPosition, _viewWorldMatrix, _vA$1, _vB$1, _vC$1, _uvA, _uvB, _uvC, Sprite, _v1$2, _v2$1, LOD, _vector$7, _segCenter, _segDir, _diff, Ray, MeshBasicMaterial, _inverseMatrix$3, _ray$3, _sphere$6, _sphereHitAt, _vA, _vB, _vC, _tempA, _morphA, _intersectionPoint, _intersectionPointWorld, Mesh, _baseVector, _skinIndex, _skinWeight, _vector4, _matrix4, _vertex, _sphere$5, _inverseMatrix$2, _ray$2, SkinnedMesh, Bone, DataTexture, _offsetMatrix, _identityMatrix, Skeleton, InstancedBufferAttribute, _instanceLocalMatrix, _instanceWorldMatrix, _instanceIntersects, _box3, _identity, _mesh$1, _sphere$4, InstancedMesh, _sphere$3, _defaultSpriteCenter, _vector$6, Frustum, _projScreenMatrix$1, FrustumArray, MultiDrawRenderList, _matrix$1, _whiteColor, _frustum, _frustumArray, _box$1$1, _sphere$2, _vector$5, _cameraPosition, _forward$1, _temp, _renderList, _mesh, _batchIntersects, BatchedMesh, LineBasicMaterial, _vStart, _vEnd, _inverseMatrix$1, _ray$1, _sphere$1, _intersectPointOnRay, _intersectPointOnSegment, Line$1, _start$1, _end$1, LineSegments, LineLoop, PointsMaterial, _inverseMatrix, _ray$4, _sphere$7, _position$3, Points, VideoTexture, VideoFrameTexture, FramebufferTexture, CompressedTexture, CompressedArrayTexture, CompressedCubeTexture, CubeTexture, CanvasTexture, HTMLTexture, DepthTexture, CubeDepthTexture, ExternalTexture, BoxGeometry, CapsuleGeometry, CircleGeometry, CylinderGeometry, ConeGeometry, PolyhedronGeometry, DodecahedronGeometry, _v0$3, _v1$1, _normal, _triangle, EdgesGeometry, Curve, EllipseCurve, ArcCurve, tmp, tmp2, px, py, pz, CatmullRomCurve3, CubicBezierCurve, CubicBezierCurve3, LineCurve, LineCurve3, QuadraticBezierCurve, QuadraticBezierCurve3, SplineCurve, Curves, CurvePath, Path, Shape, Earcut, ShapeUtils, ExtrudeGeometry, WorldUVGenerator, IcosahedronGeometry, LatheGeometry, OctahedronGeometry, PlaneGeometry, RingGeometry, ShapeGeometry, SphereGeometry, TetrahedronGeometry, TorusGeometry, TorusKnotGeometry, TubeGeometry, WireframeGeometry, Geometries, ShadowMaterial, UniformsUtils, default_vertex, default_fragment, ShaderMaterial, RawShaderMaterial, MeshStandardMaterial, MeshPhysicalMaterial, MeshPhongMaterial, MeshToonMaterial, MeshNormalMaterial, MeshLambertMaterial, MeshDepthMaterial, MeshDistanceMaterial, MeshMatcapMaterial, LineDashedMaterial, AnimationUtils, Interpolant, CubicInterpolant, LinearInterpolant, DiscreteInterpolant, BezierInterpolant, KeyframeTrack, BooleanKeyframeTrack, ColorKeyframeTrack, NumberKeyframeTrack, QuaternionLinearInterpolant, QuaternionKeyframeTrack, StringKeyframeTrack, VectorKeyframeTrack, AnimationClip, Cache, LoadingManager, DefaultLoadingManager, Loader, loading, HttpError, FileLoader, AnimationLoader, CompressedTextureLoader, _loading, ImageLoader, CubeTextureLoader, DataTextureLoader, TextureLoader, Light, HemisphereLight, _projScreenMatrix$2, _lightPositionWorld$1, _lookTarget$1, LightShadow, _position$2, _quaternion$2, _scale$2, Camera, _v3$1, _minTarget, _maxTarget, PerspectiveCamera, SpotLightShadow, SpotLight, PointLightShadow, PointLight, OrthographicCamera, DirectionalLightShadow, DirectionalLight, AmbientLight, RectAreaLight, SphericalHarmonics3, LightProbe, _customMaterials, MaterialLoader, LoaderUtils, InstancedBufferGeometry, BufferGeometryLoader, _customGeometries, ObjectLoader, TEXTURE_MAPPING, TEXTURE_WRAPPING, TEXTURE_FILTER, _errorMap, ImageBitmapLoader, _context, AudioContext, AudioLoader, _eyeRight, _eyeLeft, _projectionMatrix, StereoCamera, fov, aspect, CubeCamera, ArrayCamera, Timer, _position$1, _quaternion$1, _scale$1, _forward, _up, AudioListener, Audio, _position, _quaternion, _scale, _orientation, PositionalAudio, AudioAnalyser, PropertyMixer, _RESERVED_CHARS_RE, _reservedRe, _wordChar, _wordCharOrDot, _directoryRe, _nodeRe, _objectRe, _propertyRe, _trackRe, _supportedObjectNames, Composite, PropertyBinding, AnimationObjectGroup, AnimationAction, _controlInterpolantsResultBuffer, AnimationMixer, RenderTarget3D, Uniform, _id$3, UniformsGroup, InstancedInterleavedBuffer, GLBufferAttribute, _matrix, Raycaster, Clock, Spherical, Cylindrical, Matrix2, _vector$4, Box2, _startP, _startEnd, _d1, _d2, _r, _c1, _c2, Line3, _vector$3, SpotLightHelper, _vector$2, _boneMatrix, _matrixWorldInv, SkeletonHelper, PointLightHelper, _vector$1, _color1, _color2, HemisphereLightHelper, GridHelper, PolarGridHelper, _v1, _v2, _v3, DirectionalLightHelper, _vector$10, _camera, CameraHelper, _box$5, BoxHelper, Box3Helper, PlaneHelper, _axis, _lineGeometry, _coneGeometry, ArrowHelper, AxesHelper, ShapePath, Controls, TextureUtils, three_module_exports, ShaderChunk, UniformsLib, ShaderLib, _rgb, _m1$1, _m$1, WebGLCubeRenderTarget, MIN_SIZE, LOD_MIN, BLUR_SAMPLES, GGX_SAMPLES, INTEGRATION_SIZE, INTEGRATION_LEVELS, _origin, _clearColor, PMREMGenerator, toneMappingMap, emptyTexture, emptyShadowTexture, emptyCubeShadowTexture, emptyArrayTexture, empty3dTexture, emptyCubeTexture, arrayCacheF32, arrayCacheI32, mat4array, mat3array, mat2array, SingleUniform, PureArrayUniform, StructuredUniform, RePathPart, WebGLUniforms, COMPLETION_STATUS_KHR, programIdCount, _m0, toneMappingFunctions, _v0, includePattern, unrollLoopPattern, shadowMapTypeDefines, envMapModeDefines, envMapBlendingDefines, _id, WebGLShaderCache, WebGLShaderStage, nextVersion, vertex, fragment, _cubeDirections, _cubeUps, _projScreenMatrix, _lightPositionWorld, _lookTarget, _occlusion_vertex, _occlusion_fragment, WebXRDepthSensing, WebXRManager, _m1, _m, DATA, lut, WebGLRenderer, getBufferForType, _canReadPixelsResult, canReadPixels, QuadRenderer, ISO_NAMESPACE, IS_MULTICHANNEL_MASK, USE_COMMON_DENOMINATOR_MASK, BACKWARD_DIRECTION_MASK, decodeISOGainMapMetadata, GainMapNotFoundError, XMPMetadataNotFoundError, ISO_SIGNATURE, extractISO, getXMLValue, extractXMP, MPFExtractor, extractGainmapFromJPEG, getHTMLImageFromBlob, processImages, createTextures, LoaderBaseShared, vertexShader, fragmentShader, GainMapDecoderMaterial, LoaderBaseWebGL, GainMapLoader, HDRJPGLoader;
-var init_gainmap_js_scenes_DM7FNUzS______ = __esmMin$1((() => {
+var MOUSE, TOUCH, AttachedBindMode, DetachedBindMode, RepeatWrapping, ClampToEdgeWrapping, MirroredRepeatWrapping, NearestFilter, NearestMipmapNearestFilter, NearestMipMapNearestFilter, NearestMipmapLinearFilter, NearestMipMapLinearFilter, LinearFilter, LinearMipmapNearestFilter, LinearMipMapNearestFilter, LinearMipmapLinearFilter, LinearMipMapLinearFilter, UnsignedByteType, ByteType, ShortType, UnsignedShortType, IntType, UnsignedIntType, FloatType, HalfFloatType, UnsignedShort4444Type, UnsignedShort5551Type, UnsignedInt248Type, UnsignedInt5999Type, UnsignedInt101111Type, AlphaFormat, RGBFormat, RGBAFormat, DepthFormat, DepthStencilFormat, RedFormat, RedIntegerFormat, RGFormat, RGIntegerFormat, RGBIntegerFormat, RGBAIntegerFormat, RGB_S3TC_DXT1_Format, RGBA_S3TC_DXT1_Format, RGBA_S3TC_DXT3_Format, RGBA_S3TC_DXT5_Format, RGB_PVRTC_4BPPV1_Format, RGB_PVRTC_2BPPV1_Format, RGBA_PVRTC_4BPPV1_Format, RGBA_PVRTC_2BPPV1_Format, RGB_ETC1_Format, RGB_ETC2_Format, RGBA_ETC2_EAC_Format, R11_EAC_Format, SIGNED_R11_EAC_Format, RG11_EAC_Format, SIGNED_RG11_EAC_Format, RGBA_ASTC_4x4_Format, RGBA_ASTC_5x4_Format, RGBA_ASTC_5x5_Format, RGBA_ASTC_6x5_Format, RGBA_ASTC_6x6_Format, RGBA_ASTC_8x5_Format, RGBA_ASTC_8x6_Format, RGBA_ASTC_8x8_Format, RGBA_ASTC_10x5_Format, RGBA_ASTC_10x6_Format, RGBA_ASTC_10x8_Format, RGBA_ASTC_10x10_Format, RGBA_ASTC_12x10_Format, RGBA_ASTC_12x12_Format, RGBA_BPTC_Format, RGB_BPTC_SIGNED_Format, RGB_BPTC_UNSIGNED_Format, RED_RGTC1_Format, SIGNED_RED_RGTC1_Format, RED_GREEN_RGTC2_Format, SIGNED_RED_GREEN_RGTC2_Format, LoopOnce, LoopRepeat, LoopPingPong, InterpolateDiscrete, InterpolateLinear, InterpolateSmooth, InterpolateBezier, ZeroCurvatureEnding, ZeroSlopeEnding, WrapAroundEnding, NormalAnimationBlendMode, AdditiveAnimationBlendMode, BasicDepthPacking, RGBADepthPacking, RGBDepthPacking, RGDepthPacking, SRGBColorSpace, LinearSRGBColorSpace, LinearTransfer, SRGBTransfer, KeepStencilOp, ReplaceStencilOp, IncrementStencilOp, DecrementStencilOp, IncrementWrapStencilOp, DecrementWrapStencilOp, InvertStencilOp, StaticDrawUsage, DynamicDrawUsage, StreamDrawUsage, StaticReadUsage, DynamicReadUsage, StreamReadUsage, StaticCopyUsage, DynamicCopyUsage, StreamCopyUsage, GLSL3, WebGLCoordinateSystem, WebGPUCoordinateSystem, TimestampQuery, InterpolationSamplingType, InterpolationSamplingMode, Compatibility, RenderObjectRefreshType, TYPED_ARRAYS, _cache, _setConsoleFunction, ReversedDepthFuncs, EventDispatcher, _lut, _seed, DEG2RAD, RAD2DEG, MathUtils, Vector2, Quaternion, Vector3, _vector$c, _quaternion$5, Matrix3, _m3, LINEAR_REC709_TO_XYZ, XYZ_TO_LINEAR_REC709, ColorManagement, _canvas, ImageUtils, _sourceId, TextureSource, Source, _textureId, _tempVec3, Texture, Vector4, RenderTarget, WebGLRenderTarget, DataArrayTexture, WebGLArrayRenderTarget, Data3DTexture, WebGL3DRenderTarget, Matrix4, _v1$7, _m1$2, _zero, _one, _x, _y, _z, _matrix$2, _quaternion$4, Euler, Layers, _object3DId, _v1$6, _q1, _m1$1$1, _target, _position$4, _scale$3, _quaternion$3, _xAxis, _yAxis, _zAxis, _addedEvent, _removedEvent, _childaddedEvent, _childremovedEvent, Object3D, Group, _moveEvent, WebXRController, _colorKeywords, _hslA, _hslB, Color, _color, FogExp2, Fog, Scene, _v0$2, _v1$5, _v2$4, _v3$2, _vab, _vac, _vbc, _vap, _vbp, _vcp, _v40, _v41, _v42, Triangle, Box3, _points, _vector$b, _box$4, _v0$1, _v1$4, _v2$3, _f0, _f1, _f2, _center, _extents, _triangleNormal, _testAxis, _tables, DataUtils, _vector$a, _vector2$1, _id$2, BufferAttribute, Int8BufferAttribute, Uint8BufferAttribute, Uint8ClampedBufferAttribute, Int16BufferAttribute, Uint16BufferAttribute, Int32BufferAttribute, Uint32BufferAttribute, Float16BufferAttribute, Float32BufferAttribute, _box$3, _v1$3, _v2$2, Sphere, _id$1, _m1$3, _obj, _offset, _box$2, _boxMorphTargets, _vector$9, BufferGeometry, InterleavedBuffer, _vector$8, InterleavedBufferAttribute, _vector1, _vector2, _normalMatrix, Plane, _materialId, Material, SpriteMaterial, _geometry, _intersectPoint, _worldScale, _mvPosition, _alignedPosition, _rotatedPosition, _viewWorldMatrix, _vA$1, _vB$1, _vC$1, _uvA, _uvB, _uvC, Sprite, _v1$2, _v2$1, LOD, _vector$7, _segCenter, _segDir, _diff, Ray, MeshBasicMaterial, _inverseMatrix$3, _ray$3, _sphere$6, _sphereHitAt, _vA, _vB, _vC, _tempA, _morphA, _intersectionPoint, _intersectionPointWorld, Mesh, _baseVector, _skinIndex, _skinWeight, _vector4, _matrix4, _vertex, _sphere$5, _inverseMatrix$2, _ray$2, SkinnedMesh, Bone, DataTexture, _offsetMatrix, _identityMatrix, Skeleton, InstancedBufferAttribute, _instanceLocalMatrix, _instanceWorldMatrix, _instanceIntersects, _box3, _identity, _mesh$1, _sphere$4, InstancedMesh, _sphere$3, _defaultSpriteCenter, _vector$6, Frustum, _projScreenMatrix$1, FrustumArray, MultiDrawRenderList, _matrix$1, _whiteColor, _frustum, _frustumArray, _box$1$1, _sphere$2, _vector$5, _cameraPosition, _forward$1, _temp, _renderList, _mesh, _batchIntersects, BatchedMesh, LineBasicMaterial, _vStart, _vEnd, _inverseMatrix$1, _ray$1, _sphere$1, _intersectPointOnRay, _intersectPointOnSegment, Line$1, _start$1, _end$1, LineSegments, LineLoop, PointsMaterial, _inverseMatrix, _ray$4, _sphere$7, _position$3, Points, VideoTexture, VideoFrameTexture, FramebufferTexture, CompressedTexture, CompressedArrayTexture, CompressedCubeTexture, CubeTexture, CanvasTexture, HTMLTexture, DepthTexture, CubeDepthTexture, ExternalTexture, BoxGeometry, CapsuleGeometry, CircleGeometry, CylinderGeometry, ConeGeometry, PolyhedronGeometry, DodecahedronGeometry, _v0$3, _v1$1, _normal, _triangle, EdgesGeometry, Curve, EllipseCurve, ArcCurve, tmp, tmp2, px, py, pz, CatmullRomCurve3, CubicBezierCurve, CubicBezierCurve3, LineCurve, LineCurve3, QuadraticBezierCurve, QuadraticBezierCurve3, SplineCurve, Curves, CurvePath, Path, Shape, Earcut, ShapeUtils, ExtrudeGeometry, WorldUVGenerator, IcosahedronGeometry, LatheGeometry, OctahedronGeometry, PlaneGeometry, RingGeometry, ShapeGeometry, SphereGeometry, TetrahedronGeometry, TorusGeometry, TorusKnotGeometry, TubeGeometry, WireframeGeometry, Geometries, ShadowMaterial, UniformsUtils, default_vertex, default_fragment, ShaderMaterial, RawShaderMaterial, MeshStandardMaterial, MeshPhysicalMaterial, MeshPhongMaterial, MeshToonMaterial, MeshNormalMaterial, MeshLambertMaterial, MeshDepthMaterial, MeshDistanceMaterial, MeshMatcapMaterial, LineDashedMaterial, AnimationUtils, Interpolant, CubicInterpolant, LinearInterpolant, DiscreteInterpolant, BezierInterpolant, KeyframeTrack, BooleanKeyframeTrack, ColorKeyframeTrack, NumberKeyframeTrack, QuaternionLinearInterpolant, QuaternionKeyframeTrack, StringKeyframeTrack, VectorKeyframeTrack, AnimationClip, Cache, LoadingManager, DefaultLoadingManager, Loader, loading, HttpError, FileLoader, AnimationLoader, CompressedTextureLoader, _loading, ImageLoader, CubeTextureLoader, DataTextureLoader, TextureLoader, Light, HemisphereLight, _projScreenMatrix$2, _lightPositionWorld$1, _lookTarget$1, LightShadow, _position$2, _quaternion$2, _scale$2, Camera, _v3$1, _minTarget, _maxTarget, PerspectiveCamera, SpotLightShadow, SpotLight, PointLightShadow, PointLight, OrthographicCamera, DirectionalLightShadow, DirectionalLight, AmbientLight, RectAreaLight, SphericalHarmonics3, LightProbe, _customMaterials, MaterialLoader, LoaderUtils, InstancedBufferGeometry, BufferGeometryLoader, _customGeometries, ObjectLoader, TEXTURE_MAPPING, TEXTURE_WRAPPING, TEXTURE_FILTER, _errorMap, ImageBitmapLoader, _context, AudioContext, AudioLoader, _eyeRight, _eyeLeft, _projectionMatrix, StereoCamera, fov, aspect, CubeCamera, ArrayCamera, Timer, _position$1, _quaternion$1, _scale$1, _forward, _up, AudioListener, Audio, _position, _quaternion, _scale, _orientation, PositionalAudio, AudioAnalyser, PropertyMixer, _RESERVED_CHARS_RE, _reservedRe, _wordChar, _wordCharOrDot, _directoryRe, _nodeRe, _objectRe, _propertyRe, _trackRe, _supportedObjectNames, Composite, PropertyBinding, AnimationObjectGroup, AnimationAction, _controlInterpolantsResultBuffer, AnimationMixer, RenderTarget3D, Uniform, _id$3, UniformsGroup, InstancedInterleavedBuffer, GLBufferAttribute, _matrix, Raycaster, Clock, Spherical, Cylindrical, Matrix2, _vector$4, Box2, _startP, _startEnd, _d1, _d2, _r, _c1, _c2, Line3, _vector$3, SpotLightHelper, _vector$2, _boneMatrix, _matrixWorldInv, SkeletonHelper, PointLightHelper, _vector$1, _color1, _color2, HemisphereLightHelper, GridHelper, PolarGridHelper, _v1, _v2, _v3, DirectionalLightHelper, _vector$10, _camera, CameraHelper, _box$5, BoxHelper, Box3Helper, PlaneHelper, _axis, _lineGeometry, _coneGeometry, ArrowHelper, AxesHelper, ShapePath, Controls, TextureUtils, three_module_exports, ShaderChunk, UniformsLib, ShaderLib, _rgb, _m1$1, _m$1, WebGLCubeRenderTarget, MIN_SIZE, LOD_MIN, BLUR_SAMPLES, GGX_SAMPLES, INTEGRATION_SIZE, INTEGRATION_LEVELS, _origin, _clearColor, PMREMGenerator, toneMappingMap, emptyTexture, emptyShadowTexture, emptyCubeShadowTexture, emptyArrayTexture, empty3dTexture, emptyCubeTexture, arrayCacheF32, arrayCacheI32, mat4array, mat3array, mat2array, SingleUniform, PureArrayUniform, StructuredUniform, RePathPart, WebGLUniforms, COMPLETION_STATUS_KHR, programIdCount, _m0, toneMappingFunctions, _v0, includePattern, unrollLoopPattern, shadowMapTypeDefines, envMapModeDefines, envMapBlendingDefines, _id, WebGLShaderCache, WebGLShaderStage, nextVersion, vertex, fragment, _cubeDirections, _cubeUps, _projScreenMatrix, _lightPositionWorld, _lookTarget, _occlusion_vertex, _occlusion_fragment, WebXRDepthSensing, WebXRManager, _m1, _m, DATA, lut, WebGLRenderer, getBufferForType, _canReadPixelsResult, canReadPixels, QuadRenderer, ISO_NAMESPACE, IS_MULTICHANNEL_MASK, USE_COMMON_DENOMINATOR_MASK, BACKWARD_DIRECTION_MASK, decodeISOGainMapMetadata, GainMapNotFoundError, XMPMetadataNotFoundError, ISO_SIGNATURE, extractISO, getXMLValue, extractXMP, MPFExtractor, extractGainmapFromJPEG, getHTMLImageFromBlob, processImages, createTextures, LoaderBaseShared, vertexShader, fragmentShader, GainMapDecoderMaterial, LoaderBaseWebGL, GainMapLoader, HDRJPGLoader;
+var init_monogrid__gainmap_js_three = __esmMin((() => {
 	init__runtime();
-	init_utils = __esmMin((() => {}));
-	init__polyfills = __esmMin((() => {
-		init_utils();
-		_timeOrigin = globalThis.performance?.timeOrigin ?? Date.now();
-		_performanceNow = globalThis.performance?.now ? globalThis.performance.now.bind(globalThis.performance) : () => Date.now() - _timeOrigin;
-		_supportedEntryTypes = [
-			"event",
-			"mark",
-			"measure",
-			"resource"
-		];
-		_PerformanceEntry = class {
-			__unenv__ = true;
-			detail;
-			entryType = "event";
-			name;
-			startTime;
-			constructor(name, options) {
-				this.name = name;
-				this.startTime = options?.startTime || _performanceNow();
-				this.detail = options?.detail;
-			}
-			get duration() {
-				return _performanceNow() - this.startTime;
-			}
-			toJSON() {
-				return {
-					name: this.name,
-					entryType: this.entryType,
-					startTime: this.startTime,
-					duration: this.duration,
-					detail: this.detail
-				};
-			}
-		};
-		_PerformanceMark = class extends _PerformanceEntry {
-			entryType = "mark";
-		};
-		_PerformanceMeasure = class extends _PerformanceEntry {
-			entryType = "measure";
-		};
-		_PerformanceResourceTiming = class extends _PerformanceEntry {
-			entryType = "resource";
-			serverTiming = [];
-			connectEnd = 0;
-			connectStart = 0;
-			decodedBodySize = 0;
-			domainLookupEnd = 0;
-			domainLookupStart = 0;
-			encodedBodySize = 0;
-			fetchStart = 0;
-			initiatorType = "";
-			name = "";
-			nextHopProtocol = "";
-			redirectEnd = 0;
-			redirectStart = 0;
-			requestStart = 0;
-			responseEnd = 0;
-			responseStart = 0;
-			secureConnectionStart = 0;
-			startTime = 0;
-			transferSize = 0;
-			workerStart = 0;
-			responseStatus = 0;
-		};
-		_PerformanceObserver = class {
-			__unenv__ = true;
-			static supportedEntryTypes = _supportedEntryTypes;
-			_callback = null;
-			constructor(callback) {
-				this._callback = callback;
-			}
-			takeRecords() {
-				return [];
-			}
-			disconnect() {
-				throw /* @__PURE__ */ createNotImplementedError("PerformanceObserver.disconnect");
-			}
-			observe(options) {
-				throw /* @__PURE__ */ createNotImplementedError("PerformanceObserver.observe");
-			}
-		};
-		_PerformanceObserverEntryList = class {
-			__unenv__ = true;
-			getEntries() {
-				return [];
-			}
-			getEntriesByName(_name, _type) {
-				return [];
-			}
-			getEntriesByType(type) {
-				return [];
-			}
-		};
-		_Performance = class {
-			__unenv__ = true;
-			timeOrigin = _timeOrigin;
-			eventCounts = /* @__PURE__ */ new Map();
-			_entries = [];
-			_resourceTimingBufferSize = 0;
-			navigation = void 0;
-			timing = void 0;
-			onresourcetimingbufferfull = null;
-			now() {
-				if (this.timeOrigin === _timeOrigin) return _performanceNow();
-				return Date.now() - this.timeOrigin;
-			}
-			clearMarks(markName) {
-				this._entries = markName ? this._entries.filter((e) => e.name !== markName) : this._entries.filter((e) => e.entryType !== "mark");
-			}
-			clearMeasures(measureName) {
-				this._entries = measureName ? this._entries.filter((e) => e.name !== measureName) : this._entries.filter((e) => e.entryType !== "measure");
-			}
-			clearResourceTimings() {
-				this._entries = this._entries.filter((e) => e.entryType !== "resource" || e.entryType !== "navigation");
-			}
-			getEntries() {
-				return this._entries;
-			}
-			getEntriesByName(name, type) {
-				return this._entries.filter((e) => e.name === name && (!type || e.entryType === type));
-			}
-			getEntriesByType(type) {
-				return this._entries.filter((e) => e.entryType === type);
-			}
-			mark(name, options) {
-				const entry = new _PerformanceMark(name, options);
-				this._entries.push(entry);
-				return entry;
-			}
-			measure(measureName, startOrMeasureOptions, endMark) {
-				let start;
-				let end;
-				if (typeof startOrMeasureOptions === "string") {
-					start = this.getEntriesByName(startOrMeasureOptions, "mark")[0]?.startTime;
-					end = this.getEntriesByName(endMark, "mark")[0]?.startTime;
-				} else {
-					start = Number.parseFloat(startOrMeasureOptions?.start) || this.now();
-					end = Number.parseFloat(startOrMeasureOptions?.end) || this.now();
-				}
-				const entry = new _PerformanceMeasure(measureName, {
-					startTime: start,
-					detail: {
-						start,
-						end
-					}
-				});
-				this._entries.push(entry);
-				return entry;
-			}
-			setResourceTimingBufferSize(maxSize) {
-				this._resourceTimingBufferSize = maxSize;
-			}
-			toJSON() {
-				return this;
-			}
-			addEventListener(type, listener, options) {
-				throw /* @__PURE__ */ createNotImplementedError("Performance.addEventListener");
-			}
-			removeEventListener(type, listener, options) {
-				throw /* @__PURE__ */ createNotImplementedError("Performance.removeEventListener");
-			}
-			dispatchEvent(event) {
-				throw /* @__PURE__ */ createNotImplementedError("Performance.dispatchEvent");
-			}
-		};
-	}));
-	init_performance$1 = __esmMin((() => {
-		init__polyfills();
-		PerformanceEntry = globalThis.PerformanceEntry || _PerformanceEntry;
-		PerformanceMark = globalThis.PerformanceMark || _PerformanceMark;
-		PerformanceMeasure = globalThis.PerformanceMeasure || _PerformanceMeasure;
-		PerformanceResourceTiming = globalThis.PerformanceResourceTiming || _PerformanceResourceTiming;
-		PerformanceObserver = globalThis.PerformanceObserver || _PerformanceObserver;
-		Performance = globalThis.Performance || _Performance;
-		PerformanceObserverEntryList = globalThis.PerformanceObserverEntryList || _PerformanceObserverEntryList;
-		performance = globalThis.performance && "addEventListener" in globalThis.performance ? globalThis.performance : new _Performance();
-	}));
-	init_performance = __esmMin((() => {
-		init_performance$1();
-		globalThis.performance ||= performance;
-		globalThis.Performance ||= Performance;
-		globalThis.PerformanceEntry ||= PerformanceEntry;
-		globalThis.PerformanceMark ||= PerformanceMark;
-		globalThis.PerformanceMeasure ||= PerformanceMeasure;
-		globalThis.PerformanceObserver ||= PerformanceObserver;
-		globalThis.PerformanceObserverEntryList ||= PerformanceObserverEntryList;
-		globalThis.PerformanceResourceTiming ||= PerformanceResourceTiming;
-		performance_default = globalThis.performance;
-	}));
-	init_performance();
 	MOUSE = {
 		LEFT: 0,
 		MIDDLE: 1,
@@ -30531,7 +30948,7 @@ var init_gainmap_js_scenes_DM7FNUzS______ = __esmMin$1((() => {
 		* @param {TypedArray} array - The typed array that defines the data type of the value.
 		* @return {number} The normalize value.
 		*/
-		normalize: normalize$1,
+		normalize: normalize$2,
 		/**
 		* Denormalizes the given value according to the given typed array.
 		*
@@ -40457,7 +40874,7 @@ var init_gainmap_js_scenes_DM7FNUzS______ = __esmMin$1((() => {
 		*/
 		_normalize(value) {
 			const scale = this._normalizationScale;
-			return scale !== void 0 ? Math.round(value * scale) : normalize$1(value, this.array);
+			return scale !== void 0 ? Math.round(value * scale) : normalize$2(value, this.array);
 		}
 	};
 	Int8BufferAttribute = class extends BufferAttribute {
@@ -40562,7 +40979,7 @@ var init_gainmap_js_scenes_DM7FNUzS______ = __esmMin$1((() => {
 			return x;
 		}
 		setX(index, x) {
-			if (this.normalized) x = normalize$1(x, this.array);
+			if (this.normalized) x = normalize$2(x, this.array);
 			this.array[index * this.itemSize] = toHalfFloat(x);
 			return this;
 		}
@@ -40572,7 +40989,7 @@ var init_gainmap_js_scenes_DM7FNUzS______ = __esmMin$1((() => {
 			return y;
 		}
 		setY(index, y) {
-			if (this.normalized) y = normalize$1(y, this.array);
+			if (this.normalized) y = normalize$2(y, this.array);
 			this.array[index * this.itemSize + 1] = toHalfFloat(y);
 			return this;
 		}
@@ -40582,7 +40999,7 @@ var init_gainmap_js_scenes_DM7FNUzS______ = __esmMin$1((() => {
 			return z;
 		}
 		setZ(index, z) {
-			if (this.normalized) z = normalize$1(z, this.array);
+			if (this.normalized) z = normalize$2(z, this.array);
 			this.array[index * this.itemSize + 2] = toHalfFloat(z);
 			return this;
 		}
@@ -40592,15 +41009,15 @@ var init_gainmap_js_scenes_DM7FNUzS______ = __esmMin$1((() => {
 			return w;
 		}
 		setW(index, w) {
-			if (this.normalized) w = normalize$1(w, this.array);
+			if (this.normalized) w = normalize$2(w, this.array);
 			this.array[index * this.itemSize + 3] = toHalfFloat(w);
 			return this;
 		}
 		setXY(index, x, y) {
 			index *= this.itemSize;
 			if (this.normalized) {
-				x = normalize$1(x, this.array);
-				y = normalize$1(y, this.array);
+				x = normalize$2(x, this.array);
+				y = normalize$2(y, this.array);
 			}
 			this.array[index + 0] = toHalfFloat(x);
 			this.array[index + 1] = toHalfFloat(y);
@@ -40609,9 +41026,9 @@ var init_gainmap_js_scenes_DM7FNUzS______ = __esmMin$1((() => {
 		setXYZ(index, x, y, z) {
 			index *= this.itemSize;
 			if (this.normalized) {
-				x = normalize$1(x, this.array);
-				y = normalize$1(y, this.array);
-				z = normalize$1(z, this.array);
+				x = normalize$2(x, this.array);
+				y = normalize$2(y, this.array);
+				z = normalize$2(z, this.array);
 			}
 			this.array[index + 0] = toHalfFloat(x);
 			this.array[index + 1] = toHalfFloat(y);
@@ -40621,10 +41038,10 @@ var init_gainmap_js_scenes_DM7FNUzS______ = __esmMin$1((() => {
 		setXYZW(index, x, y, z, w) {
 			index *= this.itemSize;
 			if (this.normalized) {
-				x = normalize$1(x, this.array);
-				y = normalize$1(y, this.array);
-				z = normalize$1(z, this.array);
-				w = normalize$1(w, this.array);
+				x = normalize$2(x, this.array);
+				y = normalize$2(y, this.array);
+				z = normalize$2(z, this.array);
+				w = normalize$2(w, this.array);
 			}
 			this.array[index + 0] = toHalfFloat(x);
 			this.array[index + 1] = toHalfFloat(y);
@@ -42331,7 +42748,7 @@ var init_gainmap_js_scenes_DM7FNUzS______ = __esmMin$1((() => {
 		*/
 		_normalize(value) {
 			const scale = this._normalizationScale;
-			return scale !== void 0 ? Math.round(value * scale) : normalize$1(value, this.data.array);
+			return scale !== void 0 ? Math.round(value * scale) : normalize$2(value, this.data.array);
 		}
 	};
 	_vector1 = /*@__PURE__*/ new Vector3();
@@ -60381,7 +60798,7 @@ levels: {
 		constructor() {
 			this._previousTime = 0;
 			this._currentTime = 0;
-			this._startTime = performance_default.now();
+			this._startTime = performance.now();
 			this._delta = 0;
 			this._elapsed = 0;
 			this._timescale = 1;
@@ -60453,7 +60870,7 @@ levels: {
 		* @return {Timer} A reference to this timer.
 		*/
 		reset() {
-			this._currentTime = performance_default.now() - this._startTime;
+			this._currentTime = performance.now() - this._startTime;
 			return this;
 		}
 		/**
@@ -60477,7 +60894,7 @@ levels: {
 			if (this._pageVisibilityHandler !== null && this._document.hidden === true) this._delta = 0;
 			else {
 				this._previousTime = this._currentTime;
-				this._currentTime = (timestamp !== void 0 ? timestamp : performance_default.now()) - this._startTime;
+				this._currentTime = (timestamp !== void 0 ? timestamp : performance.now()) - this._startTime;
 				this._delta = (this._currentTime - this._previousTime) * this._timescale;
 				this._elapsed += this._delta;
 			}
@@ -63651,7 +64068,7 @@ levels: {
 		* called by the class.
 		*/
 		start() {
-			this.startTime = performance_default.now();
+			this.startTime = performance.now();
 			this.oldTime = this.startTime;
 			this.elapsedTime = 0;
 			this.running = true;
@@ -63685,7 +64102,7 @@ levels: {
 				return 0;
 			}
 			if (this.running) {
-				const newTime = performance_default.now();
+				const newTime = performance.now();
 				diff = (newTime - this.oldTime) / 1e3;
 				this.oldTime = newTime;
 				this.elapsedTime += diff;
@@ -71907,7 +72324,7 @@ void main() {
 	};
 }));
 //#endregion
-//#region .output/server/_libs/babel__runtime.mjs
+//#region .vercel/output/functions/__server.func/_libs/babel__runtime.mjs
 function _extends() {
 	return _extends = Object.assign ? Object.assign.bind() : function(n) {
 		for (var e = 1; e < arguments.length; e++) {
@@ -71917,9 +72334,9 @@ function _extends() {
 		return n;
 	}, _extends.apply(null, arguments);
 }
-var init_babel__runtime = __esmMin$1((() => {}));
+var init_babel__runtime = __esmMin((() => {}));
 //#endregion
-//#region .output/server/_libs/@react-three/drei~scenes-DM7FNUzS+[...].mjs
+//#region .vercel/output/functions/__server.func/_libs/@react-three/drei~scenes-DM7FNUzS+[...].mjs
 function useStoreWithEqualityFn(api, selector = identity, equalityFn) {
 	const slice = useSyncExternalStoreWithSelector(api.subscribe, api.getState, api.getInitialState, selector, equalityFn);
 	import_react$3.useDebugValue(slice);
@@ -77746,8 +78163,8 @@ Error generating stack: ` + l.message + `
 						error: t
 					});
 					if (!window.dispatchEvent(r)) return;
-				} else if (typeof processModule == "object" && typeof processModule.emit == "function") {
-					processModule.emit("uncaughtException", t);
+				} else if (typeof process == "object" && typeof process.emit == "function") {
+					process.emit("uncaughtException", t);
 					return;
 				}
 				console.error(t);
@@ -79552,14 +79969,13 @@ function EnvironmentGround(props) {
 function Environment(props) {
 	return props.ground ? /*#__PURE__*/ import_react$3.createElement(EnvironmentGround, props) : props.map ? /*#__PURE__*/ import_react$3.createElement(EnvironmentMap, props) : props.children ? /*#__PURE__*/ import_react$3.createElement(EnvironmentPortal, props) : /*#__PURE__*/ import_react$3.createElement(EnvironmentCube, props);
 }
-var import_react$3, import_jsx_runtime$4, import_with_selector, createStoreImpl, createStore$1, useSyncExternalStoreWithSelector, identity, createWithEqualityFnImpl, createWithEqualityFn, isPromise, globalCache, suspend, preload, clear, p$1, h, w, E$1, require_scheduler_production, import_scheduler, useIsomorphicLayoutEffect, useActivityBridge, ErrorBoundary, isOrthographicCamera, isRef$1, isColorRepresentation, noop, is, REACT_INTERNAL_PROPS, INDEX_REGEX, RESERVED_PROPS, MEMOIZED_PROTOTYPES, colorMaps, EVENT_REGEX, isObject3D, isPromiseLike$1, fulfilled, rejected, deferred, isRenderer, context, createStore, memoizedLoaders, isConstructor, t, o, r, e, i$1, shallow, packageData, S0, Ob, P1, C1, Z1, catalogue, i$2, toPascalCase, NoEventPriority, PREFIX_REGEX, reconstructed, handleTextInstance, NO_CONTEXT, currentUpdatePriority, reconciler, _roots, globalEffects, globalAfterEffects, globalTailEffects, subscribers, subscription, running, useFrameInProgress, repeat, frame, state, DOM_EVENTS, k, D, version, UV1, u8, u16, u32, fleb, fdeb, clim, freb, _a, fl, revfl, _b, fd, rev, i, x, hMap, flt, fdt, flrm, fdrm, max, bits, bits16, shft, slc, inflt, et, zlv, td, isCubeTexture, GroundProjectedEnv, RGBELoader, hasColorSpace, EXRLoader, _box$1, _vector, LineSegmentsGeometry, LineGeometry, LineMaterial, _viewport, _start, _end, _start4, _end4, _ssOrigin, _ssOrigin3, _mvMatrix, _line, _closestPoint, _box, _sphere, _clipToWorldVector, _ray, _lineWidth, LineSegments2, Line2, Line, eps, RoundedBox, RoundedBoxGeometry, Float, presetsObj, CUBEMAP_ROOT, isArray, defaultFiles, preloadDefaultOptions, clearDefaultOptins, isRef, resolveScene, Lightformer;
-var init_drei_scenes_DM7FNUzS______ = __esmMin$1((() => {
+var import_react$3, import_jsx_runtime$4, import_with_selector, createStoreImpl, createStore$1, useSyncExternalStoreWithSelector, identity, createWithEqualityFnImpl, createWithEqualityFn, isPromise, globalCache, suspend, preload, clear, p$1, h, w, E$1, require_scheduler_production, import_scheduler, useIsomorphicLayoutEffect, useActivityBridge, ErrorBoundary, isOrthographicCamera, isRef$1, isColorRepresentation, noop, is, REACT_INTERNAL_PROPS, INDEX_REGEX, RESERVED_PROPS, MEMOIZED_PROTOTYPES, colorMaps, EVENT_REGEX, isObject3D, isPromiseLike$1, fulfilled, rejected, deferred, isRenderer, context, createStore, memoizedLoaders, isConstructor, t, o, r, e, i$1, shallow, packageData, S0, Ob, P1, C1, Z1, catalogue, i$2, toPascalCase, NoEventPriority, PREFIX_REGEX, reconstructed, handleTextInstance, NO_CONTEXT, currentUpdatePriority, reconciler, _roots, globalEffects, globalAfterEffects, globalTailEffects, subscribers, subscription, running, useFrameInProgress, repeat, frame, state, DOM_EVENTS, k, D, version, UV1, require$1, u8, u16, u32, fleb, fdeb, clim, freb, _a, fl, revfl, _b, fd, rev, i, x, hMap, flt, fdt, flrm, fdrm, max, bits, bits16, shft, slc, inflt, et, zlv, td, isCubeTexture, GroundProjectedEnv, RGBELoader, hasColorSpace, EXRLoader, _box$1, _vector, LineSegmentsGeometry, LineGeometry, LineMaterial, _viewport, _start, _end, _start4, _end4, _ssOrigin, _ssOrigin3, _mvMatrix, _line, _closestPoint, _box, _sphere, _clipToWorldVector, _ray, _lineWidth, LineSegments2, Line2, Line, eps, RoundedBox, RoundedBoxGeometry, Float, presetsObj, CUBEMAP_ROOT, isArray, defaultFiles, preloadDefaultOptions, clearDefaultOptins, isRef, resolveScene, Lightformer;
+var init_drei_scenes_DM7FNUzS______ = __esmMin((() => {
 	init__runtime();
-	init_gainmap_js_scenes_DM7FNUzS______();
 	init_react();
 	init_use_sync_external_store();
+	init_monogrid__gainmap_js_three();
 	init_babel__runtime();
-	init_performance();
 	import_react$3 = /* @__PURE__ */ __toESM(require_react(), 1);
 	import_jsx_runtime$4 = require_jsx_runtime();
 	import_with_selector = /* @__PURE__ */ __toESM(require_with_selector(), 1);
@@ -79654,8 +80070,8 @@ var init_drei_scenes_DM7FNUzS______ = __esmMin$1((() => {
 			return 0 !== diff ? diff : a.id - b.id;
 		}
 		exports.unstable_now = void 0;
-		if ("object" === typeof performance_default && "function" === typeof performance_default.now) {
-			var localPerformance = performance_default;
+		if ("object" === typeof performance && "function" === typeof performance.now) {
+			var localPerformance = performance;
 			exports.unstable_now = function() {
 				return localPerformance.now();
 			};
@@ -80481,6 +80897,10 @@ var init_drei_scenes_DM7FNUzS______ = __esmMin$1((() => {
 	D = (n, t) => k.every((o) => n[o] === t[o]);
 	version = /* @__PURE__ */ (() => parseInt("187".replace(/\D+/g, "")))();
 	UV1 = version >= 125 ? "uv1" : "uv2";
+	require$1 = createRequire$1("/");
+	try {
+		require$1("worker_threads").Worker;
+	} catch (e) {}
 	u8 = Uint8Array;
 	u16 = Uint16Array;
 	u32 = Uint32Array;
@@ -83367,7 +83787,7 @@ var init_drei_scenes_DM7FNUzS______ = __esmMin$1((() => {
 	});
 }));
 //#endregion
-//#region .output/server/_ssr/scenes-DM7FNUzS.mjs
+//#region .vercel/output/functions/__server.func/_ssr/scenes-DM7FNUzS.mjs
 var scenes_DM7FNUzS_exports = /* @__PURE__ */ __exportAll$1({
 	CoreScene: () => CoreScene$1,
 	EngineScene: () => EngineScene$1,
@@ -84132,11 +84552,11 @@ function MediaScene$1() {
 	});
 }
 var import_react$2, import_jsx_runtime$3, CYAN, VIOLET, GREY, BG;
-var init_scenes_DM7FNUzS = __esmMin$1((() => {
+var init_scenes_DM7FNUzS = __esmMin((() => {
 	init__runtime();
-	init_gainmap_js_scenes_DM7FNUzS______();
 	init_react();
 	init_lithium_data_D_Aiz93u();
+	init_monogrid__gainmap_js_three();
 	init_drei_scenes_DM7FNUzS______();
 	import_react$2 = /* @__PURE__ */ __toESM(require_react());
 	import_jsx_runtime$3 = require_jsx_runtime();
@@ -84146,8 +84566,8 @@ var init_scenes_DM7FNUzS = __esmMin$1((() => {
 	BG = "#080B10";
 }));
 //#endregion
-//#region .output/server/_ssr/routes-BO07gygY.mjs
-var routes_BO07gygY_exports = /* @__PURE__ */ __exportAll$1({ component: () => Index });
+//#region .vercel/output/functions/__server.func/_ssr/routes-DWjh_p6Z.mjs
+var routes_DWjh_p6Z_exports = /* @__PURE__ */ __exportAll$1({ component: () => Index });
 function hasWebGL() {
 	try {
 		const c = document.createElement("canvas");
@@ -84231,9 +84651,9 @@ function CrystalFallback() {
 		})
 	});
 }
-function normalize(input = {}) {
-	const result = { ...defaults };
-	for (const field of groups.flatMap((group) => group.fields)) {
+function normalize$1(input = {}) {
+	const result = { ...defaults$1 };
+	for (const field of groups$1.flatMap((group) => group.fields)) {
 		const { key, type, min, max, step } = field;
 		const value = input?.[key];
 		if (type === "range" && (typeof value === "number" || typeof value === "string" && value.trim())) {
@@ -84242,7 +84662,7 @@ function normalize(input = {}) {
 		} else if (type === "color" && typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) result[key] = value.toLowerCase();
 		else if (type === "toggle" && typeof value === "boolean") result[key] = value;
 		else if (type === "select" && field.options.some((option) => option.value === value)) result[key] = value;
-		else if (type === "text" && typeof value === "string") result[key] = Array.from(value.replace(/[\u0000-\u001f\u007f]/g, "").trim()).slice(0, field.maxLength).join("") || defaults[key];
+		else if (type === "text" && typeof value === "string") result[key] = Array.from(value.replace(/[\u0000-\u001f\u007f]/g, "").trim()).slice(0, field.maxLength).join("") || defaults$1[key];
 	}
 	return result;
 }
@@ -84268,7 +84688,7 @@ function mountBandMenu(host, options = {}) {
 	const motion = view.matchMedia("(prefers-reduced-motion: reduce)");
 	const events = new AbortController();
 	const signal = events.signal;
-	let config = normalize(options);
+	let config = normalize$1(options);
 	let onSelect = options?.onSelect, onOpenChange = options?.onOpenChange;
 	let open = false, section = -1, destroyed = false;
 	const button = (className, label) => {
@@ -84469,7 +84889,7 @@ function mountBandMenu(host, options = {}) {
 		ready: Promise.resolve(),
 		update(next = {}) {
 			if (destroyed) return;
-			config = normalize({
+			config = normalize$1({
 				...config,
 				...next
 			});
@@ -84589,44 +85009,495 @@ function StageContent({ stage, onGo }) {
 		})]
 	});
 }
+function GlassTabs() {
+	return /* @__PURE__ */ (0, import_jsx_runtime$2.jsx)("div", {
+		className: "flex h-[clamp(26px,6vw,28px)] w-full items-center justify-center",
+		children: /* @__PURE__ */ (0, import_jsx_runtime$2.jsx)("div", { className: "glass-tabs-host h-[clamp(55px,12vw,60px)] w-full max-w-[380px]" })
+	});
+}
+function normalize(input = {}) {
+	const result = { ...defaults };
+	for (const field of groups.flatMap((group) => group.fields)) {
+		const { key, type, min, max, step } = field;
+		const value = input?.[key];
+		if (type === "range" && (typeof value === "number" || typeof value === "string" && value.trim())) {
+			const number = Number(value);
+			if (Number.isFinite(number)) result[key] = Number((Math.round(Math.max(min, Math.min(max, number)) / step) * step).toFixed(2));
+		} else if (type === "color" && typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) result[key] = value.toLowerCase();
+		else if (type === "text" && typeof value === "string") result[key] = Array.from(value.replace(/[\u0000-\u001f\u007f]/g, "").trim()).slice(0, field.maxLength).join("") || defaults[key];
+	}
+	return result;
+}
+function createGlass(root, prefix) {
+	const doc = root.ownerDocument;
+	const defs = doc.createElementNS(SVG_NS, "svg");
+	defs.setAttribute("aria-hidden", "true");
+	defs.setAttribute("focusable", "false");
+	defs.setAttribute("width", "0");
+	defs.setAttribute("height", "0");
+	defs.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none";
+	root.append(defs);
+	const refracts = bendsBackdrop();
+	const made = /* @__PURE__ */ new Map();
+	const node = (name, attributes) => {
+		const element = doc.createElementNS(SVG_NS, name);
+		for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, String(value));
+		return element;
+	};
+	function filterFor(width, height, { radius, bezel = 14, scale = 38, mag = 1.1 } = {}) {
+		const w = Math.max(2, Math.round(width));
+		const h = Math.max(2, Math.round(height));
+		const r = Math.min(radius ?? h / 2, h / 2, w / 2);
+		const key = [
+			w,
+			h,
+			r,
+			bezel,
+			scale,
+			mag
+		].map((value) => Number(value).toFixed(2)).join(":");
+		if (made.has(key)) return made.get(key);
+		const canvas = doc.createElement("canvas");
+		canvas.width = w;
+		canvas.height = h;
+		const context = canvas.getContext("2d");
+		if (!context) return "blur(1.5px) saturate(1.4)";
+		const image = context.createImageData(w, h);
+		const data = image.data;
+		const distance = (x, y) => {
+			const qx = Math.abs(x - w / 2) - (w / 2 - r);
+			const qy = Math.abs(y - h / 2) - (h / 2 - r);
+			return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+		};
+		const pull = (1 - 1 / mag) * 1.6;
+		for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) {
+			const depth = -distance(x + .5, y + .5);
+			const offset = (y * w + x) * 4;
+			let nx = 0;
+			let ny = 0;
+			if (depth > 0 && depth < bezel) {
+				const gx = distance(x + 1.5, y + .5) - distance(x - .5, y + .5);
+				const gy = distance(x + .5, y + 1.5) - distance(x + .5, y - .5);
+				const length = Math.hypot(gx, gy) || 1;
+				const t = 1 - depth / bezel;
+				const rim = t * t * (3 - 2 * t);
+				nx = gx / length * rim;
+				ny = gy / length * rim;
+			}
+			const cx = (x - w / 2) / Math.max(w / 2, 1);
+			const cy = (y - h / 2) / Math.max(h / 2, 1);
+			const inner = depth > 0 ? pull : 0;
+			data[offset] = 128 + Math.max(-127, Math.min(127, (nx - cx * inner * Math.min(1, h / w * 2)) * 127));
+			data[offset + 1] = 128 + Math.max(-127, Math.min(127, (ny - cy * inner) * 127));
+			data[offset + 2] = 128;
+			data[offset + 3] = 255;
+		}
+		context.putImageData(image, 0, 0);
+		glassCount += 1;
+		const id = `${prefix}-glass-${glassCount}-${Math.random().toString(36).slice(2, 8)}`;
+		const filter = node("filter", {
+			id,
+			x: 0,
+			y: 0,
+			width: w,
+			height: h,
+			filterUnits: "userSpaceOnUse",
+			"color-interpolation-filters": "sRGB"
+		});
+		filter.append(node("feImage", {
+			href: canvas.toDataURL(),
+			x: 0,
+			y: 0,
+			width: w,
+			height: h,
+			preserveAspectRatio: "none",
+			result: "map"
+		}), node("feDisplacementMap", {
+			in: "SourceGraphic",
+			in2: "map",
+			scale,
+			xChannelSelector: "R",
+			yChannelSelector: "G",
+			result: "near"
+		}), node("feDisplacementMap", {
+			in: "SourceGraphic",
+			in2: "map",
+			scale: scale * 1.25,
+			xChannelSelector: "R",
+			yChannelSelector: "G",
+			result: "far"
+		}), node("feColorMatrix", {
+			in: "near",
+			type: "matrix",
+			values: "0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0",
+			result: "greenBlue"
+		}), node("feColorMatrix", {
+			in: "far",
+			type: "matrix",
+			values: "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0",
+			result: "red"
+		}), node("feBlend", {
+			in: "greenBlue",
+			in2: "red",
+			mode: "screen"
+		}));
+		defs.append(filter);
+		const value = `url(#${id}) saturate(1.35) brightness(1.06)`;
+		made.set(key, value);
+		return value;
+	}
+	return {
+		refracts,
+		apply(element, width, height, settings) {
+			const value = refracts ? filterFor(width, height, settings) : "blur(1.5px) saturate(1.4)";
+			element.style.backdropFilter = value;
+			element.style.webkitBackdropFilter = value;
+		},
+		clear() {
+			made.clear();
+			defs.replaceChildren();
+		},
+		destroy() {
+			made.clear();
+			defs.remove();
+		}
+	};
+}
+function fitScene(root, frame, scene) {
+	let scale = 1;
+	const measure = () => {
+		const width = scene.offsetWidth;
+		const height = scene.offsetHeight;
+		if (!width || !height) return scale;
+		scale = 1;
+		if (root.clientWidth > 0) scale = Math.min(scale, root.clientWidth / width);
+		if (root.clientHeight > 0) scale = Math.min(scale, root.clientHeight / height);
+		scale = Math.max(.2, scale);
+		frame.style.width = (width * scale).toFixed(2) + "px";
+		frame.style.height = (height * scale).toFixed(2) + "px";
+		scene.style.transform = `scale(${scale.toFixed(4)})`;
+		return scale;
+	};
+	const observer = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
+	observer?.observe(root);
+	observer?.observe(scene);
+	return {
+		measure,
+		get scale() {
+			return scale;
+		},
+		disconnect() {
+			observer?.disconnect();
+		}
+	};
+}
+function mountGlassTabs(host, options = {}) {
+	if (!host || host.nodeType !== 1) throw new TypeError("Glass Tabs requires a host element.");
+	const doc = host.ownerDocument;
+	const view = doc.defaultView ?? globalThis;
+	const root = doc.createElement("div");
+	root.className = "glass-tabs";
+	root.innerHTML = `<div class="gtb-frame"><div class="gtb-scene">
+    <div class="gtb-row" role="tablist" aria-orientation="horizontal"></div>
+    <span class="gtb-lens" aria-hidden="true"></span>
+  </div></div><span class="gtb-live" role="status" aria-atomic="true"></span>`;
+	const frame = root.querySelector(".gtb-frame");
+	const scene = root.querySelector(".gtb-scene");
+	const row = root.querySelector(".gtb-row");
+	const lens = root.querySelector(".gtb-lens");
+	const live = root.querySelector("[role=status]");
+	const glass = createGlass(root, "gtb");
+	const fit = fitScene(root, frame, scene);
+	const reduced = view.matchMedia?.("(prefers-reduced-motion: reduce)");
+	let configuration = normalize(options);
+	let onChange = options?.onChange;
+	let destroyed = false;
+	let tabs = [];
+	let selected = 0;
+	let frameId = 0;
+	let last = 0;
+	let peakStretch = 1;
+	const x = {
+		x: 0,
+		v: 0
+	};
+	const sx = {
+		x: 1,
+		v: 0
+	};
+	const sy = {
+		x: 1,
+		v: 0
+	};
+	const names = () => Array.from({ length: configuration.tabCount }, (_, index) => configuration["tab" + (index + 1)]);
+	const target = () => selected * configuration.tabWidth;
+	const getState = () => ({
+		ready: !destroyed,
+		selected,
+		selectedLabel: names()[selected],
+		tabCount: configuration.tabCount,
+		moving: Boolean(frameId) && (Math.abs(x.v) > 4 || Math.abs(target() - x.x) > .5),
+		stretch: Number(sx.x.toFixed(4)),
+		peakStretch: Number(peakStretch.toFixed(4)),
+		lensX: Number(x.x.toFixed(2)),
+		refraction: glass.refracts ? "bend" : "blur",
+		configuration: { ...configuration }
+	});
+	function tick(now) {
+		frameId = 0;
+		const dt = last ? Math.min(.05, Math.max(0, (now - last) / 1e3)) : 1 / 60;
+		last = now;
+		const goal = target();
+		if (reduced?.matches) {
+			x.x = goal;
+			x.v = sx.v = sy.v = 0;
+			sx.x = sy.x = 1;
+		} else {
+			const speed = configuration.speed / 100;
+			x.v += ((goal - x.x) * 170 * speed * speed - x.v * 20 * speed) * dt;
+			x.x += x.v * dt;
+			const pull = Math.min(.6, Math.abs(x.v) / (configuration.height * 18.7)) * configuration.stretch / 100;
+			sx.v += ((1 + pull - sx.x) * 300 - sx.v * 12) * dt;
+			sx.x += sx.v * dt;
+			sy.v += ((1 - pull * .45 - sy.x) * 300 - sy.v * 12) * dt;
+			sy.x += sy.v * dt;
+			peakStretch = Math.max(peakStretch, sx.x);
+		}
+		paint();
+		if (Math.abs(x.v) > .05 || Math.abs(goal - x.x) > .05 || Math.abs(sx.v) > .002 || Math.abs(sx.x - 1) > 5e-4 || Math.abs(sy.x - 1) > 5e-4) frameId = view.requestAnimationFrame(tick);
+		else {
+			x.x = goal;
+			paint();
+			last = 0;
+		}
+	}
+	function paint() {
+		lens.style.setProperty("--gtb-x", x.x.toFixed(2) + "px");
+		lens.style.setProperty("--gtb-sx", sx.x.toFixed(4));
+		lens.style.setProperty("--gtb-sy", sy.x.toFixed(4));
+	}
+	function kick() {
+		if (!frameId && !destroyed) frameId = view.requestAnimationFrame(tick);
+	}
+	function mark() {
+		tabs.forEach((button, index) => {
+			const on = index === selected;
+			button.setAttribute("aria-selected", String(on));
+			button.tabIndex = on ? 0 : -1;
+		});
+		root.dataset.selected = String(selected);
+	}
+	function buildTabs() {
+		const labels = names();
+		while (tabs.length > labels.length) tabs.pop().remove();
+		while (tabs.length < labels.length) {
+			const button = doc.createElement("button");
+			button.type = "button";
+			button.className = "gtb-tab";
+			button.setAttribute("role", "tab");
+			row.append(button);
+			tabs.push(button);
+		}
+		labels.forEach((name, index) => {
+			tabs[index].textContent = name;
+		});
+		mark();
+	}
+	function select(index, { focus = false, announce = true } = {}) {
+		if (destroyed) return false;
+		const next = Math.max(0, Math.min(configuration.tabCount - 1, Math.round(Number(index) || 0)));
+		if (focus) tabs[next]?.focus();
+		if (next === selected) return false;
+		selected = next;
+		peakStretch = 1;
+		mark();
+		kick();
+		const name = names()[selected];
+		if (announce) live.textContent = name;
+		onChange?.(selected, name);
+		return true;
+	}
+	function buildGlass() {
+		const lensHeight = configuration.height * 1.25;
+		const bezel = lensHeight * .27 * configuration.thickness / 100;
+		glass.clear();
+		glass.apply(lens, configuration.tabWidth, lensHeight, {
+			bezel,
+			scale: bezel * 2.5 * configuration.refraction / 100,
+			mag: configuration.magnify / 100
+		});
+	}
+	function update(patch = {}) {
+		if (destroyed) return;
+		configuration = normalize({
+			...configuration,
+			...patch
+		});
+		if (Object.hasOwn(patch, "onChange")) onChange = patch.onChange;
+		const set = (name, value) => root.style.setProperty("--gtb-" + name, value);
+		set("count", String(configuration.tabCount));
+		set("tab-width", configuration.tabWidth + "px");
+		set("height", configuration.height + "px");
+		set("font-size", configuration.fontSize + "px");
+		set("ink", configuration.labelColor);
+		selected = Math.min(selected, configuration.tabCount - 1);
+		x.x = target();
+		x.v = 0;
+		buildTabs();
+		buildGlass();
+		fit.measure();
+		kick();
+	}
+	function reset() {
+		if (destroyed) return;
+		selected = 0;
+		peakStretch = 1;
+		live.textContent = "";
+		mark();
+		kick();
+	}
+	const events = new AbortController();
+	row.addEventListener("click", (event) => {
+		const index = tabs.indexOf(event.target.closest?.(".gtb-tab"));
+		if (index >= 0) select(index);
+	}, { signal: events.signal });
+	row.addEventListener("keydown", (event) => {
+		const index = tabs.indexOf(event.target.closest?.(".gtb-tab"));
+		if (index < 0) return;
+		const count = tabs.length;
+		const moves = {
+			ArrowRight: index + 1,
+			ArrowDown: index + 1,
+			ArrowLeft: index - 1,
+			ArrowUp: index - 1,
+			Home: 0,
+			End: count - 1
+		};
+		if (!(event.key in moves)) return;
+		event.preventDefault();
+		select((moves[event.key] + count) % count, { focus: true });
+	}, { signal: events.signal });
+	update();
+	host.append(root);
+	fit.measure();
+	return {
+		root,
+		get button() {
+			return tabs[selected];
+		},
+		ready: Promise.resolve(),
+		update,
+		select: (index) => select(index),
+		reset,
+		getState,
+		destroy() {
+			if (destroyed) return;
+			destroyed = true;
+			if (frameId) view.cancelAnimationFrame(frameId);
+			events.abort();
+			fit.disconnect();
+			glass.destroy();
+			root.remove();
+		}
+	};
+}
 function Nav() {
 	const [solid, setSolid] = (0, import_react$1.useState)(false);
+	const header = (0, import_react$1.useRef)(null);
 	(0, import_react$1.useEffect)(() => {
 		const f = () => setSolid(window.scrollY > 40);
 		f();
 		window.addEventListener("scroll", f, { passive: true });
 		return () => window.removeEventListener("scroll", f);
 	}, []);
+	(0, import_react$1.useEffect)(() => {
+		const el = header.current;
+		if (!el) return;
+		const set = () => document.documentElement.style.setProperty("--header-h", `${el.offsetHeight}px`);
+		set();
+		const ro = new ResizeObserver(set);
+		ro.observe(el);
+		let controller = null;
+		let raf = 0;
+		let activeRef = 0;
+		let suppressScroll = false;
+		let lastClick = 0;
+		const host = el.querySelector(".glass-tabs-host");
+		if (host && typeof window !== "undefined") {
+			const scrollToSection = (id) => {
+				const target = document.getElementById(id);
+				if (!target) return;
+				const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+				const offset = (document.querySelector("header")?.getBoundingClientRect().height ?? 0) + 8;
+				const top = target.getBoundingClientRect().top + window.scrollY - offset;
+				window.scrollTo({
+					top: Math.max(0, top),
+					behavior: still ? "instant" : "smooth"
+				});
+			};
+			controller = mountGlassTabs(host, {
+				...glass_tabs_options_default,
+				onChange: (index) => {
+					if (suppressScroll) return;
+					if (Date.now() - lastClick < 900) return;
+					lastClick = Date.now();
+					scrollToSection(SECTIONS[index] ?? SECTIONS[0]);
+				}
+			});
+			const updateActive = () => {
+				raf = 0;
+				if (Date.now() - lastClick < 900) return;
+				const headerH = (document.querySelector("header")?.getBoundingClientRect().height ?? 0) + 40;
+				let next = 0;
+				for (let i = 0; i < SECTIONS.length; i++) {
+					const section = document.getElementById(SECTIONS[i]);
+					if (!section) continue;
+					if (section.getBoundingClientRect().top <= headerH) next = i;
+				}
+				if (next === activeRef) return;
+				activeRef = next;
+				suppressScroll = true;
+				controller?.select(next);
+				suppressScroll = false;
+			};
+			const onScroll = () => {
+				if (raf) return;
+				raf = requestAnimationFrame(updateActive);
+			};
+			window.addEventListener("scroll", onScroll, { passive: true });
+			updateActive();
+			return () => {
+				ro.disconnect();
+				window.removeEventListener("scroll", onScroll);
+				if (raf) cancelAnimationFrame(raf);
+				controller?.destroy();
+			};
+		}
+		return () => ro.disconnect();
+	}, []);
 	return /* @__PURE__ */ (0, import_jsx_runtime$2.jsx)("header", {
+		ref: header,
 		className: `fixed inset-x-0 top-0 z-50 transition-all duration-500 ${solid ? "glass border-x-0 border-t-0" : ""}`,
 		children: /* @__PURE__ */ (0, import_jsx_runtime$2.jsxs)("nav", {
 			className: "mx-auto flex max-w-7xl items-center justify-between px-5 py-4",
 			"aria-label": "Main",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime$2.jsxs)("a", {
-					href: "#top",
-					className: "flex items-center gap-2 font-display text-sm tracking-[0.3em]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime$2.jsx)("span", {
-						className: "inline-block h-3 w-3 rotate-45 border border-primary bg-primary/30",
-						"aria-hidden": true
-					}), " LITHIUM"]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime$2.jsx)("ul", {
-					className: "hidden gap-7 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground md:flex",
-					children: NAV.map(([h, l]) => /* @__PURE__ */ (0, import_jsx_runtime$2.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime$2.jsx)("a", {
-						href: h,
-						className: "transition-colors hover:text-primary",
-						children: l
-					}) }, h))
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime$2.jsx)("a", {
+			children: [/* @__PURE__ */ (0, import_jsx_runtime$2.jsxs)("a", {
+				href: "#top",
+				className: "flex items-center gap-2 font-display text-sm tracking-[0.3em]",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime$2.jsx)("span", {
+					className: "inline-block h-3 w-3 rotate-45 border border-primary bg-primary/30",
+					"aria-hidden": true
+				}), " LITHIUM"]
+			}), /* @__PURE__ */ (0, import_jsx_runtime$2.jsxs)("div", {
+				className: "flex min-w-0 flex-1 items-center justify-end gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime$2.jsx)(GlassTabs, {}), /* @__PURE__ */ (0, import_jsx_runtime$2.jsx)("a", {
 					href: REPO,
 					target: "_blank",
 					rel: "noreferrer",
-					className: "rounded-full border border-primary/40 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-primary transition hover:glow-cyan",
+					className: "shrink-0 rounded-full border border-primary/40 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-primary transition hover:glow-cyan",
 					children: "GitHub"
-				})
-			]
+				})]
+			})]
 		})
 	});
 }
@@ -85256,8 +86127,8 @@ function Index() {
 		]
 	});
 }
-var import_react$1, import_jsx_runtime$2, scenes, CoreScene, PhilosophyScene, EngineScene, MediaScene, defaults, range, groups, configurationContract, SVG, ICONS, MAX_BANDS, saved, values, band_menu_options_default, COLOURS, WorkflowMenu, NAV, STATUS_STYLE;
-var init_routes_BO07gygY = __esmMin$1((() => {
+var import_react$1, import_jsx_runtime$2, scenes, CoreScene, PhilosophyScene, EngineScene, MediaScene, defaults$1, range$1, groups$1, configurationContract$1, SVG, ICONS, MAX_BANDS, saved$1, values$1, band_menu_options_default, COLOURS, WorkflowMenu, defaults, range, groups, configurationContract, SVG_NS, glassCount, bendsBackdrop, saved, values, glass_tabs_options_default, SECTIONS, STATUS_STYLE;
+var init_routes_DWjh_p6Z = __esmMin((() => {
 	init__runtime();
 	init_react();
 	init_lithium_data_D_Aiz93u();
@@ -85269,7 +86140,7 @@ var init_routes_BO07gygY = __esmMin$1((() => {
 	(0, import_react$1.lazy)(() => scenes().then((m) => ({ default: m.WorkflowScene })));
 	EngineScene = (0, import_react$1.lazy)(() => scenes().then((m) => ({ default: m.EngineScene })));
 	MediaScene = (0, import_react$1.lazy)(() => scenes().then((m) => ({ default: m.MediaScene })));
-	defaults = Object.freeze({
+	defaults$1 = Object.freeze({
 		schemaVersion: 1,
 		bandCount: 9,
 		band1: "App & Benchmarks",
@@ -85303,7 +86174,7 @@ var init_routes_BO07gygY = __esmMin$1((() => {
 		bounce: 120,
 		stagger: 75
 	});
-	range = (key, label, min, max, step, unit) => ({
+	range$1 = (key, label, min, max, step, unit) => ({
 		key,
 		label,
 		type: "range",
@@ -85314,13 +86185,13 @@ var init_routes_BO07gygY = __esmMin$1((() => {
 		numberInput: true,
 		...unit === "px" ? { editorCategory: "layout" } : {}
 	});
-	groups = [
+	groups$1 = [
 		{
 			id: "content",
 			title: "Content",
 			level: "simple",
 			fields: [
-				range("bandCount", "Number of bands", 2, 9, 1, ""),
+				range$1("bandCount", "Number of bands", 2, 9, 1, ""),
 				{
 					key: "band1",
 					label: "Band 1",
@@ -85405,9 +86276,9 @@ var init_routes_BO07gygY = __esmMin$1((() => {
 			title: "Shape",
 			level: "simple",
 			fields: [
-				range("menuWidth", "Menu width", 280, 1200, 1, "px"),
-				range("size", "Size", 60, 200, 1, "%"),
-				range("radius", "Corner radius", 0, 60, 1, "px")
+				range$1("menuWidth", "Menu width", 280, 1200, 1, "px"),
+				range$1("size", "Size", 60, 200, 1, "%"),
+				range$1("radius", "Corner radius", 0, 60, 1, "px")
 			]
 		},
 		{
@@ -85491,21 +86362,21 @@ var init_routes_BO07gygY = __esmMin$1((() => {
 						}
 					]
 				},
-				range("speed", "Speed", 40, 200, 1, "%"),
-				range("bounce", "Bounce", 0, 200, 1, "%"),
-				range("stagger", "Stagger", 0, 200, 1, "ms")
+				range$1("speed", "Speed", 40, 200, 1, "%"),
+				range$1("bounce", "Bounce", 0, 200, 1, "%"),
+				range$1("stagger", "Stagger", 0, 200, 1, "ms")
 			]
 		}
 	];
-	configurationContract = Object.freeze({
+	configurationContract$1 = Object.freeze({
 		schemaVersion: 1,
 		templateId: "band-menu",
 		title: "Band Menu",
-		defaults,
-		normalize,
-		toRuntimeOptions: normalize,
-		groups,
-		editorGroups: groups,
+		defaults: defaults$1,
+		normalize: normalize$1,
+		toRuntimeOptions: normalize$1,
+		groups: groups$1,
+		editorGroups: groups$1,
 		presetPreservedFields: [
 			"band1",
 			"band2",
@@ -85531,7 +86402,7 @@ var init_routes_BO07gygY = __esmMin$1((() => {
 		chevron: "M9 6l6 6-6 6"
 	};
 	MAX_BANDS = 9;
-	saved = {
+	saved$1 = {
 		"mediaProvenance": [],
 		"assetId": "band-menu",
 		"assetVersion": "0.1.0-prototype.1",
@@ -85571,10 +86442,10 @@ var init_routes_BO07gygY = __esmMin$1((() => {
 			"stagger": 75
 		}
 	};
-	if (saved.assetId !== configurationContract.templateId || saved.configurationSchemaVersion !== configurationContract.schemaVersion) throw new Error("Settings do not match this asset configuration contract.");
-	values = configurationContract.normalize(saved.values);
-	if (JSON.stringify(values) !== JSON.stringify(saved.values)) throw new Error("Settings are invalid for this package. Export them again.");
-	band_menu_options_default = configurationContract.toRuntimeOptions(values);
+	if (saved$1.assetId !== configurationContract$1.templateId || saved$1.configurationSchemaVersion !== configurationContract$1.schemaVersion) throw new Error("Settings do not match this asset configuration contract.");
+	values$1 = configurationContract$1.normalize(saved$1.values);
+	if (JSON.stringify(values$1) !== JSON.stringify(saved$1.values)) throw new Error("Settings are invalid for this package. Export them again.");
+	band_menu_options_default = configurationContract$1.toRuntimeOptions(values$1);
 	COLOURS = band_menu_options_default;
 	WorkflowMenu = (0, import_react$1.forwardRef)(function WorkflowMenu({ onStageChange }, ref) {
 		const container = (0, import_react$1.useRef)(null);
@@ -85718,13 +86589,177 @@ var init_routes_BO07gygY = __esmMin$1((() => {
 			]
 		});
 	});
-	NAV = [
-		["#philosophy", "Philosophy"],
-		["#workflow", "Workflow"],
-		["#lab", "Lab"],
-		["#engine", "Engine"],
-		["#media", "Media Player"],
-		["#status", "Status"]
+	defaults = Object.freeze({
+		schemaVersion: 1,
+		tabCount: 4,
+		tab1: "Day",
+		tab2: "Week",
+		tab3: "Month",
+		tab4: "Year",
+		tab5: "Quarter",
+		tab6: "All time",
+		tabWidth: 136,
+		height: 82,
+		fontSize: 26,
+		thickness: 100,
+		refraction: 100,
+		magnify: 125,
+		labelColor: "#ffffff",
+		speed: 100,
+		stretch: 100
+	});
+	range = (key, label, min, max, step, unit) => ({
+		key,
+		label,
+		type: "range",
+		min,
+		max,
+		step,
+		unit,
+		numberInput: true,
+		...unit === "px" ? { editorCategory: "layout" } : {}
+	});
+	groups = [
+		{
+			id: "tabs",
+			title: "Tabs",
+			level: "simple",
+			fields: [
+				range("tabCount", "Number of tabs", 2, 6, 1, ""),
+				{
+					key: "tab1",
+					label: "Tab 1",
+					type: "text",
+					maxLength: 16
+				},
+				{
+					key: "tab2",
+					label: "Tab 2",
+					type: "text",
+					maxLength: 16
+				},
+				{
+					key: "tab3",
+					label: "Tab 3",
+					type: "text",
+					maxLength: 16
+				},
+				{
+					key: "tab4",
+					label: "Tab 4",
+					type: "text",
+					maxLength: 16
+				},
+				{
+					key: "tab5",
+					label: "Tab 5",
+					type: "text",
+					maxLength: 16
+				},
+				{
+					key: "tab6",
+					label: "Tab 6",
+					type: "text",
+					maxLength: 16
+				}
+			]
+		},
+		{
+			id: "shape",
+			title: "Shape",
+			level: "simple",
+			fields: [
+				range("tabWidth", "Tab width", 30, 220, 1, "px"),
+				range("height", "Bar height", 16, 120, 1, "px"),
+				range("fontSize", "Text size", 6, 44, 1, "px")
+			]
+		},
+		{
+			id: "glass",
+			title: "Glass",
+			level: "simple",
+			fields: [
+				range("thickness", "Glass thickness", 30, 200, 1, "%"),
+				range("refraction", "Refraction strength", 0, 200, 1, "%"),
+				range("magnify", "Magnification", 100, 170, 1, "%")
+			]
+		},
+		{
+			id: "colors",
+			title: "Colours",
+			level: "simple",
+			fields: [{
+				key: "labelColor",
+				label: "Label colour",
+				type: "color"
+			}]
+		},
+		{
+			id: "motion",
+			title: "Motion",
+			level: "simple",
+			fields: [range("speed", "Travel speed", 40, 200, 1, "%"), range("stretch", "Stretch", 0, 200, 1, "%")]
+		}
+	];
+	configurationContract = Object.freeze({
+		schemaVersion: 1,
+		templateId: "glass-tabs",
+		title: "Glass Tabs",
+		defaults,
+		normalize,
+		toRuntimeOptions: normalize,
+		groups,
+		editorGroups: groups,
+		presetPreservedFields: [
+			"tab1",
+			"tab2",
+			"tab3",
+			"tab4",
+			"tab5",
+			"tab6"
+		],
+		actions: [],
+		presets: []
+	});
+	SVG_NS = "http://www.w3.org/2000/svg";
+	glassCount = 0;
+	bendsBackdrop = () => Boolean(globalThis.navigator?.userAgentData?.brands?.some((brand) => /Chromium/.test(brand.brand)));
+	saved = {
+		"mediaProvenance": [],
+		"assetId": "glass-tabs",
+		"assetVersion": "0.1.0-prototype.1",
+		"configurationSchemaVersion": 1,
+		"values": {
+			"schemaVersion": 1,
+			"tabCount": 6,
+			"tab1": "Philosophy",
+			"tab2": "Workflow",
+			"tab3": "Lab",
+			"tab4": "Engine",
+			"tab5": "Media",
+			"tab6": "Status",
+			"tabWidth": 60,
+			"height": 24,
+			"fontSize": 8,
+			"thickness": 100,
+			"refraction": 100,
+			"magnify": 125,
+			"labelColor": "#ffffff",
+			"speed": 100,
+			"stretch": 100
+		}
+	};
+	if (saved.assetId !== configurationContract.templateId || saved.configurationSchemaVersion !== configurationContract.schemaVersion) throw new Error("Settings do not match this asset configuration contract.");
+	values = configurationContract.normalize(saved.values);
+	if (JSON.stringify(values) !== JSON.stringify(saved.values)) throw new Error("Settings are invalid for this package. Export them again.");
+	glass_tabs_options_default = configurationContract.toRuntimeOptions(values);
+	SECTIONS = [
+		"philosophy",
+		"workflow",
+		"lab",
+		"engine",
+		"media",
+		"status"
 	];
 	STATUS_STYLE = {
 		"not-started": "border-border text-muted-foreground",
@@ -85734,8 +86769,8 @@ var init_routes_BO07gygY = __esmMin$1((() => {
 	};
 }));
 //#endregion
-//#region .output/server/_ssr/router-BTcMIV2W.mjs
-var router_BTcMIV2W_exports = /* @__PURE__ */ __exportAll$1({ getRouter: () => getRouter });
+//#region .vercel/output/functions/__server.func/_ssr/router-B02yUp9D.mjs
+var router_B02yUp9D_exports = /* @__PURE__ */ __exportAll$1({ getRouter: () => getRouter });
 function reportLovableError(error, context = {}) {
 	if (typeof window === "undefined") return;
 	window.__lovableEvents?.captureException?.(error, {
@@ -85849,16 +86884,16 @@ function RootComponent() {
 	});
 }
 var import_react, import_jsx_runtime$1, styles_default, MAX_SERIALIZED_LENGTH, Route$1, $$splitComponentImporter, rootRouteChildren, routeTree, getRouter;
-var init_router_BTcMIV2W = __esmMin$1((() => {
+var init_router_B02yUp9D = __esmMin((() => {
 	init__runtime();
 	init_react();
-	init_react_router_server_DiQN3kqV_router_BTcMIV2W______();
-	init_react_router_router_BTcMIV2W______();
+	init_react_router_server_DF5onztk_router_B02yUp9D______();
+	init_react_router_router_B02yUp9D______();
 	init_tanstack__query_core();
 	init_tanstack__react_query();
 	import_react = /* @__PURE__ */ __toESM(require_react());
 	import_jsx_runtime$1 = require_jsx_runtime();
-	styles_default = "/assets/styles-DOOOToIE.css";
+	styles_default = "/assets/styles-Bw0_-Cxl.css";
 	MAX_SERIALIZED_LENGTH = 2e3;
 	Route$1 = createRootRouteWithContext()({
 		head: () => ({
@@ -85924,7 +86959,7 @@ var init_router_BTcMIV2W = __esmMin$1((() => {
 		notFoundComponent: NotFoundComponent,
 		errorComponent: ErrorComponent
 	});
-	$$splitComponentImporter = () => Promise.resolve().then(() => (init_routes_BO07gygY(), routes_BO07gygY_exports));
+	$$splitComponentImporter = () => Promise.resolve().then(() => (init_routes_DWjh_p6Z(), routes_DWjh_p6Z_exports));
 	rootRouteChildren = { IndexRoute: createFileRoute("/")({
 		head: () => ({ meta: [
 			{ title: "The Lithium Project — Maximum Functionality. Minimum Waste." },
@@ -85967,7 +87002,7 @@ var init_router_BTcMIV2W = __esmMin$1((() => {
 	};
 }));
 //#endregion
-//#region .output/server/_ssr/start-RKGGYzjZ.mjs
+//#region .vercel/output/functions/__server.func/_ssr/start-RKGGYzjZ.mjs
 var start_RKGGYzjZ_exports = /* @__PURE__ */ __exportAll$1({ startInstance: () => startInstance });
 function dedupeSerializationAdapters(deduped, serializationAdapters) {
 	for (let i = 0, len = serializationAdapters.length; i < len; i++) {
@@ -85979,7 +87014,7 @@ function dedupeSerializationAdapters(deduped, serializationAdapters) {
 	}
 }
 var createStart, errorMiddleware, csrfMiddleware, startInstance;
-var init_start_RKGGYzjZ = __esmMin$1((() => {
+var init_start_RKGGYzjZ = __esmMin((() => {
 	init_createCsrfMiddleware_B2To0gPJ();
 	init_ssr();
 	createStart = (getOptions) => {
@@ -86012,17 +87047,17 @@ var init_start_RKGGYzjZ = __esmMin$1((() => {
 	startInstance = createStart(() => ({ requestMiddleware: [errorMiddleware, csrfMiddleware] }));
 }));
 //#endregion
-//#region .output/server/_ssr/empty-plugin-adapters-D9UWiqvJ.mjs
+//#region .vercel/output/functions/__server.func/_ssr/empty-plugin-adapters-D9UWiqvJ.mjs
 var empty_plugin_adapters_D9UWiqvJ_exports = /* @__PURE__ */ __exportAll$1({
 	hasPluginAdapters: () => false,
 	pluginSerializationAdapters: () => pluginSerializationAdapters
 }), pluginSerializationAdapters;
-var init_empty_plugin_adapters_D9UWiqvJ = __esmMin$1((() => {
+var init_empty_plugin_adapters_D9UWiqvJ = __esmMin((() => {
 	pluginSerializationAdapters = [];
 }));
 //#endregion
-//#region .output/server/_ssr/server-DiQN3kqV.mjs
-var server_DiQN3kqV_exports = /* @__PURE__ */ __exportAll$1({
+//#region .vercel/output/functions/__server.func/_ssr/server-DF5onztk.mjs
+var server_DF5onztk_exports = /* @__PURE__ */ __exportAll$1({
 	createServerEntry: () => createServerEntry,
 	default: () => server_default$1
 });
@@ -86104,7 +87139,7 @@ function getResponse() {
 * the dev styles URL for route-scoped CSS collection.
 */
 async function getStartManifest(matchedRoutes) {
-	const { tsrStartManifest } = await Promise.resolve().then(() => (init__tanstack_start_manifest_v_D0UUTyyU(), _tanstack_start_manifest_v_D0UUTyyU_exports));
+	const { tsrStartManifest } = await Promise.resolve().then(() => (init__tanstack_start_manifest_v_1Vrov4Db(), _tanstack_start_manifest_v_1Vrov4Db_exports));
 	const startManifest = tsrStartManifest();
 	let routes = startManifest.routes;
 	routes[rootRouteId];
@@ -87110,7 +88145,7 @@ function getStartResponseHeaders(opts) {
 }
 async function loadEntries() {
 	const [routerEntry, startEntry, pluginAdapters] = await Promise.all([
-		Promise.resolve().then(() => (init_router_BTcMIV2W(), router_BTcMIV2W_exports)),
+		Promise.resolve().then(() => (init_router_B02yUp9D(), router_B02yUp9D_exports)),
 		Promise.resolve().then(() => (init_start_RKGGYzjZ(), start_RKGGYzjZ_exports)),
 		Promise.resolve().then(() => (init_empty_plugin_adapters_D9UWiqvJ(), empty_plugin_adapters_D9UWiqvJ_exports))
 	]);
@@ -87564,12 +88599,12 @@ function createServerEntry(entry) {
 	} };
 }
 var import_jsx_runtime, defaultStreamHandler, GLOBAL_EVENT_STORAGE_KEY, globalObj$1, eventStorage, HEADERS, manifest, TSS_FORMDATA_CONTEXT, TSS_SERVER_FUNCTION, X_TSS_SERIALIZED, X_TSS_RAW_RESPONSE, TSS_CONTENT_TYPE_FRAMED, MAX_FRAME_PAYLOAD_SIZE, MAX_FRAMED_STREAMS, TSS_CONTENT_TYPE_FRAMED_VERSIONED, GLOBAL_STORAGE_KEY, globalObj, startStorage, getStartOptions, textEncoder$1, EMPTY_PAYLOAD, MAX_ERROR_MESSAGE_CODE_UNITS, serovalPlugins, FORM_DATA_CONTENT_TYPES, MAX_PAYLOAD_SIZE, MAX_PENDING_SERIALIZATION_RECORDS, MAX_PENDING_SERIALIZATION_BYTES, textEncoder, handleServerAction, LINK_PARAM_TOKEN_RE, PRELOAD_AS_VALUES, ServerFunctionSerializationAdapter, entriesPromise, defaultCsrfMiddleware, getCachedBaseManifest, getProdBaseManifest, getBaseManifest, createEarlyHintsForRequest, ROUTER_BASEPATH, SERVER_FN_BASE, IS_PRERENDERING, IS_SHELL_ENV, IS_DEV, ERR_NO_RESPONSE, ERR_NO_DEFER, responseBodySources, relativeRedirectProtocols, fetch$1, server_default$1;
-var init_server_DiQN3kqV = __esmMin$1((() => {
+var init_server_DF5onztk = __esmMin((() => {
 	init_react();
-	init_react_router_server_DiQN3kqV_router_BTcMIV2W______();
-	init_react_router_server_DiQN3kqV______();
+	init_react_router_server_DF5onztk_router_B02yUp9D______();
+	init_react_router_server_DF5onztk______();
 	init_tanstack__history();
-	init_router_core_server_DiQN3kqV______();
+	init_router_core_server_DF5onztk______();
 	init_createCsrfMiddleware_B2To0gPJ();
 	init_h3_v2_rou3();
 	require_react();
@@ -87582,7 +88617,7 @@ var init_server_DiQN3kqV = __esmMin$1((() => {
 	}));
 	GLOBAL_EVENT_STORAGE_KEY = Symbol.for("tanstack-start:event-storage");
 	globalObj$1 = globalThis;
-	if (!globalObj$1[GLOBAL_EVENT_STORAGE_KEY]) globalObj$1[GLOBAL_EVENT_STORAGE_KEY] = new AsyncLocalStorage$1();
+	if (!globalObj$1[GLOBAL_EVENT_STORAGE_KEY]) globalObj$1[GLOBAL_EVENT_STORAGE_KEY] = new AsyncLocalStorage();
 	eventStorage = globalObj$1[GLOBAL_EVENT_STORAGE_KEY];
 	HEADERS = { TSS_SHELL: "X-TSS_SHELL" };
 	manifest = {};
@@ -87596,7 +88631,7 @@ var init_server_DiQN3kqV = __esmMin$1((() => {
 	TSS_CONTENT_TYPE_FRAMED_VERSIONED = `${TSS_CONTENT_TYPE_FRAMED}; v=1`;
 	GLOBAL_STORAGE_KEY = Symbol.for("tanstack-start:start-storage-context");
 	globalObj = globalThis;
-	if (!globalObj[GLOBAL_STORAGE_KEY]) globalObj[GLOBAL_STORAGE_KEY] = new AsyncLocalStorage$1();
+	if (!globalObj[GLOBAL_STORAGE_KEY]) globalObj[GLOBAL_STORAGE_KEY] = new AsyncLocalStorage();
 	startStorage = globalObj[GLOBAL_STORAGE_KEY];
 	getStartOptions = () => getStartContext().startOptions;
 	textEncoder$1 = new TextEncoder();
@@ -87728,8 +88763,8 @@ var init_server_DiQN3kqV = __esmMin$1((() => {
 	createEarlyHintsForRequest = createEarlyHintsCollector;
 	ROUTER_BASEPATH = "/";
 	SERVER_FN_BASE = "/_serverFn/";
-	IS_PRERENDERING = processModule.env.TSS_PRERENDERING === "true";
-	IS_SHELL_ENV = processModule.env.TSS_SHELL === "true";
+	IS_PRERENDERING = process.env.TSS_PRERENDERING === "true";
+	IS_SHELL_ENV = process.env.TSS_SHELL === "true";
 	IS_DEV = false;
 	ERR_NO_RESPONSE = IS_DEV ? `It looks like you forgot to return a response from your server route handler. If you want to defer to the app router, make sure to have a component set in this route.` : "Internal Server Error";
 	ERR_NO_DEFER = IS_DEV ? `You cannot defer to the app router if there is no component defined on this route.` : "Internal Server Error";
@@ -87739,7 +88774,7 @@ var init_server_DiQN3kqV = __esmMin$1((() => {
 	server_default$1 = createServerEntry({ fetch: fetch$1 });
 }));
 //#endregion
-//#region .output/server/_ssr/ssr.mjs
+//#region .vercel/output/functions/__server.func/_ssr/ssr.mjs
 var ssr_exports = /* @__PURE__ */ __exportAll$1({
 	default: () => server_default,
 	t: () => renderErrorPage
@@ -87821,7 +88856,7 @@ function renderErrorPage() {
 </html>`;
 }
 async function getServerEntry() {
-	if (!serverEntryPromise) serverEntryPromise = Promise.resolve().then(() => (init_server_DiQN3kqV(), server_DiQN3kqV_exports)).then((m) => m.default ?? m);
+	if (!serverEntryPromise) serverEntryPromise = Promise.resolve().then(() => (init_server_DF5onztk(), server_DF5onztk_exports)).then((m) => m.default ?? m);
 	return serverEntryPromise;
 }
 async function normalizeCatastrophicSsrResponse(response) {
@@ -87844,7 +88879,7 @@ function isH3SwallowedErrorBody(body) {
 	}
 }
 var lastCapturedError, TTL_MS, CAUSE_DEPTH_LIMIT, DESCRIPTION_LENGTH_LIMIT, originalConsoleError, serverEntryPromise, server_default;
-var init_ssr = __esmMin$1((() => {
+var init_ssr = __esmMin((() => {
 	TTL_MS = 5e3;
 	CAUSE_DEPTH_LIMIT = 5;
 	DESCRIPTION_LENGTH_LIMIT = 8e3;
@@ -87873,7 +88908,7 @@ var init_ssr = __esmMin$1((() => {
 	} };
 }));
 //#endregion
-//#region .output/server/_chunks/ssr-renderer.mjs
+//#region .vercel/output/functions/__server.func/_chunks/ssr-renderer.mjs
 var ssr_renderer_exports = /* @__PURE__ */ __exportAll$1({ default: () => ssrRenderer });
 function fetchViteEnv(viteEnvName, input, init) {
 	const viteEnv = (globalThis.__nitro_vite_envs__ || {})[viteEnvName];
@@ -87884,9 +88919,11 @@ function fetchViteEnv(viteEnvName, input, init) {
 function ssrRenderer({ req }) {
 	return fetchViteEnv("ssr", req);
 }
-var init_ssr_renderer = __esmMin$1((() => {}));
+var init_ssr_renderer = __esmMin((() => {
+	init_h3_rou3_srvx();
+}));
 //#endregion
-//#region .output/server/index.mjs
+//#region .vercel/output/functions/__server.func/index.mjs
 init_h3_rou3_srvx();
 init_srvx();
 globalThis.__nitro_main__ = import.meta.url;
@@ -87900,70 +88937,6 @@ function lazyService(loader) {
 }
 var services = { ["ssr"]: lazyService(() => Promise.resolve().then(() => (init_ssr(), ssr_exports))) };
 globalThis.__nitro_vite_envs__ = services;
-var public_assets_data_default = {
-	"/assets/lithium-data-fp_ALbay.js": {
-		"type": "text/javascript; charset=utf-8",
-		"etag": "\"13af-J0OWM8kMkjNSxTneGKL1mKrhfSI\"",
-		"mtime": "2026-12-11T20:21:45.931Z",
-		"size": 5039,
-		"path": "../public/assets/lithium-data-fp_ALbay.js"
-	},
-	"/assets/routes-DLTtpTDH.css": {
-		"type": "text/css; charset=utf-8",
-		"etag": "\"1321-UvMWWY+9R6FXqVp4iiTejqCWtYw\"",
-		"mtime": "2026-12-11T20:21:45.943Z",
-		"size": 4897,
-		"path": "../public/assets/routes-DLTtpTDH.css"
-	},
-	"/assets/routes-raPVa1gJ.js": {
-		"type": "text/javascript; charset=utf-8",
-		"etag": "\"89d5-OGlToLEMxoCfkYxoLS4YMCzSecw\"",
-		"mtime": "2026-12-11T20:21:45.931Z",
-		"size": 35285,
-		"path": "../public/assets/routes-raPVa1gJ.js"
-	},
-	"/assets/index-fRkTmfAo.js": {
-		"type": "text/javascript; charset=utf-8",
-		"etag": "\"53046-6E0brI/SAuAaZahhBONg83BLc6s\"",
-		"mtime": "2026-12-11T20:21:45.930Z",
-		"size": 340038,
-		"path": "../public/assets/index-fRkTmfAo.js"
-	},
-	"/assets/styles-DOOOToIE.css": {
-		"type": "text/css; charset=utf-8",
-		"etag": "\"14b7a-TAFBy1klxKRf26F9S1xCop8ec2I\"",
-		"mtime": "2026-12-11T20:21:45.947Z",
-		"size": 84858,
-		"path": "../public/assets/styles-DOOOToIE.css"
-	},
-	"/robots.txt": {
-		"type": "text/plain; charset=utf-8",
-		"etag": "\"ac-xAhp/QpaMWmDrfDwFGCuRCuDfTw\"",
-		"mtime": "2026-12-11T18:17:58.112Z",
-		"size": 172,
-		"path": "../public/robots.txt"
-	},
-	"/assets/scenes--KKAcj0_.js": {
-		"type": "text/javascript; charset=utf-8",
-		"etag": "\"f6e0f-dpMT/mkTW+pT7woi/fboSNyPhGM\"",
-		"mtime": "2026-12-11T20:21:45.941Z",
-		"size": 1011215,
-		"path": "../public/assets/scenes--KKAcj0_.js"
-	},
-	"/favicon.svg": {
-		"type": "image/svg+xml",
-		"etag": "\"1a4-qVfUrCBSGUfqm76rdBSKDelEmm0\"",
-		"mtime": "2026-12-11T18:17:58.110Z",
-		"size": 420,
-		"path": "../public/favicon.svg"
-	}
-};
-var publicAssetBases = {};
-function isPublicAssetURL(id = "") {
-	if (public_assets_data_default[id]) return true;
-	for (const base in publicAssetBases) if (id.startsWith(base)) return true;
-	return false;
-}
 var headers = ((m) => function headersRouteRule(event) {
 	for (const [key, value] of Object.entries(m.options || {})) event.res.headers.set(key, value);
 });
@@ -88003,7 +88976,7 @@ var findRoute = /* @__PURE__ */ (() => {
 [].filter(Boolean);
 var errorHandler = (error, event) => {
 	const res = defaultHandler(error, event);
-	return new FastResponse(typeof res.body === "string" ? res.body : JSON.stringify(res.body, null, 2), res);
+	return new NodeResponse(typeof res.body === "string" ? res.body : JSON.stringify(res.body, null, 2), res);
 };
 function defaultHandler(error, event) {
 	const unhandled = error.unhandled ?? !HTTPError$1.isError(error);
@@ -88093,12 +89066,6 @@ function useNitroApp() {
 	globalThis.__nitro__[APP_ID] = instance;
 	return instance;
 }
-function useNitroHooks() {
-	const nitroApp = useNitroApp();
-	const hooks = nitroApp.hooks;
-	if (hooks) return hooks;
-	return nitroApp.hooks = new HookableCore();
-}
 function getRouteRules(method, pathname) {
 	const m = findRouteRules(method, pathname);
 	if (!m?.length) return { routeRuleMiddleware: [] };
@@ -88136,80 +89103,39 @@ function getRouteRules(method, pathname) {
 		routeRuleMiddleware: middleware
 	};
 }
-function createHandler(hooks) {
-	const nitroApp = useNitroApp();
-	const nitroHooks = useNitroHooks();
-	return {
-		async fetch(request, env, context) {
-			globalThis.__env__ = env;
-			augmentReq(request, {
-				env,
-				context
-			});
-			const ctxExt = {};
-			const url = new URL(request.url);
-			if (hooks.fetch) {
-				const res = await hooks.fetch(request, env, context, url, ctxExt);
-				if (res) return res;
+var ISR_URL_PARAM = "__isr_route";
+function isrRouteRewrite(reqUrl, xNowRouteMatches) {
+	if (xNowRouteMatches) {
+		const isrURL = new URLSearchParams(xNowRouteMatches).get(ISR_URL_PARAM);
+		if (isrURL) return [decodeURIComponent(isrURL), ""];
+	} else {
+		const queryIndex = reqUrl.indexOf("?");
+		if (queryIndex !== -1) {
+			const params = new URLSearchParams(reqUrl.slice(queryIndex + 1));
+			const isrURL = params.get(ISR_URL_PARAM);
+			if (isrURL) {
+				params.delete(ISR_URL_PARAM);
+				return [decodeURIComponent(isrURL), params.toString()];
 			}
-			return await nitroApp.fetch(request);
-		},
-		scheduled(controller, env, context) {
-			globalThis.__env__ = env;
-			context.waitUntil(nitroHooks.callHook("cloudflare:scheduled", {
-				controller,
-				env,
-				context
-			}) || Promise.resolve());
-		},
-		email(message, env, context) {
-			globalThis.__env__ = env;
-			context.waitUntil(nitroHooks.callHook("cloudflare:email", {
-				message,
-				event: message,
-				env,
-				context
-			}) || Promise.resolve());
-		},
-		queue(batch, env, context) {
-			globalThis.__env__ = env;
-			context.waitUntil(nitroHooks.callHook("cloudflare:queue", {
-				batch,
-				event: batch,
-				env,
-				context
-			}) || Promise.resolve());
-		},
-		tail(traces, env, context) {
-			globalThis.__env__ = env;
-			context.waitUntil(nitroHooks.callHook("cloudflare:tail", {
-				traces,
-				env,
-				context
-			}) || Promise.resolve());
-		},
-		trace(traces, env, context) {
-			globalThis.__env__ = env;
-			context.waitUntil(nitroHooks.callHook("cloudflare:trace", {
-				traces,
-				env,
-				context
-			}) || Promise.resolve());
 		}
-	};
+	}
 }
-function augmentReq(cfReq, ctx) {
-	const req = cfReq;
-	req.ip = cfReq.headers.get("cf-connecting-ip") || void 0;
-	req.runtime ??= { name: "cloudflare" };
-	req.runtime.cloudflare = {
-		...req.runtime.cloudflare,
-		...ctx
-	};
-	req.waitUntil = ctx.context?.waitUntil.bind(ctx.context);
-}
-var cloudflare_module_default = createHandler({ fetch(cfRequest, env, context, url) {
-	if (env.ASSETS && isPublicAssetURL(url.pathname)) return env.ASSETS.fetch(cfRequest);
-} });
+var nitroApp = useNitroApp();
+var vercel_web_default = { fetch(req, context) {
+	const isrURL = isrRouteRewrite(req.url, req.headers.get("x-now-route-matches"));
+	if (isrURL) {
+		const { routeRules } = getRouteRules("", isrURL[0]);
+		if (routeRules?.isr) req = new Request(new URL(isrURL[0] + (isrURL[1] ? `?${isrURL[1]}` : ""), req.url).href, req);
+	}
+	req.runtime ??= { name: "vercel" };
+	req.runtime.vercel = { context };
+	let ip;
+	Object.defineProperty(req, "ip", { get() {
+		const h = req.headers.get("x-forwarded-for");
+		return ip ??= h?.split(",").shift()?.trim();
+	} });
+	req.waitUntil = context?.waitUntil;
+	return nitroApp.fetch(req);
+} };
 //#endregion
-export { cloudflare_module_default as default };
+export { vercel_web_default as default };

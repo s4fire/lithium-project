@@ -88,6 +88,17 @@
 }
 @keyframes scrolldot { 0% { transform: translateY(0); opacity: 1 } 80% { transform: translateY(18px); opacity: 0 } 100% { opacity: 0 } }
 
+/* Glass Tabs in the header: the asset scene is taller than its bar, so the empty
+   part lets clicks through and only the tabs stay clickable. */
+.glass-tabs-host { pointer-events: none; }
+.glass-tabs-host .gtb-tab { pointer-events: auto; }
+
+/* The header is taller now, so anchors and menu scrolling keep all of it clear. */
+:root { --header-h: 96px; }
+#top, #philosophy, #workflow, #lab, #engine, #media, #status, .workflow-menu {
+  scroll-margin-top: calc(var(--header-h) + 8px);
+}
+
 /* Workflow band menu: inline in the page, and the nine bands span the full column. */
 .workflow-menu .bm-lane { width: 100%; }
 .workflow-menu .bm-toggle { display: none; }
