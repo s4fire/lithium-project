@@ -182,3 +182,38 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+
+
+/* Tweakit Glass Menu: preserve its full 375px pill while fitting the host scene
+   into the header. The host's transparent area lets page clicks pass through. */
+.apps-glass-menu-anchor {
+  --apps-scale: 1;
+  position: relative;
+  z-index: 60;
+  flex: 0 0 calc(375px * var(--apps-scale));
+  width: calc(375px * var(--apps-scale));
+  height: calc(93px * var(--apps-scale));
+}
+.apps-glass-menu-host {
+  position: absolute;
+  left: calc(-133px * var(--apps-scale));
+  top: calc(-23px * var(--apps-scale));
+  width: 641px;
+  height: 393px;
+  transform: scale(var(--apps-scale));
+  transform-origin: top left;
+}
+.apps-glass-menu-host .glass-menu { pointer-events: none; }
+.apps-glass-menu-host .gm-glass { pointer-events: auto; }
+@media (max-width: 1279px) {
+  .apps-glass-menu-anchor { --apps-scale: .85; }
+}
+@media (max-width: 1023px) {
+  .apps-glass-menu-anchor { --apps-scale: .7; }
+}
+@media (max-width: 767px) {
+  .apps-glass-menu-anchor { --apps-scale: .55; }
+}
+@media (max-width: 560px) {
+  .apps-glass-menu-anchor { --apps-scale: .42; }
+}

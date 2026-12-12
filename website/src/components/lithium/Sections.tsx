@@ -3,6 +3,7 @@ import { BENCHMARKS, ENGINE_PARTS, MEDIA_GOALS, REPO, STAGES, STATUS_LABEL, type
 import { CoreScene, CrystalFallback, EngineScene, LazyScene, MediaScene, PhilosophyScene } from "./LazyScene";
 import { WorkflowMenu, type WorkflowMenuHandle } from "./BandMenu";
 import { GlassTabs } from "./GlassTabs";
+import { AppsGlassMenu } from "./AppsGlassMenu";
 import { GitHubGlassButton } from "./GitHubGlassButton";
 import { mountGlassTabs } from "@/tweakit/glass-tabs/src/glass-tabs";
 import "@/tweakit/glass-tabs/src/styles.css";
@@ -87,6 +88,7 @@ export function Nav() {
         </a>
                 {/* Projects dropdown: Prompt No. 3 adds it beside these tabs. */}
         <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
+          <AppsGlassMenu />
           <GlassTabs />
           <GitHubGlassButton />
         </div>
