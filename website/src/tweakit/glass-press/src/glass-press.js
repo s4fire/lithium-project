@@ -222,6 +222,7 @@ export function mountGlassPress(host, options = {}) {
   }
   const events = new AbortController();
   const listen = (target, type, handler) => target.addEventListener(type, handler, { signal: events.signal });
+  if (reduced) listen(reduced, 'change', () => kick());
   const track = event => {
     const box = scene.getBoundingClientRect();
     const scale = fit.scale || 1;
