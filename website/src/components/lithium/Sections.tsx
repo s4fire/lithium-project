@@ -3,11 +3,12 @@ import { BENCHMARKS, ENGINE_PARTS, MEDIA_GOALS, REPO, STAGES, STATUS_LABEL, type
 import { CoreScene, CrystalFallback, EngineScene, LazyScene, MediaScene, PhilosophyScene } from "./LazyScene";
 import { WorkflowMenu, type WorkflowMenuHandle } from "./BandMenu";
 import { GlassTabs } from "./GlassTabs";
+import { AppsGlassMenu } from "./AppsGlassMenu";
 import { GitHubGlassButton } from "./GitHubGlassButton";
 import { mountGlassTabs } from "@/tweakit/glass-tabs/src/glass-tabs";
 import "@/tweakit/glass-tabs/src/styles.css";
 import options from "@/tweakit/glass-tabs/glass-tabs.options.js";
-const SECTIONS = ["philosophy", "workflow", "lab", "engine", "media", "status"] as const;
+const SECTIONS = ["philosophy", "workflow", "lab", "engine", "status"] as const;
 
 export function Nav() {
   const [solid, setSolid] = useState(false);
@@ -81,15 +82,15 @@ export function Nav() {
   }, []);
   return (
     <header ref={header} className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${solid ? "glass border-x-0 border-t-0" : ""}`}>
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4" aria-label="Main">
-        <a href="#top" className="flex items-center gap-2 font-display text-sm tracking-[0.3em]">
-          <span className="inline-block h-3 w-3 rotate-45 border border-primary bg-primary/30" aria-hidden /> LITHIUM
-        </a>
-                {/* Projects dropdown: Prompt No. 3 adds it beside these tabs. */}
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
-          <GlassTabs />
+      <nav className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] items-center gap-4 px-5 py-4" aria-label="Main">
+        <a href="#top" className="flex min-w-0 items-center gap-2 justify-self-start font-display text-sm tracking-[0.3em]">
+          <span className="inline-block h-3 w-3 rotate-45 border border-primary bg-primary/30" aria-hidden /> LITHIUM
+        </a>
+        <GlassTabs />
+        <div className="flex min-w-0 items-center justify-self-end gap-3">
+          <AppsGlassMenu />
           <GitHubGlassButton />
-        </div>
+        </div>
       </nav>
     </header>
   );

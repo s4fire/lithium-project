@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "kind": "delivery-package",
+  "id": "glass-menu",
+  "templateId": "TPL-0476",
+  "title": "Glass Menu",
+  "version": "0.1.0-prototype.1",
+  "status": "pre-commerce prototype",
+  "deliveryTarget": "vanilla",
+  "entry": "src/glass-menu.js",
+  "canonicalEntry": "src/glass-menu.js",
+  "configuration": "src/configuration.js",
+  "stylesheet": "src/styles.css",
+  "adapter": null,
+  "dependencies": [],
+  "hostDependencies": [],
+  "lifecycle": [
+    "mountGlassMenu",
+    "ready",
+    "update",
+    "open",
+    "close",
+    "select",
+    "reset",
+    "getState",
+    "destroy"
+  ],
+  "package": {
+    "archive": "glass-menu-vanilla-0.1.0-prototype.1.zip",
+    "root": "glass-menu-vanilla-0.1.0-prototype.1",
+    "install": "INSTALL.md",
+    "include": [
+      "CUSTOMIZATION.md",
+      "INSTALL.md",
+      "MEDIA_PROVENANCE.md",
+      "README.md",
+      "THIRD_PARTY_NOTICES.md",
+      "WEBSITE-USE.md",
+      "delivery-manifest.json",
+      "src/configuration.js",
+      "src/glass-menu.js",
+      "src/styles.css"
+    ]
+  }
+}
