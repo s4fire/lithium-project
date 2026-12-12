@@ -8,7 +8,7 @@ import { GitHubGlassButton } from "./GitHubGlassButton";
 import { mountGlassTabs } from "@/tweakit/glass-tabs/src/glass-tabs";
 import "@/tweakit/glass-tabs/src/styles.css";
 import options from "@/tweakit/glass-tabs/glass-tabs.options.js";
-const SECTIONS = ["philosophy", "workflow", "lab", "engine", "media", "status"] as const;
+const SECTIONS = ["philosophy", "workflow", "lab", "engine", "status"] as const;
 
 export function Nav() {
   const [solid, setSolid] = useState(false);
@@ -88,9 +88,9 @@ export function Nav() {
         </a>
                 {/* Projects dropdown: Prompt No. 3 adds it beside these tabs. */}
         <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
+          <GitHubGlassButton />
           <AppsGlassMenu />
           <GlassTabs />
-          <GitHubGlassButton />
         </div>
       </nav>
     </header>
