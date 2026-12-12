@@ -9,7 +9,7 @@ const range = (key, label, min, max, step, unit) => ({
 });
 const groups = [
   { id: 'labels', title: 'Labels', level: 'simple', fields: [{ key: 'label', label: 'Button label', type: 'text', maxLength: 28 }] },
-  { id: 'shape', title: 'Shape', level: 'simple', fields: [range('width', 'Button width', 180, 520, 1, 'px'), range('height', 'Button height', 56, 180, 1, 'px'), range('fontSize', 'Text size', 14, 56, 1, 'px')] },
+  { id: 'shape', title: 'Shape', level: 'simple', fields: [range('width', 'Button width', 60, 520, 1, 'px'), range('height', 'Button height', 24, 180, 1, 'px'), range('fontSize', 'Text size', 8, 56, 1, 'px')] },
   { id: 'glass', title: 'Glass', level: 'simple', fields: [range('thickness', 'Glass thickness', 30, 200, 1, '%'), range('refraction', 'Refraction strength', 0, 200, 1, '%'), { key: 'tintColor', label: 'Glass tint', type: 'color' }, range('tintAmount', 'Tint strength', 0, 80, 1, '%')] },
   { id: 'colors', title: 'Colours', level: 'simple', fields: [{ key: 'labelColor', label: 'Label colour', type: 'color' }] },
   { id: 'motion', title: 'Motion', level: 'simple', fields: [range('swell', 'Swell toward the pointer', 0, 200, 1, '%'), range('squash', 'Press squash', 0, 200, 1, '%'), range('wobble', 'Wobble', 25, 200, 1, '%')] },
