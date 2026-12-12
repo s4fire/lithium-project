@@ -11,8 +11,8 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: calc(var(--gpr-width) + 8px);
-  height: calc(var(--gpr-height) + 6px);
+  width: calc(var(--gpr-width) + 16px);
+  height: calc(var(--gpr-height) + 12px);
   overflow: hidden;
   transform-origin: 0 0;
 }
