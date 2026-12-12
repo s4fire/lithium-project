@@ -151,3 +151,34 @@
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
+
+
+/* Workflow opener: size is measured from the original Tailwind button classes. */
+.workflow-glass-button {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  overflow: visible;
+  vertical-align: middle;
+}
+.workflow-glass-button__measure {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: max-content;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+}
+.workflow-glass-button__mount {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+.workflow-glass-button .gpr-glass {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
