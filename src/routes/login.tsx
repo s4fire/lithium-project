@@ -5,7 +5,7 @@ export const Route = createFileRoute("/login")({
   component: LoginPage,
 });
 function LoginPage() {
-  const clientId = import.meta.env.VITE_ANILIST_CLIENT_ID as string | undefined;
+  const clientId = import.meta.env['VITE_ANILIST_CLIENT_ID'] as string | undefined;
   function signIn() {
     if (!clientId) return;
     const state = crypto.randomUUID();
