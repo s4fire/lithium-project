@@ -124,6 +124,8 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const location = useLocation();
   const isAuthRoute = location.pathname === "/login" || location.pathname === "/auth/callback";
+  const location = useLocation();
+  const isAuthRoute = location.pathname === "/login" || location.pathname === "/auth/callback";
 
   return (
     <QueryClientProvider client={queryClient}>
