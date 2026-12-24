@@ -1,0 +1,33 @@
+export type Person = { id: string; name: string; color: string; online: boolean; bio: string };
+export const people: Person[] = [
+ {id:'luna',name:'Luna',color:'violet',online:true,bio:'One more episode, always.'},
+ {id:'kai',name:'Kai',color:'cyan',online:true,bio:'Here for the worldbuilding.'},
+ {id:'yuki',name:'Yuki',color:'pink',online:false,bio:'Collecting stories that stay.'},
+ {id:'ren',name:'Ren',color:'amber',online:true,bio:'Sci-fi, coffee, repeat.'},
+ {id:'sora',name:'Sora',color:'blue',online:false,bio:'There is beauty in the quiet parts.'},
+];
+export type Community = {id:string;name:string;description:string;category:string;members:number;online:number;color:string;icon:string;visibility:'public'|'unlisted';joined:boolean};
+export const initialCommunities: Community[] = [
+ {id:'anime-cafe',name:'The Anime Café',description:'Your daily dose of anime, good conversations, and even better recommendations.',category:'General',members:1248,online:86,color:'cyan',icon:'coffee',visibility:'public',joined:true},
+ {id:'beyond-the-frame',name:'Beyond the Frame',description:'For the stories that make you feel something. Let’s talk about the art of anime.',category:'Discussion',members:864,online:42,color:'violet',icon:'frame',visibility:'public',joined:false},
+ {id:'sci-fi',name:'Sci-Fi Syndicate',description:'New worlds. Big ideas. Explore the future with fellow sci-fi enthusiasts.',category:'Sci-Fi',members:672,online:38,color:'blue',icon:'orbit',visibility:'public',joined:false},
+ {id:'slice-of-life',name:'Slow Days Club',description:'A little comfort, a little nostalgia. Find joy in the beautifully ordinary.',category:'Slice of Life',members:531,online:27,color:'amber',icon:'sun',visibility:'public',joined:false},
+ {id:'fantasy',name:'Fantasy Collective',description:'Step into another world. Magic, adventure, and stories without limits.',category:'Fantasy',members:923,online:64,color:'pink',icon:'sparkles',visibility:'public',joined:false},
+ {id:'hidden-gems',name:'Hidden Gems',description:'Less hype, more heart. Discover the brilliant shows you might have missed.',category:'Recommendations',members:418,online:21,color:'green',icon:'gem',visibility:'public',joined:true},
+];
+export const anime = [{"id": 1535, "title": {"english": "Death Note", "romaji": "DEATH NOTE"}, "coverImage": {"large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1535-kUgkcrfOrkUM.jpg"}, "averageScore": 84, "genres": ["Mystery", "Psychological", "Supernatural", "Thriller"], "episodes": 37}, {"id": 1575, "title": {"english": "Code Geass: Lelouch of the Rebellion", "romaji": "Code Geass: Hangyaku no Lelouch"}, "coverImage": {"large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1575-hsmWM2ydNm1m.jpg"}, "averageScore": 85, "genres": ["Action", "Drama", "Mecha", "Sci-Fi", "Thriller"], "episodes": 25}, {"id": 16498, "title": {"english": "Attack on Titan", "romaji": "Shingeki no Kyojin"}, "coverImage": {"large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16498-buvcRTBx4NSm.jpg"}, "averageScore": 85, "genres": ["Action", "Drama", "Fantasy", "Mystery"], "episodes": 25}, {"id": 20954, "title": {"english": "A Silent Voice", "romaji": "Koe no Katachi"}, "coverImage": {"large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20954-sYRfE5jQRtSB.jpg"}, "averageScore": 88, "genres": ["Drama", "Romance", "Slice of Life"], "episodes": 1}, {"id": 21519, "title": {"english": "Your Name.", "romaji": "Kimi no Na wa."}, "coverImage": {"large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21519-SUo3ZQuCbYhJ.png"}, "averageScore": 86, "genres": ["Drama", "Romance", "Supernatural"], "episodes": 1}, {"id": 21827, "title": {"english": "Violet Evergarden", "romaji": "Violet Evergarden"}, "coverImage": {"large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21827-ubzq619ZA2E9.png"}, "averageScore": 85, "genres": ["Drama", "Fantasy", "Slice of Life"], "episodes": 13}, {"id": 110277, "title": {"english": "Attack on Titan Final Season", "romaji": "Shingeki no Kyojin: The Final Season"}, "coverImage": {"large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx110277-sKUNXAsWMNFw.jpg"}, "averageScore": 87, "genres": ["Action", "Drama", "Fantasy", "Mystery"], "episodes": 16}, {"id": 154587, "title": {"english": "Frieren: Beyond Journey\u2019s End", "romaji": "Sousou no Frieren"}, "coverImage": {"large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg"}, "averageScore": 90, "genres": ["Adventure", "Drama", "Fantasy"], "episodes": 28}];
+export const getAnime = (id:number) => anime.find(a => a.id===id);
+export const person = (id:string) => people.find(p=>p.id===id);
+export type ChatMessage = {id:string;person:string;body:string;time:string;mine:boolean;episode:number|null};
+export type Recommendation = {id:string;mediaId:number;from:string;to:string;note:string;reasons:string[];similar:number|null;status:'unseen'|'on_my_list'|'seen'|'not_for_me'};
+export const initialRecommendations:Recommendation[] = [
+ {id:'rec-1',mediaId:154587,from:'luna',to:'you',note:'The worldbuilding is incredible. I think you’ll love how quietly this story unfolds.',reasons:['Great story','Comfort watch'],similar:21827,status:'unseen'},
+ {id:'rec-2',mediaId:20954,from:'kai',to:'you',note:'This one stayed with me for days. Bring tissues.',reasons:['Great characters'],similar:null,status:'unseen'},
+ {id:'rec-3',mediaId:1575,from:'you',to:'ren',note:'Your next sci-fi rabbit hole.',reasons:['Mind bending'],similar:null,status:'seen'},
+];
+export type Queue = {id:string;name:string;visibility:'friends'|'private';invites:string[];items:{mediaId:number;priority:number;done:boolean;by:string}[]};
+export type Thread = {id:string;mediaId:number;title:string;episode:number|null;author:string;posts:ChatMessage[]};
+export const initialThreads:Thread[] = [
+ {id:'frieren-pacing',mediaId:154587,title:'The beauty of taking your time',episode:null,author:'luna',posts:[{id:'p1',person:'luna',body:'The quiet moments in Frieren tell you so much more than a long speech ever could.',time:'10:42 AM',mine:false,episode:null},{id:'p2',person:'kai',body:'That conversation in episode 8 completely changed how I see the journey.',time:'10:46 AM',mine:false,episode:8}]},
+ {id:'violet-letters',mediaId:21827,title:'Which letter stayed with you?',episode:10,author:'sora',posts:[]},
+];

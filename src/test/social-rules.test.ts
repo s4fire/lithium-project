@@ -1,0 +1,6 @@
+import {describe,it,expect} from 'vitest';
+import {canSendMessage,shouldInsertPlanning,validateEmoji} from '../lib/social-rules';
+describe('source-backed product boundaries',()=>{
+it('allows only accepted unblocked friends to send valid messages',()=>{expect(canSendMessage(true,false,'Hello')).toBe(true);expect(canSendMessage(false,false,'Hello')).toBe(false);expect(canSendMessage(true,true,'Hello')).toBe(false);expect(canSendMessage(true,false,' ')).toBe(false);expect(canSendMessage(true,false,'a'.repeat(2001))).toBe(false)});
+it('never overwrites an existing AniList entry',()=>{expect(shouldInsertPlanning(true)).toBe(false);expect(shouldInsertPlanning(false)).toBe(true)});
+it('limits custom emoji to the evidenced formats, 256 KB and 128 square',()=>{expect(validateEmoji('image/png',262144,128,128)).toBe(true);expect(validateEmoji('image/svg+xml',1,1,1)).toBe(false);expect(validateEmoji('image/png',262145,128,128)).toBe(false);expect(validateEmoji('image/png',1,129,128)).toBe(false)})});
