@@ -15,36 +15,85 @@ import { Route as ConversationsRouteImport } from './routes/conversations'
 import { Route as DiscussionsRouteImport } from './routes/discussions'
 import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as InboxRouteImport } from './routes/inbox'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as QueuesRouteImport } from './routes/queues'
 import { Route as RecommendationHistoryRouteImport } from './routes/recommendation-history'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as ChatIdRouteImport } from './routes/chat/$id'
 import { Route as CommunitiesCommunityIdRouteImport } from './routes/communities/$communityId'
 import { Route as LegalPageRouteImport } from './routes/legal/$page'
 
-const IndexRoute = IndexRouteImport.update({ id: '/', path: '/', getParentRoute: () => rootRouteImport } as any)
-
-const AboutRoute = AboutRouteImport.update({ id: '/about', path: '/about', getParentRoute: () => rootRouteImport } as any)
-
-const ConversationsRoute = ConversationsRouteImport.update({ id: '/conversations', path: '/conversations', getParentRoute: () => rootRouteImport } as any)
-
-const DiscussionsRoute = DiscussionsRouteImport.update({ id: '/discussions', path: '/discussions', getParentRoute: () => rootRouteImport } as any)
-
-const FriendsRoute = FriendsRouteImport.update({ id: '/friends', path: '/friends', getParentRoute: () => rootRouteImport } as any)
-
-const InboxRoute = InboxRouteImport.update({ id: '/inbox', path: '/inbox', getParentRoute: () => rootRouteImport } as any)
-
-const QueuesRoute = QueuesRouteImport.update({ id: '/queues', path: '/queues', getParentRoute: () => rootRouteImport } as any)
-
-const RecommendationHistoryRoute = RecommendationHistoryRouteImport.update({ id: '/recommendation-history', path: '/recommendation-history', getParentRoute: () => rootRouteImport } as any)
-
-const SettingsRoute = SettingsRouteImport.update({ id: '/settings', path: '/settings', getParentRoute: () => rootRouteImport } as any)
-
-const ChatIdRoute = ChatIdRouteImport.update({ id: '/chat/$id', path: '/chat/$id', getParentRoute: () => rootRouteImport } as any)
-
-const CommunitiesCommunityIdRoute = CommunitiesCommunityIdRouteImport.update({ id: '/communities/$communityId', path: '/communities/$communityId', getParentRoute: () => rootRouteImport } as any)
-
-const LegalPageRoute = LegalPageRouteImport.update({ id: '/legal/$page', path: '/legal/$page', getParentRoute: () => rootRouteImport } as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConversationsRoute = ConversationsRouteImport.update({
+  id: '/conversations',
+  path: '/conversations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscussionsRoute = DiscussionsRouteImport.update({
+  id: '/discussions',
+  path: '/discussions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FriendsRoute = FriendsRouteImport.update({
+  id: '/friends',
+  path: '/friends',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InboxRoute = InboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QueuesRoute = QueuesRouteImport.update({
+  id: '/queues',
+  path: '/queues',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecommendationHistoryRoute = RecommendationHistoryRouteImport.update({
+  id: '/recommendation-history',
+  path: '/recommendation-history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChatIdRoute = ChatIdRouteImport.update({
+  id: '/chat/$id',
+  path: '/chat/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunitiesCommunityIdRoute = CommunitiesCommunityIdRouteImport.update({
+  id: '/communities/$communityId',
+  path: '/communities/$communityId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPageRoute = LegalPageRouteImport.update({
+  id: '/legal/$page',
+  path: '/legal/$page',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -53,9 +102,11 @@ export interface FileRoutesByFullPath {
   '/discussions': typeof DiscussionsRoute
   '/friends': typeof FriendsRoute
   '/inbox': typeof InboxRoute
+  '/login': typeof LoginRoute
   '/queues': typeof QueuesRoute
   '/recommendation-history': typeof RecommendationHistoryRoute
   '/settings': typeof SettingsRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/chat/$id': typeof ChatIdRoute
   '/communities/$communityId': typeof CommunitiesCommunityIdRoute
   '/legal/$page': typeof LegalPageRoute
@@ -67,9 +118,11 @@ export interface FileRoutesByTo {
   '/discussions': typeof DiscussionsRoute
   '/friends': typeof FriendsRoute
   '/inbox': typeof InboxRoute
+  '/login': typeof LoginRoute
   '/queues': typeof QueuesRoute
   '/recommendation-history': typeof RecommendationHistoryRoute
   '/settings': typeof SettingsRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/chat/$id': typeof ChatIdRoute
   '/communities/$communityId': typeof CommunitiesCommunityIdRoute
   '/legal/$page': typeof LegalPageRoute
@@ -82,19 +135,64 @@ export interface FileRoutesById {
   '/discussions': typeof DiscussionsRoute
   '/friends': typeof FriendsRoute
   '/inbox': typeof InboxRoute
+  '/login': typeof LoginRoute
   '/queues': typeof QueuesRoute
   '/recommendation-history': typeof RecommendationHistoryRoute
   '/settings': typeof SettingsRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/chat/$id': typeof ChatIdRoute
   '/communities/$communityId': typeof CommunitiesCommunityIdRoute
   '/legal/$page': typeof LegalPageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/conversations' | '/discussions' | '/friends' | '/inbox' | '/queues' | '/recommendation-history' | '/settings' | '/chat/$id' | '/communities/$communityId' | '/legal/$page'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/conversations'
+    | '/discussions'
+    | '/friends'
+    | '/inbox'
+    | '/login'
+    | '/queues'
+    | '/recommendation-history'
+    | '/settings'
+    | '/auth/callback'
+    | '/chat/$id'
+    | '/communities/$communityId'
+    | '/legal/$page'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/conversations' | '/discussions' | '/friends' | '/inbox' | '/queues' | '/recommendation-history' | '/settings' | '/chat/$id' | '/communities/$communityId' | '/legal/$page'
-  id: '__root__' | '/' | '/about' | '/conversations' | '/discussions' | '/friends' | '/inbox' | '/queues' | '/recommendation-history' | '/settings' | '/chat/$id' | '/communities/$communityId' | '/legal/$page'
+  to:
+    | '/'
+    | '/about'
+    | '/conversations'
+    | '/discussions'
+    | '/friends'
+    | '/inbox'
+    | '/login'
+    | '/queues'
+    | '/recommendation-history'
+    | '/settings'
+    | '/auth/callback'
+    | '/chat/$id'
+    | '/communities/$communityId'
+    | '/legal/$page'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/conversations'
+    | '/discussions'
+    | '/friends'
+    | '/inbox'
+    | '/login'
+    | '/queues'
+    | '/recommendation-history'
+    | '/settings'
+    | '/auth/callback'
+    | '/chat/$id'
+    | '/communities/$communityId'
+    | '/legal/$page'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -104,9 +202,11 @@ export interface RootRouteChildren {
   DiscussionsRoute: typeof DiscussionsRoute
   FriendsRoute: typeof FriendsRoute
   InboxRoute: typeof InboxRoute
+  LoginRoute: typeof LoginRoute
   QueuesRoute: typeof QueuesRoute
   RecommendationHistoryRoute: typeof RecommendationHistoryRoute
   SettingsRoute: typeof SettingsRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
   ChatIdRoute: typeof ChatIdRoute
   CommunitiesCommunityIdRoute: typeof CommunitiesCommunityIdRoute
   LegalPageRoute: typeof LegalPageRoute
@@ -114,18 +214,104 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': { id: '/'; path: '/'; fullPath: '/'; preLoaderRoute: typeof IndexRouteImport; parentRoute: typeof rootRouteImport }
-    '/about': { id: '/about'; path: '/about'; fullPath: '/about'; preLoaderRoute: typeof AboutRouteImport; parentRoute: typeof rootRouteImport }
-    '/conversations': { id: '/conversations'; path: '/conversations'; fullPath: '/conversations'; preLoaderRoute: typeof ConversationsRouteImport; parentRoute: typeof rootRouteImport }
-    '/discussions': { id: '/discussions'; path: '/discussions'; fullPath: '/discussions'; preLoaderRoute: typeof DiscussionsRouteImport; parentRoute: typeof rootRouteImport }
-    '/friends': { id: '/friends'; path: '/friends'; fullPath: '/friends'; preLoaderRoute: typeof FriendsRouteImport; parentRoute: typeof rootRouteImport }
-    '/inbox': { id: '/inbox'; path: '/inbox'; fullPath: '/inbox'; preLoaderRoute: typeof InboxRouteImport; parentRoute: typeof rootRouteImport }
-    '/queues': { id: '/queues'; path: '/queues'; fullPath: '/queues'; preLoaderRoute: typeof QueuesRouteImport; parentRoute: typeof rootRouteImport }
-    '/recommendation-history': { id: '/recommendation-history'; path: '/recommendation-history'; fullPath: '/recommendation-history'; preLoaderRoute: typeof RecommendationHistoryRouteImport; parentRoute: typeof rootRouteImport }
-    '/settings': { id: '/settings'; path: '/settings'; fullPath: '/settings'; preLoaderRoute: typeof SettingsRouteImport; parentRoute: typeof rootRouteImport }
-    '/chat/$id': { id: '/chat/$id'; path: '/chat/$id'; fullPath: '/chat/$id'; preLoaderRoute: typeof ChatIdRouteImport; parentRoute: typeof rootRouteImport }
-    '/communities/$communityId': { id: '/communities/$communityId'; path: '/communities/$communityId'; fullPath: '/communities/$communityId'; preLoaderRoute: typeof CommunitiesCommunityIdRouteImport; parentRoute: typeof rootRouteImport }
-    '/legal/$page': { id: '/legal/$page'; path: '/legal/$page'; fullPath: '/legal/$page'; preLoaderRoute: typeof LegalPageRouteImport; parentRoute: typeof rootRouteImport }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conversations': {
+      id: '/conversations'
+      path: '/conversations'
+      fullPath: '/conversations'
+      preLoaderRoute: typeof ConversationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discussions': {
+      id: '/discussions'
+      path: '/discussions'
+      fullPath: '/discussions'
+      preLoaderRoute: typeof DiscussionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/friends': {
+      id: '/friends'
+      path: '/friends'
+      fullPath: '/friends'
+      preLoaderRoute: typeof FriendsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inbox': {
+      id: '/inbox'
+      path: '/inbox'
+      fullPath: '/inbox'
+      preLoaderRoute: typeof InboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/queues': {
+      id: '/queues'
+      path: '/queues'
+      fullPath: '/queues'
+      preLoaderRoute: typeof QueuesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recommendation-history': {
+      id: '/recommendation-history'
+      path: '/recommendation-history'
+      fullPath: '/recommendation-history'
+      preLoaderRoute: typeof RecommendationHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chat/$id': {
+      id: '/chat/$id'
+      path: '/chat/$id'
+      fullPath: '/chat/$id'
+      preLoaderRoute: typeof ChatIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/communities/$communityId': {
+      id: '/communities/$communityId'
+      path: '/communities/$communityId'
+      fullPath: '/communities/$communityId'
+      preLoaderRoute: typeof CommunitiesCommunityIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/$page': {
+      id: '/legal/$page'
+      path: '/legal/$page'
+      fullPath: '/legal/$page'
+      preLoaderRoute: typeof LegalPageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -136,12 +322,14 @@ const rootRouteChildren: RootRouteChildren = {
   DiscussionsRoute: DiscussionsRoute,
   FriendsRoute: FriendsRoute,
   InboxRoute: InboxRoute,
+  LoginRoute: LoginRoute,
   QueuesRoute: QueuesRoute,
   RecommendationHistoryRoute: RecommendationHistoryRoute,
   SettingsRoute: SettingsRoute,
+  AuthCallbackRoute: AuthCallbackRoute,
   ChatIdRoute: ChatIdRoute,
   CommunitiesCommunityIdRoute: CommunitiesCommunityIdRoute,
-  LegalPageRoute: LegalPageRoute
+  LegalPageRoute: LegalPageRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
