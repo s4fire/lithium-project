@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useLocation,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -122,8 +123,6 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const location = useLocation();
-  const isAuthRoute = location.pathname === "/login" || location.pathname === "/auth/callback";
   const location = useLocation();
   const isAuthRoute = location.pathname === "/login" || location.pathname === "/auth/callback";
 
