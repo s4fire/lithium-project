@@ -1,6 +1,6 @@
 import {Link,useLocation} from '@tanstack/react-router';
 import {useState,type ReactNode} from 'react';
-import {MessageCircle,Users,Sparkles,ListVideo,History,Settings,ChevronDown,Plus,ArrowUpRight,Search,Bell,Menu,X,Volume2,VolumeX,BookOpen,HelpCircle,Zap} from 'lucide-react';
+import {MessageCircle,Users,Compass,Sparkles,ListVideo,History,Settings,ChevronDown,Plus,ArrowUpRight,Search,Bell,Menu,X,Volume2,VolumeX,BookOpen,HelpCircle,Zap} from 'lucide-react';
 import {BrandMark,Avatar,Modal} from './primitives';
 import {useSocial} from './social-provider';
 import {people} from '@/lib/demo-data';
